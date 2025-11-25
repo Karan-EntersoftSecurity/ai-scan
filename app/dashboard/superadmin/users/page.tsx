@@ -376,14 +376,14 @@ function UsersPage() {
         </BreadcrumbList>
       </Breadcrumb>
       <div className="mb-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold mb-2">Users Management</h2>
             <p className="text-muted-foreground">
               Manage and view all system users
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center border rounded-md">
               <Button
                 variant={viewMode === "cards" ? "dark" : "ghost"}
@@ -404,7 +404,8 @@ function UsersPage() {
             </div>
             <Button variant="dark" onClick={handleAddUser}>
               <Plus className="mr-2 h-4 w-4" />
-              Add User
+              <span className="hidden sm:inline">Add User</span>
+              <span className="sm:hidden">Add</span>
             </Button>
           </div>
         </div>

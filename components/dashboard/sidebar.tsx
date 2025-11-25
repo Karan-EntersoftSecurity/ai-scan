@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { LucideIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -20,6 +20,8 @@ interface SidebarProps {
 
 export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const organisationId = searchParams?.get("organisationId");
 
   // Get user info from localStorage or default values
   const userName = "John Doe"; // In a real app, get from auth context/API
@@ -49,6 +51,16 @@ export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
 
     // Exact match only - don't match parent routes to child routes
     if (normalizedPathname === normalizedHref) return true;
+
+    // Keep Organisation tab active when organisationId is present in query params
+    if (
+      item.label === "Organisation" &&
+      item.href === "/dashboard/superadmin/organisation" &&
+      organisationId &&
+      pathname?.includes("/dashboard/superadmin/projects")
+    ) {
+      return true;
+    }
 
     return false;
   };

@@ -520,6 +520,7 @@ function ProjectsPage() {
         client: formData.client,
         targetUrl: formData.targetUrl,
         testingType: formData.testingType,
+        technology: formData.technology,
         createdAt: new Date().toISOString().split("T")[0],
       };
 
@@ -569,6 +570,7 @@ function ProjectsPage() {
         client: "",
         targetUrl: "",
         testingType: "",
+        technology: "",
       });
       setEditingId(null);
       setMentionOpen(false);
@@ -843,8 +845,8 @@ function ProjectsPage() {
       </Breadcrumb>
 
       <div className="mb-6">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 mb-2">
               {organisationId && (
                 <Link href="/dashboard/superadmin/organisation">
@@ -853,10 +855,10 @@ function ProjectsPage() {
                   </Button>
                 </Link>
               )}
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-2xl font-bold">Projects</h2>
                 {organisationId && getOrganisationName() && (
-                  <p className="text-muted-foreground mt-1">
+                  <p className="text-muted-foreground mt-1 truncate">
                     Projects for {getOrganisationName()}
                   </p>
                 )}
@@ -868,7 +870,7 @@ function ProjectsPage() {
               </p>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center border rounded-md">
               <Button
                 variant={viewMode === "cards" ? "dark" : "ghost"}
@@ -902,7 +904,8 @@ function ProjectsPage() {
                 }}
               >
                 <User className="mr-2 h-4 w-4" />
-                Add Client
+                <span className="hidden sm:inline">Add Client</span>
+                <span className="sm:hidden">Client</span>
               </Button>
             )}
             <Button
@@ -920,14 +923,17 @@ function ProjectsPage() {
                   projectManager: "",
                   assignTester: "",
                   reviewer: "",
+                  client: "",
                   targetUrl: "",
                   testingType: "",
+                  technology: "",
                 });
                 setDialogOpen(true);
               }}
             >
               <Plus className="mr-2 h-4 w-4" />
-              Add Project
+              <span className="hidden sm:inline">Add Project</span>
+              <span className="sm:hidden">Add</span>
             </Button>
           </div>
         </div>
@@ -1016,8 +1022,12 @@ function ProjectsPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <Link
-                        href={`/dashboard/superadmin/projects/vulnerability?projectId=${project.id}${
-                          organisationId ? `&organisationId=${organisationId}` : ""
+                        href={`/dashboard/superadmin/projects/vulnerability?projectId=${
+                          project.id
+                        }${
+                          organisationId
+                            ? `&organisationId=${organisationId}`
+                            : ""
                         }`}
                       >
                         <CardTitle className="text-lg font-bold line-clamp-1 hover:underline cursor-pointer">
@@ -1048,7 +1058,7 @@ function ProjectsPage() {
                         Edit
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                      className="hover:bg-neutral-200"
+                        className="hover:bg-neutral-200"
                         onClick={() => handleViewDetails(project)}
                       >
                         <Eye className="mr-2 h-4 w-4" />
@@ -1056,7 +1066,7 @@ function ProjectsPage() {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90 focus:bg-destructive focus:text-destructive-foreground hover:bg-neutral-200"
-                        onClick ={() => handleDeleteClick(project)}
+                        onClick={() => handleDeleteClick(project)}
                       >
                         <Trash2 className="mr-2 h-4 w-4" />
                         Delete
@@ -1240,8 +1250,12 @@ function ProjectsPage() {
                   <TableRow key={project.id}>
                     <TableCell>
                       <Link
-                        href={`/dashboard/superadmin/projects/vulnerability?projectId=${project.id}${
-                          organisationId ? `&organisationId=${organisationId}` : ""
+                        href={`/dashboard/superadmin/projects/vulnerability?projectId=${
+                          project.id
+                        }${
+                          organisationId
+                            ? `&organisationId=${organisationId}`
+                            : ""
                         }`}
                       >
                         <div className="flex items-center gap-2 hover:underline cursor-pointer">
@@ -1790,7 +1804,10 @@ function ProjectsPage() {
                         )}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-2 bg-white dark:bg-card" align="start">
+                    <PopoverContent
+                      className="w-auto p-2 bg-white dark:bg-card"
+                      align="start"
+                    >
                       <CalendarComponent
                         mode="single"
                         selected={
@@ -1831,7 +1848,10 @@ function ProjectsPage() {
                         )}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-2 bg-white dark:bg-card" align="start">
+                    <PopoverContent
+                      className="w-auto p-2 bg-white dark:bg-card"
+                      align="start"
+                    >
                       <CalendarComponent
                         mode="single"
                         selected={
@@ -2189,7 +2209,10 @@ function ProjectsPage() {
                   placeholder="Enter client's full name"
                   value={clientFormData.name}
                   onChange={(e) =>
-                    setClientFormData({ ...clientFormData, name: e.target.value })
+                    setClientFormData({
+                      ...clientFormData,
+                      name: e.target.value,
+                    })
                   }
                   required
                 />
