@@ -52,25 +52,25 @@
     border-color: hsl(var(--border));
   }
   html,
-body {
+  body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     font-family: var(--font-nunito), sans-serif;
   }
-  
+
   /* Ensure header and sidebar backgrounds change correctly */
   header.fixed {
     background-color: rgb(255, 255, 255) !important;
   }
-  
+
   .dark header.fixed {
     background-color: rgb(32, 32, 32) !important; /* #202020 */
   }
-  
+
   aside.fixed.border-r {
     background-color: rgb(255, 255, 255) !important;
   }
-  
+
   .dark aside.fixed.border-r {
     background-color: rgb(32, 32, 32) !important; /* #202020 */
   }

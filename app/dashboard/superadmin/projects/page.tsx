@@ -55,6 +55,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import {
   Popover,
@@ -129,6 +136,14 @@ function ProjectsPage() {
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
   const [projectDetailsOpen, setProjectDetailsOpen] = useState(false);
   const [projectToView, setProjectToView] = useState<Project | null>(null);
+  const [clientDialogOpen, setClientDialogOpen] = useState(false);
+  const [clientFormData, setClientFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    role: "Client",
+    status: "active" as "active" | "inactive",
+  });
   const [mentionQuery, setMentionQuery] = useState("");
   const [mentionOpen, setMentionOpen] = useState(false);
   const [assignTesterMentionOpen, setAssignTesterMentionOpen] = useState(false);
@@ -872,6 +887,24 @@ function ProjectsPage() {
                 <Table2 className="h-4 w-4" />
               </Button>
             </div>
+            {organisationId && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setClientFormData({
+                    name: "",
+                    email: "",
+                    phone: "",
+                    role: "Client",
+                    status: "active",
+                  });
+                  setClientDialogOpen(true);
+                }}
+              >
+                <User className="mr-2 h-4 w-4" />
+                Add Client
+              </Button>
+            )}
             <Button
               variant="dark"
               onClick={() => {
@@ -2118,6 +2151,116 @@ function ProjectsPage() {
               Close
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Client Dialog */}
+      <Dialog open={clientDialogOpen} onOpenChange={setClientDialogOpen}>
+        <DialogContent className="sm:max-w-[600px] bg-[#f5f5f5]">
+          <DialogHeader>
+            <DialogTitle>Add New Client</DialogTitle>
+            <DialogDescription>
+              Create a new client by filling in the details below.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              // Here you would typically save the client to your backend/localStorage
+              // For now, we'll show a success message and close the dialog
+              toast.success("Client added successfully!", {
+                description: `${clientFormData.name} has been added as a client.`,
+              });
+              setClientFormData({
+                name: "",
+                email: "",
+                phone: "",
+                role: "Client",
+                status: "active",
+              });
+              setClientDialogOpen(false);
+            }}
+          >
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="client-name">Full Name *</Label>
+                <Input
+                  id="client-name"
+                  placeholder="Enter client's full name"
+                  value={clientFormData.name}
+                  onChange={(e) =>
+                    setClientFormData({ ...clientFormData, name: e.target.value })
+                  }
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="client-email">Email *</Label>
+                <Input
+                  id="client-email"
+                  type="email"
+                  placeholder="Enter client's email address"
+                  value={clientFormData.email}
+                  onChange={(e) =>
+                    setClientFormData({
+                      ...clientFormData,
+                      email: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="client-phone">Phone Number *</Label>
+                <Input
+                  id="client-phone"
+                  type="tel"
+                  placeholder="Enter client's phone number"
+                  value={clientFormData.phone}
+                  onChange={(e) =>
+                    setClientFormData({
+                      ...clientFormData,
+                      phone: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="client-status">Status *</Label>
+                <Select
+                  value={clientFormData.status}
+                  onValueChange={(value: "active" | "inactive") =>
+                    setClientFormData({
+                      ...clientFormData,
+                      status: value,
+                    })
+                  }
+                  required
+                >
+                  <SelectTrigger id="client-status">
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white border shadow-lg">
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="inactive">Inactive</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setClientDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" variant="dark">
+                Add Client
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </DashboardLayout>

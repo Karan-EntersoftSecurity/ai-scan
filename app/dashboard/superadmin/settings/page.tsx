@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import {
   Card,
@@ -24,7 +25,16 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { toast } from "sonner";
+import { useTheme } from "next-themes";
 import {
   LayoutDashboard,
   Users,
@@ -42,8 +52,10 @@ import {
 
 function SettingsPage() {
   const router = useRouter();
+  const { theme, setTheme, systemTheme } = useTheme();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
+  const [mounted, setMounted] = useState(false);
 
   // General Settings
   const [generalSettings, setGeneralSettings] = useState({
@@ -79,29 +91,10 @@ function SettingsPage() {
     timeFormat: "12h",
   });
 
-  const applyTheme = (theme: string) => {
-    if (typeof window === "undefined") return; // SSR guard
-    const root = document.documentElement;
-
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else if (theme === "light") {
-      root.classList.remove("dark");
-    } else if (theme === "system") {
-      // Check system preference
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      if (prefersDark) {
-        root.classList.add("dark");
-      } else {
-        root.classList.remove("dark");
-      }
-    } else {
-      // Default to light
-      root.classList.remove("dark");
-    }
-  };
+  // Handle mounting to avoid hydration issues
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
@@ -111,10 +104,15 @@ function SettingsPage() {
       router.push("/login");
     } else {
       setIsAuthenticated(true);
-      // Load settings from localStorage if available
-      loadSettings();
     }
   }, [router]);
+
+  // Load settings after component mounts
+  useEffect(() => {
+    if (mounted && isAuthenticated) {
+      loadSettings();
+    }
+  }, [mounted, isAuthenticated]);
 
   const loadSettings = () => {
     const savedGeneral = localStorage.getItem("generalSettings");
@@ -127,20 +125,28 @@ function SettingsPage() {
     if (savedAppearance) {
       const savedAppearanceSettings = JSON.parse(savedAppearance);
       setAppearanceSettings(savedAppearanceSettings);
-      // Apply theme on load
-      applyTheme(savedAppearanceSettings.theme);
+      // Sync theme with next-themes
+      if (savedAppearanceSettings.theme) {
+        setTheme(savedAppearanceSettings.theme);
+      }
     } else {
       // Apply default light theme
-      applyTheme("light");
+      setTheme("light");
     }
   };
 
-  // Apply theme when it changes
+  // Sync appearanceSettings.theme with next-themes theme when theme changes externally
   useEffect(() => {
-    if (isAuthenticated) {
-      applyTheme(appearanceSettings.theme);
+    if (mounted && theme) {
+      // Only update if different to avoid infinite loops
+      if (theme !== appearanceSettings.theme) {
+        setAppearanceSettings((prev) => ({
+          ...prev,
+          theme: theme as "light" | "dark" | "system",
+        }));
+      }
     }
-  }, [appearanceSettings.theme, isAuthenticated]);
+  }, [theme, mounted]);
 
   const menuItems = [
     {
@@ -221,7 +227,10 @@ function SettingsPage() {
       "appearanceSettings",
       JSON.stringify(appearanceSettings)
     );
-    applyTheme(appearanceSettings.theme);
+    // Update theme using next-themes
+    if (mounted && appearanceSettings.theme) {
+      setTheme(appearanceSettings.theme);
+    }
     toast.success("Appearance settings saved and applied successfully!");
   };
 
@@ -231,6 +240,20 @@ function SettingsPage() {
 
   return (
     <DashboardLayout menuItems={menuItems}>
+      {/* Breadcrumb */}
+      <Breadcrumb className="mb-4">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/dashboard/superadmin">Dashboard</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>Settings</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
       <div className="space-y-6">
         {/* Header */}
         <div>
@@ -574,12 +597,16 @@ function SettingsPage() {
                   <Label htmlFor="theme">Theme</Label>
                   <Select
                     value={appearanceSettings.theme}
-                    onValueChange={(value) =>
+                    onValueChange={(value) => {
                       setAppearanceSettings({
                         ...appearanceSettings,
                         theme: value,
-                      })
-                    }
+                      });
+                      // Update theme immediately using next-themes
+                      if (mounted) {
+                        setTheme(value);
+                      }
+                    }}
                   >
                     <SelectTrigger id="theme">
                       <SelectValue />

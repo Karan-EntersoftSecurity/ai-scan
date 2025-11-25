@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import {
   Card,
@@ -76,6 +77,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 
 interface User {
   id: string;
@@ -103,7 +112,7 @@ function UsersPage() {
     name: "",
     email: "",
     phone: "",
-    role: "Client",
+    role: "Admin",
     status: "active" as "active" | "inactive",
   });
 
@@ -312,7 +321,7 @@ function UsersPage() {
       name: "",
       email: "",
       phone: "",
-      role: "Client",
+      role: "Admin",
       status: "active",
     });
     setEditingId(null);
@@ -327,7 +336,7 @@ function UsersPage() {
         name: "",
         email: "",
         phone: "",
-        role: "Client",
+        role: "Admin",
         status: "active",
       });
       setEditingId(null);
@@ -340,7 +349,7 @@ function UsersPage() {
       name: "",
       email: "",
       phone: "",
-      role: "Client",
+      role: "Admin",
       status: "active",
     });
     setDialogOpen(true);
@@ -352,6 +361,20 @@ function UsersPage() {
 
   return (
     <DashboardLayout menuItems={menuItems}>
+      {/* Breadcrumb */}
+      <Breadcrumb className="mb-4">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link href="/dashboard/superadmin">Dashboard</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>Users</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
       <div className="mb-6">
         <div className="flex items-center justify-between">
           <div>
@@ -709,7 +732,6 @@ function UsersPage() {
                     </SelectTrigger>
                     <SelectContent className="bg-white border shadow-lg">
                       <SelectItem value="Admin">Admin</SelectItem>
-                      <SelectItem value="Client">Client</SelectItem>
                       <SelectItem value="Tester">Tester</SelectItem>
                     </SelectContent>
                   </Select>
@@ -883,10 +905,7 @@ function UsersPage() {
             </div>
           )}
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setViewDialogOpen(false)}
-            >
+            <Button variant="outline" onClick={() => setViewDialogOpen(false)}>
               Close
             </Button>
           </DialogFooter>
@@ -900,10 +919,8 @@ function UsersPage() {
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete{" "}
-              <span className="font-semibold">
-                {userToDelete?.name}
-              </span>{" "}
-              from the system.
+              <span className="font-semibold">{userToDelete?.name}</span> from
+              the system.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

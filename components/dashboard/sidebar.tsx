@@ -74,7 +74,7 @@ export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
                 href={item.href}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                   isActive
-                    ? "bg-neutral-200 text-foreground"
+                    ? "bg-neutral-200 text-foreground "
                     : "text-foreground hover:bg-neutral-100"
                 }`}
               >
