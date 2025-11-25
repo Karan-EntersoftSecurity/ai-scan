@@ -692,8 +692,8 @@ function OrganisationPage() {
       <div className="mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold mb-2">Organisation Management</h2>
-            <p className="text-sm text-muted-foreground">
+            <h2 className="text-2xl font-bold mb-2">Organisation Management</h2>
+            <p className="text-muted-foreground">
               Manage and view all organisations
             </p>
           </div>
@@ -782,7 +782,7 @@ function OrganisationPage() {
       {filteredOrganisations.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-sm text-muted-foreground">No organisations found</p>
+            <p className="text-muted-foreground">No organisations found</p>
           </CardContent>
         </Card>
       ) : viewMode === "cards" ? (
@@ -800,11 +800,11 @@ function OrganisationPage() {
                       <Link
                         href={`/dashboard/superadmin/projects?organisationId=${org.id}`}
                       >
-                        <CardTitle className="text-base hover:underline cursor-pointer">
+                        <CardTitle className="text-lg hover:underline cursor-pointer">
                           {org.name}
                         </CardTitle>
                       </Link>
-                      <CardDescription className="mt-1 text-xs">
+                      <CardDescription className="mt-1">
                         ID: {org.id}
                       </CardDescription>
                     </div>
@@ -845,31 +845,31 @@ function OrganisationPage() {
               <CardContent className="flex-1 space-y-4">
                 {/* Contact Information Section */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs">
-                    <Mail className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground min-w-[70px]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground min-w-[80px]">
                       Email:
                     </span>
                     <span className="font-medium break-all">{org.email}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <Phone className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground min-w-[70px]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground min-w-[80px]">
                       Contact No:
                     </span>
                     <span className="font-medium">{org.phone}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <Globe className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground min-w-[70px]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Globe className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground min-w-[80px]">
                       Website:
                     </span>
                     <span className="font-medium break-all">{org.website}</span>
                   </div>
                   {org.salesPerson && (
-                    <div className="flex items-center gap-2 text-xs">
-                      <User className="h-3 w-3 text-muted-foreground shrink-0" />
-                      <span className="text-muted-foreground min-w-[70px]">
+                    <div className="flex items-center gap-2 text-sm">
+                      <User className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <span className="text-muted-foreground min-w-[80px]">
                         Sales Person:
                       </span>
                       <span className="font-medium break-all">
@@ -883,28 +883,28 @@ function OrganisationPage() {
 
                 {/* Additional Information */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-xs">
-                    <Calendar className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground min-w-[80px]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground min-w-[100px]">
                       Created At:
                     </span>
                     <span className="font-medium">
                       {new Date(org.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <FolderKanban className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground min-w-[80px]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <FolderKanban className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground min-w-[100px]">
                       No of Projects:
                     </span>
-                    <Badge variant="outline" className="text-xs">{org.projectsCount}</Badge>
+                    <Badge variant="outline">{org.projectsCount}</Badge>
                   </div>
-                  <div className="flex items-center gap-2 text-xs">
-                    <Briefcase className="h-3 w-3 text-muted-foreground shrink-0" />
-                    <span className="text-muted-foreground min-w-[80px]">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Briefcase className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <span className="text-muted-foreground min-w-[100px]">
                       Industry:
                     </span>
-                    <Badge variant="outline" className="text-xs">{org.industry}</Badge>
+                    <Badge variant="outline">{org.industry}</Badge>
                   </div>
                 </div>
               </CardContent>
@@ -924,48 +924,48 @@ function OrganisationPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-xs">ID</TableHead>
-                  <TableHead className="text-xs">Name</TableHead>
-                  <TableHead className="text-xs">Contact</TableHead>
-                  <TableHead className="text-xs">Created At</TableHead>
-                  <TableHead className="text-xs">Projects</TableHead>
-                  <TableHead className="text-xs">Industry</TableHead>
-                  <TableHead className="text-xs">Status</TableHead>
-                  <TableHead className="text-right text-xs">Actions</TableHead>
+                  <TableHead>ID</TableHead>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Contact</TableHead>
+                  <TableHead>Created At</TableHead>
+                  <TableHead>Projects</TableHead>
+                  <TableHead>Industry</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredOrganisations.map((org) => (
                   <TableRow key={org.id}>
-                    <TableCell className="text-sm font-medium">{org.id}</TableCell>
+                    <TableCell className="font-medium">{org.id}</TableCell>
                     <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Building2 className="h-3 w-3 text-muted-foreground" />
-                          <Link
-                            href={`/dashboard/superadmin/projects?organisationId=${org.id}`}
-                          >
-                            <span className="text-sm font-medium hover:underline cursor-pointer">
-                              {org.name}
-                            </span>
-                          </Link>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <Building2 className="h-4 w-4 text-muted-foreground" />
+                        <Link
+                          href={`/dashboard/superadmin/projects?organisationId=${org.id}`}
+                        >
+                          <span className="font-medium hover:underline cursor-pointer">
+                            {org.name}
+                          </span>
+                        </Link>
+                      </div>
                     </TableCell>
                     <TableCell>
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-sm">
                           <Mail className="h-3 w-3 text-muted-foreground" />
                           <span>{org.email}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-sm">
                           <Phone className="h-3 w-3 text-muted-foreground" />
                           <span>{org.phone}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-xs">
+                        <div className="flex items-center gap-2 text-sm">
                           <Globe className="h-3 w-3 text-muted-foreground" />
                           <span>{org.website}</span>
                         </div>
                         {org.salesPerson && (
-                          <div className="flex items-center gap-2 text-xs">
+                          <div className="flex items-center gap-2 text-sm">
                             <User className="h-3 w-3 text-muted-foreground" />
                             <span>{org.salesPerson}</span>
                           </div>
@@ -975,19 +975,19 @@ function OrganisationPage() {
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Calendar className="h-3 w-3 text-muted-foreground" />
-                        <span className="text-xs">
+                        <span>
                           {new Date(org.createdAt).toLocaleDateString()}
                         </span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline">
                         <FolderKanban className="h-3 w-3 mr-1" />
                         {org.projectsCount}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline">
                         <Briefcase className="h-3 w-3 mr-1" />
                         {org.industry}
                       </Badge>

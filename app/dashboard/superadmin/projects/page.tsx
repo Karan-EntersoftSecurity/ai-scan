@@ -62,7 +62,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
+import jsPDF from "jspdf";
 import {
   Popover,
   PopoverContent,
@@ -98,6 +100,8 @@ import {
   Shield,
   Globe,
   Eye,
+  FileText,
+  Download,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -107,6 +111,7 @@ interface Project {
   organisationId: string;
   organisationName: string;
   description: string;
+  projectType?: string;
   status: "active" | "inactive" | "completed" | "on-hold";
   priority: "low" | "medium" | "high" | "critical";
   startDate: string;
@@ -118,6 +123,9 @@ interface Project {
   targetUrl: string;
   testingType: string;
   technology: string;
+  labelingType?: "direct" | "white-label";
+  whiteLabelClient?: string;
+  endClient?: string;
   createdAt: string;
 }
 
@@ -144,6 +152,120 @@ function ProjectsPage() {
     role: "Client",
     status: "active" as "active" | "inactive",
   });
+  const [summaryDialogOpen, setSummaryDialogOpen] = useState(false);
+  const [summaryFormData, setSummaryFormData] = useState({
+    vulnerabilitiesInSummary: "hide" as "show" | "hide",
+    showAllIssues: "hide" as "show" | "hide",
+    secureOrUnsecure: "unsecure-red" as
+      | "unsecure-red"
+      | "unsecure-orange"
+      | "unsecure-green"
+      | "secure",
+    companyName: "",
+    vulnerabilitySerialNumber: "",
+    reviewedBy: "",
+    projectStartDate: "",
+    commentsDetails: "",
+    firstPageTitle: "",
+    releaseBy: "",
+    projectEndDate: "",
+    releaseNumber: "",
+    author: "",
+    projectReportDate: "",
+    executiveSummary: "",
+    testMethodAndTools: "",
+    testedForScenariosDescription: "",
+    testCase1: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase2: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase3: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase4: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase5: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase6: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase7: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase8: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase9: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+    testCase10: "" as
+      | ""
+      | "Pass"
+      | "Critical"
+      | "High"
+      | "Medium"
+      | "Low"
+      | "Informational"
+      | "NA",
+  });
   const [mentionQuery, setMentionQuery] = useState("");
   const [mentionOpen, setMentionOpen] = useState(false);
   const [assignTesterMentionOpen, setAssignTesterMentionOpen] = useState(false);
@@ -160,6 +282,7 @@ function ProjectsPage() {
     name: "",
     organisationId: organisationId || "",
     description: "",
+    projectType: "",
     status: "active" as "active" | "inactive" | "completed" | "on-hold",
     priority: "medium" as "low" | "medium" | "high" | "critical",
     startDate: "",
@@ -171,6 +294,9 @@ function ProjectsPage() {
     targetUrl: "",
     testingType: "",
     technology: "",
+    labelingType: "direct" as "direct" | "white-label",
+    whiteLabelClient: "",
+    endClient: "",
   });
 
   useEffect(() => {
@@ -425,6 +551,7 @@ function ProjectsPage() {
       name: project.name || "",
       organisationId: project.organisationId || "",
       description: project.description || "",
+      projectType: project.projectType || "",
       status: project.status || "active",
       priority: project.priority || "medium",
       startDate: project.startDate || "",
@@ -436,6 +563,9 @@ function ProjectsPage() {
       targetUrl: project.targetUrl || "",
       testingType: project.testingType || "",
       technology: project.technology || "",
+      labelingType: project.labelingType || "direct",
+      whiteLabelClient: project.whiteLabelClient || "",
+      endClient: project.endClient || "",
     });
     setDialogOpen(true);
   };
@@ -469,6 +599,16 @@ function ProjectsPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Validate white labeling fields
+    if (formData.labelingType === "white-label") {
+      if (!formData.whiteLabelClient || !formData.endClient) {
+        toast.error(
+          "White Label Client and End Client are required when White Labeling is selected."
+        );
+        return;
+      }
+    }
+
     const selectedOrg = organisations.find(
       (org) => org.id === formData.organisationId
     );
@@ -483,6 +623,7 @@ function ProjectsPage() {
               organisationId: formData.organisationId,
               organisationName: selectedOrg?.name || "",
               description: formData.description,
+              projectType: formData.projectType,
               status: formData.status,
               priority: formData.priority,
               startDate: formData.startDate,
@@ -494,6 +635,15 @@ function ProjectsPage() {
               targetUrl: formData.targetUrl,
               testingType: formData.testingType,
               technology: formData.technology,
+              labelingType: formData.labelingType,
+              whiteLabelClient:
+                formData.labelingType === "white-label"
+                  ? formData.whiteLabelClient
+                  : undefined,
+              endClient:
+                formData.labelingType === "white-label"
+                  ? formData.endClient
+                  : undefined,
             }
           : project
       );
@@ -510,6 +660,7 @@ function ProjectsPage() {
         organisationId: formData.organisationId,
         organisationName: selectedOrg?.name || "",
         description: formData.description,
+        projectType: formData.projectType,
         status: formData.status,
         priority: formData.priority,
         startDate: formData.startDate,
@@ -521,6 +672,15 @@ function ProjectsPage() {
         targetUrl: formData.targetUrl,
         testingType: formData.testingType,
         technology: formData.technology,
+        labelingType: formData.labelingType,
+        whiteLabelClient:
+          formData.labelingType === "white-label"
+            ? formData.whiteLabelClient
+            : undefined,
+        endClient:
+          formData.labelingType === "white-label"
+            ? formData.endClient
+            : undefined,
         createdAt: new Date().toISOString().split("T")[0],
       };
 
@@ -536,6 +696,7 @@ function ProjectsPage() {
       name: "",
       organisationId: organisationId || "",
       description: "",
+      projectType: "",
       status: "active",
       priority: "medium",
       startDate: "",
@@ -547,6 +708,9 @@ function ProjectsPage() {
       targetUrl: "",
       testingType: "",
       technology: "",
+      labelingType: "direct",
+      whiteLabelClient: "",
+      endClient: "",
     });
     setEditingId(null);
     setDialogOpen(false);
@@ -560,6 +724,7 @@ function ProjectsPage() {
         name: "",
         organisationId: organisationId || "",
         description: "",
+        projectType: "",
         status: "active",
         priority: "medium",
         startDate: "",
@@ -571,6 +736,9 @@ function ProjectsPage() {
         targetUrl: "",
         testingType: "",
         technology: "",
+        labelingType: "direct",
+        whiteLabelClient: "",
+        endClient: "",
       });
       setEditingId(null);
       setMentionOpen(false);
@@ -909,6 +1077,45 @@ function ProjectsPage() {
               </Button>
             )}
             <Button
+              variant="outline"
+              onClick={() => {
+                setSummaryFormData({
+                  vulnerabilitiesInSummary: "hide",
+                  showAllIssues: "hide",
+                  secureOrUnsecure: "unsecure-red",
+                  companyName: "",
+                  vulnerabilitySerialNumber: "",
+                  reviewedBy: "",
+                  projectStartDate: "",
+                  commentsDetails: "",
+                  firstPageTitle: "",
+                  releaseBy: "",
+                  projectEndDate: "",
+                  releaseNumber: "",
+                  author: "",
+                  projectReportDate: "",
+                  executiveSummary: "",
+                  testMethodAndTools: "",
+                  testedForScenariosDescription: "",
+                  testCase1: "",
+                  testCase2: "",
+                  testCase3: "",
+                  testCase4: "",
+                  testCase5: "",
+                  testCase6: "",
+                  testCase7: "",
+                  testCase8: "",
+                  testCase9: "",
+                  testCase10: "",
+                });
+                setSummaryDialogOpen(true);
+              }}
+            >
+              <FileText className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Project Summary</span>
+              <span className="sm:hidden">Summary</span>
+            </Button>
+            <Button
               variant="dark"
               onClick={() => {
                 setEditingId(null);
@@ -916,6 +1123,7 @@ function ProjectsPage() {
                   name: "",
                   organisationId: organisationId || "",
                   description: "",
+                  projectType: "",
                   status: "active",
                   priority: "medium",
                   startDate: "",
@@ -927,6 +1135,9 @@ function ProjectsPage() {
                   targetUrl: "",
                   testingType: "",
                   technology: "",
+                  labelingType: "direct",
+                  whiteLabelClient: "",
+                  endClient: "",
                 });
                 setDialogOpen(true);
               }}
@@ -1426,6 +1637,28 @@ function ProjectsPage() {
                 />
               </div>
               <div className="grid gap-2">
+                <Label htmlFor="projectType">Project Type *</Label>
+                <select
+                  id="projectType"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={formData.projectType || ""}
+                  onChange={(e) =>
+                    setFormData({ ...formData, projectType: e.target.value })
+                  }
+                  required
+                >
+                  <option value="">Select Project Type</option>
+                  <option value="WAPT">WAPT</option>
+                  <option value="MAPT">MAPT</option>
+                  <option value="WSPT">WSPT</option>
+                  <option value="NTPT">NTPT</option>
+                  <option value="SCR">SCR</option>
+                  <option value="smart contract audit">
+                    smart contract audit
+                  </option>
+                </select>
+              </div>
+              <div className="grid gap-2">
                 <Label htmlFor="projectManager">Project Manager *</Label>
                 <Popover open={mentionOpen}>
                   <PopoverTrigger asChild>
@@ -1734,6 +1967,65 @@ function ProjectsPage() {
                   required
                 />
               </div>
+              <div className="grid gap-2">
+                <Label htmlFor="labelingType">Labeling Type *</Label>
+                <select
+                  id="labelingType"
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  value={formData.labelingType || "direct"}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      labelingType: e.target.value as "direct" | "white-label",
+                      whiteLabelClient:
+                        e.target.value === "white-label"
+                          ? formData.whiteLabelClient
+                          : "",
+                      endClient:
+                        e.target.value === "white-label"
+                          ? formData.endClient
+                          : "",
+                    })
+                  }
+                  required
+                >
+                  <option value="direct">Direct Labeling</option>
+                  <option value="white-label">White Labeling</option>
+                </select>
+              </div>
+              {formData.labelingType === "white-label" && (
+                <>
+                  <div className="grid gap-2">
+                    <Label htmlFor="whiteLabelClient">
+                      White Label Client *
+                    </Label>
+                    <Input
+                      id="whiteLabelClient"
+                      placeholder="Enter white label client name"
+                      value={formData.whiteLabelClient || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          whiteLabelClient: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="endClient">End Client *</Label>
+                    <Input
+                      id="endClient"
+                      placeholder="Enter end client name"
+                      value={formData.endClient || ""}
+                      onChange={(e) =>
+                        setFormData({ ...formData, endClient: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                </>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="status">Status *</Label>
@@ -2281,6 +2573,1005 @@ function ProjectsPage() {
               </Button>
               <Button type="submit" variant="dark">
                 Add Client
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Project Summary Dialog */}
+      <Dialog open={summaryDialogOpen} onOpenChange={setSummaryDialogOpen}>
+        <DialogContent className="sm:max-w-[1200px] bg-[#f5f5f5] max-h-[90vh] flex flex-col">
+          <DialogHeader className="shrink-0">
+            <DialogTitle>Project Summary</DialogTitle>
+            <DialogDescription>
+              Fill in the project summary details and download as PDF.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+            }}
+            className="flex flex-col flex-1 min-h-0"
+          >
+            <div className="grid gap-6 py-4 overflow-y-auto flex-1">
+              {/* Top Section - Control Options */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 bg-white rounded-lg border">
+                <div className="grid gap-2">
+                  <Label>Vulnerabilities list in summary section</Label>
+                  <RadioGroup
+                    value={summaryFormData.vulnerabilitiesInSummary}
+                    onValueChange={(value: "show" | "hide") =>
+                      setSummaryFormData({
+                        ...summaryFormData,
+                        vulnerabilitiesInSummary: value,
+                      })
+                    }
+                    className="flex flex-row gap-4"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="show" id="vuln-show" />
+                      <Label
+                        htmlFor="vuln-show"
+                        className="font-normal cursor-pointer"
+                      >
+                        Show
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="hide" id="vuln-hide" />
+                      <Label
+                        htmlFor="vuln-hide"
+                        className="font-normal cursor-pointer"
+                      >
+                        Hide
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+                <div className="grid gap-2">
+                  <Label>Show all issues in Report</Label>
+                  <RadioGroup
+                    value={summaryFormData.showAllIssues}
+                    onValueChange={(value: "show" | "hide") =>
+                      setSummaryFormData({
+                        ...summaryFormData,
+                        showAllIssues: value,
+                      })
+                    }
+                    className="flex flex-row gap-4"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="show" id="issues-show" />
+                      <Label
+                        htmlFor="issues-show"
+                        className="font-normal cursor-pointer"
+                      >
+                        Show
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="hide" id="issues-hide" />
+                      <Label
+                        htmlFor="issues-hide"
+                        className="font-normal cursor-pointer"
+                      >
+                        Hide
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+                <div className="grid gap-2">
+                  <Label>Secure or Unsecure</Label>
+                  <Select
+                    value={summaryFormData.secureOrUnsecure}
+                    onValueChange={(
+                      value:
+                        | "unsecure-red"
+                        | "unsecure-orange"
+                        | "unsecure-green"
+                        | "secure"
+                    ) =>
+                      setSummaryFormData({
+                        ...summaryFormData,
+                        secureOrUnsecure: value,
+                      })
+                    }
+                  >
+                    <SelectTrigger className="!bg-white dark:!bg-background">
+                      <SelectValue placeholder="Select security status" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white dark:bg-background">
+                      <SelectItem
+                        value="unsecure-red"
+                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      >
+                        Unsecure-Red
+                      </SelectItem>
+                      <SelectItem
+                        value="unsecure-orange"
+                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      >
+                        Unsecure-Orange
+                      </SelectItem>
+                      <SelectItem
+                        value="unsecure-green"
+                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      >
+                        Unsecure-Green
+                      </SelectItem>
+                      <SelectItem
+                        value="secure"
+                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      >
+                        Secure
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Main Form Section - Three Columns */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Left Column */}
+                <div className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="companyName">My Company Name *</Label>
+                    <Input
+                      id="companyName"
+                      placeholder="Enter company name"
+                      value={summaryFormData.companyName}
+                      onChange={(e) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          companyName: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="vulnerabilitySerialNumber">
+                      Vulnerability serial Number *
+                    </Label>
+                    <Input
+                      id="vulnerabilitySerialNumber"
+                      placeholder="Enter serial number"
+                      value={summaryFormData.vulnerabilitySerialNumber}
+                      onChange={(e) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          vulnerabilitySerialNumber: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="reviewedBy">Reviewed By *</Label>
+                    <Select
+                      value={summaryFormData.reviewedBy}
+                      onValueChange={(value) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          reviewedBy: value,
+                        })
+                      }
+                      required
+                    >
+                      <SelectTrigger className="!bg-white dark:!bg-background">
+                        <SelectValue placeholder="Select reviewer" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white dark:bg-background">
+                        <SelectItem
+                          value="manikanta"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Manikanta Simgamsetti
+                        </SelectItem>
+                        <SelectItem
+                          value="john"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          John Doe
+                        </SelectItem>
+                        <SelectItem
+                          value="jane"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Jane Smith
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="projectStartDate">
+                      Project start Date *
+                    </Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-full justify-start text-left font-normal"
+                        >
+                          <Calendar className="mr-2 h-4 w-4" />
+                          {summaryFormData.projectStartDate ? (
+                            format(
+                              new Date(summaryFormData.projectStartDate),
+                              "PPP"
+                            )
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <CalendarComponent
+                          mode="single"
+                          selected={
+                            summaryFormData.projectStartDate
+                              ? new Date(summaryFormData.projectStartDate)
+                              : undefined
+                          }
+                          onSelect={(date) =>
+                            setSummaryFormData({
+                              ...summaryFormData,
+                              projectStartDate: date
+                                ? date.toISOString().split("T")[0]
+                                : "",
+                            })
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+
+                {/* Middle Column */}
+                <div className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="commentsDetails">Comments/Details *</Label>
+                    <Input
+                      id="commentsDetails"
+                      placeholder="Enter comments"
+                      value={summaryFormData.commentsDetails}
+                      onChange={(e) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          commentsDetails: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="firstPageTitle">First Page title *</Label>
+                    <Select
+                      value={summaryFormData.firstPageTitle}
+                      onValueChange={(value) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          firstPageTitle: value,
+                        })
+                      }
+                      required
+                    >
+                      <SelectTrigger className="!bg-white dark:!bg-background">
+                        <SelectValue placeholder="Select title" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white dark:bg-background">
+                        <SelectItem
+                          value="wapt"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Web Application Penetration Testing
+                        </SelectItem>
+                        <SelectItem
+                          value="mapt"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Mobile Application Penetration Testing
+                        </SelectItem>
+                        <SelectItem
+                          value="wspt"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Web Service Penetration Testing
+                        </SelectItem>
+                        <SelectItem
+                          value="ntpt"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Network Penetration Testing
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="releaseBy">Release By *</Label>
+                    <Select
+                      value={summaryFormData.releaseBy}
+                      onValueChange={(value) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          releaseBy: value,
+                        })
+                      }
+                      required
+                    >
+                      <SelectTrigger className="!bg-white dark:!bg-background">
+                        <SelectValue placeholder="Select release by" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white dark:bg-background">
+                        <SelectItem
+                          value="paul"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Paul Kang
+                        </SelectItem>
+                        <SelectItem
+                          value="john"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          John Doe
+                        </SelectItem>
+                        <SelectItem
+                          value="jane"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Jane Smith
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="projectEndDate">Project end Date *</Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-full justify-start text-left font-normal"
+                        >
+                          <Calendar className="mr-2 h-4 w-4" />
+                          {summaryFormData.projectEndDate ? (
+                            format(
+                              new Date(summaryFormData.projectEndDate),
+                              "PPP"
+                            )
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <CalendarComponent
+                          mode="single"
+                          selected={
+                            summaryFormData.projectEndDate
+                              ? new Date(summaryFormData.projectEndDate)
+                              : undefined
+                          }
+                          onSelect={(date) =>
+                            setSummaryFormData({
+                              ...summaryFormData,
+                              projectEndDate: date
+                                ? date.toISOString().split("T")[0]
+                                : "",
+                            })
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+
+                {/* Right Column */}
+                <div className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="releaseNumber">Release Number *</Label>
+                    <Input
+                      id="releaseNumber"
+                      placeholder="Enter release number"
+                      value={summaryFormData.releaseNumber}
+                      onChange={(e) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          releaseNumber: e.target.value,
+                        })
+                      }
+                      required
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="author">Author *</Label>
+                    <Select
+                      value={summaryFormData.author}
+                      onValueChange={(value) =>
+                        setSummaryFormData({
+                          ...summaryFormData,
+                          author: value,
+                        })
+                      }
+                      required
+                    >
+                      <SelectTrigger className="!bg-white dark:!bg-background">
+                        <SelectValue placeholder="None selected" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white dark:bg-background">
+                        <SelectItem
+                          value="none"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          None selected
+                        </SelectItem>
+                        <SelectItem
+                          value="john"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          John Doe
+                        </SelectItem>
+                        <SelectItem
+                          value="jane"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Jane Smith
+                        </SelectItem>
+                        <SelectItem
+                          value="mike"
+                          className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        >
+                          Mike Johnson
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="projectReportDate">
+                      Project Report Date *
+                    </Label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="w-full justify-start text-left font-normal"
+                        >
+                          <Calendar className="mr-2 h-4 w-4" />
+                          {summaryFormData.projectReportDate ? (
+                            format(
+                              new Date(summaryFormData.projectReportDate),
+                              "PPP"
+                            )
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <CalendarComponent
+                          mode="single"
+                          selected={
+                            summaryFormData.projectReportDate
+                              ? new Date(summaryFormData.projectReportDate)
+                              : undefined
+                          }
+                          onSelect={(date) =>
+                            setSummaryFormData({
+                              ...summaryFormData,
+                              projectReportDate: date
+                                ? date.toISOString().split("T")[0]
+                                : "",
+                            })
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
+              </div>
+
+              {/* Rich Text Editor Sections */}
+              <div className="space-y-6">
+                <div className="grid gap-2">
+                  <Label htmlFor="executiveSummary">Executive Summary *</Label>
+                  <textarea
+                    id="executiveSummary"
+                    placeholder="Enter executive summary..."
+                    value={summaryFormData.executiveSummary}
+                    onChange={(e) =>
+                      setSummaryFormData({
+                        ...summaryFormData,
+                        executiveSummary: e.target.value,
+                      })
+                    }
+                    className="flex min-h-[200px] w-full rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                    required
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="testMethodAndTools">
+                    Test Method and Tools *
+                  </Label>
+                  <textarea
+                    id="testMethodAndTools"
+                    placeholder="Enter test method and tools..."
+                    value={summaryFormData.testMethodAndTools}
+                    onChange={(e) =>
+                      setSummaryFormData({
+                        ...summaryFormData,
+                        testMethodAndTools: e.target.value,
+                      })
+                    }
+                    className="flex min-h-[200px] w-full rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                    required
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="testedForScenariosDescription">
+                    Tested for Scenarios Description
+                  </Label>
+                  <textarea
+                    id="testedForScenariosDescription"
+                    placeholder="Enter tested scenarios description..."
+                    value={summaryFormData.testedForScenariosDescription}
+                    onChange={(e) =>
+                      setSummaryFormData({
+                        ...summaryFormData,
+                        testedForScenariosDescription: e.target.value,
+                      })
+                    }
+                    className="flex min-h-[200px] w-full rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                  />
+                </div>
+              </div>
+
+              {/* Testcases Section */}
+              <div className="space-y-4 mt-6 border-t pt-6">
+                <h3 className="text-lg font-semibold">Testcases</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Left Column - Test Cases 1, 3, 5, 7, 9 */}
+                  <div className="space-y-4">
+                    {[1, 3, 5, 7, 9].map((num) => {
+                      const testCases = {
+                        1: { title: "Broken Access Control", required: false },
+                        3: { title: "Injection", required: true },
+                        5: {
+                          title: "Security Misconfiguration",
+                          required: true,
+                        },
+                        7: {
+                          title: "Identification and Authentication Failures",
+                          required: false,
+                        },
+                        9: {
+                          title: "Security Logging and Monitoring Failures",
+                          required: false,
+                        },
+                      };
+                      const options = [
+                        "Pass",
+                        "Critical",
+                        "High",
+                        "Medium",
+                        "Low",
+                        "Informational",
+                        "NA",
+                      ];
+                      const fieldName =
+                        `testCase${num}` as keyof typeof summaryFormData;
+                      return (
+                        <div key={num} className="space-y-2">
+                          <Label className="text-sm font-medium">
+                            {num}.{" "}
+                            {testCases[num as keyof typeof testCases].title}{" "}
+                            {testCases[num as keyof typeof testCases]
+                              .required && (
+                              <span className="text-red-500">*</span>
+                            )}
+                          </Label>
+                          <RadioGroup
+                            value={summaryFormData[fieldName] as string}
+                            onValueChange={(value) =>
+                              setSummaryFormData({
+                                ...summaryFormData,
+                                [fieldName]: value,
+                              })
+                            }
+                            className="flex flex-row gap-4 flex-wrap"
+                          >
+                            {options.map((option) => (
+                              <div
+                                key={option}
+                                className="flex items-center space-x-2"
+                              >
+                                <RadioGroupItem
+                                  value={option}
+                                  id={`tc${num}-${option.toLowerCase()}`}
+                                />
+                                <Label
+                                  htmlFor={`tc${num}-${option.toLowerCase()}`}
+                                  className="font-normal cursor-pointer text-sm"
+                                >
+                                  {option}
+                                </Label>
+                              </div>
+                            ))}
+                          </RadioGroup>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right Column - Test Cases 2, 4, 6, 8, 10 */}
+                  <div className="space-y-4">
+                    {[2, 4, 6, 8, 10].map((num) => {
+                      const testCases = {
+                        2: { title: "Cryptographic Failures", required: false },
+                        4: { title: "Insecure Design", required: false },
+                        6: {
+                          title: "Vulnerable and Outdated Components",
+                          required: false,
+                        },
+                        8: {
+                          title: "Software and Data Integrity Failures",
+                          required: true,
+                        },
+                        10: {
+                          title: "Server Side Request Forgery",
+                          required: true,
+                        },
+                      };
+                      const options = [
+                        "Pass",
+                        "Critical",
+                        "High",
+                        "Medium",
+                        "Low",
+                        "Informational",
+                        "NA",
+                      ];
+                      const fieldName =
+                        `testCase${num}` as keyof typeof summaryFormData;
+                      return (
+                        <div key={num} className="space-y-2">
+                          <Label className="text-sm font-medium">
+                            {num}.{" "}
+                            {testCases[num as keyof typeof testCases].title}{" "}
+                            {testCases[num as keyof typeof testCases]
+                              .required && (
+                              <span className="text-red-500">*</span>
+                            )}
+                          </Label>
+                          <RadioGroup
+                            value={summaryFormData[fieldName] as string}
+                            onValueChange={(value) =>
+                              setSummaryFormData({
+                                ...summaryFormData,
+                                [fieldName]: value,
+                              })
+                            }
+                            className="flex flex-row gap-4 flex-wrap"
+                          >
+                            {options.map((option) => (
+                              <div
+                                key={option}
+                                className="flex items-center space-x-2"
+                              >
+                                <RadioGroupItem
+                                  value={option}
+                                  id={`tc${num}-${option.toLowerCase()}`}
+                                />
+                                <Label
+                                  htmlFor={`tc${num}-${option.toLowerCase()}`}
+                                  className="font-normal cursor-pointer text-sm"
+                                >
+                                  {option}
+                                </Label>
+                              </div>
+                            ))}
+                          </RadioGroup>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <DialogFooter className="shrink-0 border-t pt-4 mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setSummaryDialogOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="dark"
+                onClick={() => {
+                  const pdf = new jsPDF();
+                  const pageWidth = pdf.internal.pageSize.getWidth();
+                  const pageHeight = pdf.internal.pageSize.getHeight();
+                  const margin = 20;
+                  const maxWidth = pageWidth - 2 * margin;
+                  let yPos = margin;
+
+                  // Helper function to add text with word wrap
+                  const addText = (
+                    text: string,
+                    fontSize: number,
+                    isBold: boolean = false,
+                    y: number
+                  ) => {
+                    pdf.setFontSize(fontSize);
+                    if (isBold) {
+                      pdf.setFont("helvetica", "bold");
+                    } else {
+                      pdf.setFont("helvetica", "normal");
+                    }
+
+                    const lines = pdf.splitTextToSize(text, maxWidth);
+                    let currentY = y;
+
+                    if (
+                      currentY + lines.length * (fontSize * 0.4) >
+                      pageHeight - margin
+                    ) {
+                      pdf.addPage();
+                      currentY = margin;
+                    }
+
+                    lines.forEach((line: string) => {
+                      if (currentY + fontSize * 0.4 > pageHeight - margin) {
+                        pdf.addPage();
+                        currentY = margin;
+                      }
+                      pdf.text(line, margin, currentY);
+                      currentY += fontSize * 0.4;
+                    });
+
+                    return currentY + 5;
+                  };
+
+                  // Title
+                  yPos = addText("PROJECT SUMMARY REPORT", 18, true, yPos);
+                  yPos += 10;
+
+                  // Company Information
+                  if (summaryFormData.companyName) {
+                    yPos = addText("Company Name", 12, true, yPos);
+                    yPos = addText(
+                      summaryFormData.companyName,
+                      10,
+                      false,
+                      yPos
+                    );
+                    yPos += 5;
+                  }
+
+                  // Project Details
+                  yPos = addText("Project Details", 14, true, yPos);
+                  if (summaryFormData.vulnerabilitySerialNumber) {
+                    yPos = addText(
+                      `Vulnerability Serial Number: ${summaryFormData.vulnerabilitySerialNumber}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  if (summaryFormData.releaseNumber) {
+                    yPos = addText(
+                      `Release Number: ${summaryFormData.releaseNumber}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  if (summaryFormData.firstPageTitle) {
+                    yPos = addText(
+                      `First Page Title: ${summaryFormData.firstPageTitle}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  yPos += 10;
+
+                  // Dates
+                  yPos = addText("Project Dates", 12, true, yPos);
+                  if (summaryFormData.projectStartDate) {
+                    yPos = addText(
+                      `Start Date: ${new Date(
+                        summaryFormData.projectStartDate
+                      ).toLocaleDateString()}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  if (summaryFormData.projectEndDate) {
+                    yPos = addText(
+                      `End Date: ${new Date(
+                        summaryFormData.projectEndDate
+                      ).toLocaleDateString()}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  if (summaryFormData.projectReportDate) {
+                    yPos = addText(
+                      `Report Date: ${new Date(
+                        summaryFormData.projectReportDate
+                      ).toLocaleDateString()}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  yPos += 10;
+
+                  // Team Information
+                  yPos = addText("Team Information", 12, true, yPos);
+                  if (summaryFormData.reviewedBy) {
+                    yPos = addText(
+                      `Reviewed By: ${summaryFormData.reviewedBy}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  if (summaryFormData.releaseBy) {
+                    yPos = addText(
+                      `Release By: ${summaryFormData.releaseBy}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  if (
+                    summaryFormData.author &&
+                    summaryFormData.author !== "none"
+                  ) {
+                    yPos = addText(
+                      `Author: ${summaryFormData.author}`,
+                      10,
+                      false,
+                      yPos
+                    );
+                  }
+                  yPos += 10;
+
+                  // Comments
+                  if (summaryFormData.commentsDetails) {
+                    yPos = addText("Comments/Details", 12, true, yPos);
+                    yPos = addText(
+                      summaryFormData.commentsDetails,
+                      10,
+                      false,
+                      yPos
+                    );
+                    yPos += 10;
+                  }
+
+                  // Executive Summary
+                  if (summaryFormData.executiveSummary) {
+                    yPos = addText("Executive Summary", 14, true, yPos);
+                    yPos = addText(
+                      summaryFormData.executiveSummary,
+                      10,
+                      false,
+                      yPos
+                    );
+                    yPos += 10;
+                  }
+
+                  // Test Method and Tools
+                  if (summaryFormData.testMethodAndTools) {
+                    yPos = addText("Test Method and Tools", 14, true, yPos);
+                    yPos = addText(
+                      summaryFormData.testMethodAndTools,
+                      10,
+                      false,
+                      yPos
+                    );
+                    yPos += 10;
+                  }
+
+                  // Tested for Scenarios Description
+                  if (summaryFormData.testedForScenariosDescription) {
+                    yPos = addText(
+                      "Tested for Scenarios Description",
+                      14,
+                      true,
+                      yPos
+                    );
+                    yPos = addText(
+                      summaryFormData.testedForScenariosDescription,
+                      10,
+                      false,
+                      yPos
+                    );
+                    yPos += 10;
+                  }
+
+                  // Testcases
+                  yPos = addText("Testcases", 14, true, yPos);
+                  const testCaseTitles = {
+                    testCase1: "1. Broken Access Control",
+                    testCase2: "2. Cryptographic Failures",
+                    testCase3: "3. Injection",
+                    testCase4: "4. Insecure Design",
+                    testCase5: "5. Security Misconfiguration",
+                    testCase6: "6. Vulnerable and Outdated Components",
+                    testCase7: "7. Identification and Authentication Failures",
+                    testCase8: "8. Software and Data Integrity Failures",
+                    testCase9: "9. Security Logging and Monitoring Failures",
+                    testCase10: "10. Server Side Request Forgery",
+                  };
+
+                  Object.keys(testCaseTitles).forEach((key) => {
+                    const testCaseKey = key as keyof typeof testCaseTitles;
+                    const testCaseValue =
+                      summaryFormData[
+                        testCaseKey as keyof typeof summaryFormData
+                      ];
+                    if (testCaseValue && testCaseValue !== "") {
+                      yPos = addText(
+                        `${testCaseTitles[testCaseKey]}: ${testCaseValue}`,
+                        10,
+                        false,
+                        yPos
+                      );
+                    }
+                  });
+                  yPos += 10;
+
+                  // Configuration
+                  yPos = addText("Report Configuration", 12, true, yPos);
+                  yPos = addText(
+                    `Vulnerabilities in Summary: ${
+                      summaryFormData.vulnerabilitiesInSummary === "show"
+                        ? "Show"
+                        : "Hide"
+                    }`,
+                    10,
+                    false,
+                    yPos
+                  );
+                  yPos = addText(
+                    `Show All Issues: ${
+                      summaryFormData.showAllIssues === "show" ? "Show" : "Hide"
+                    }`,
+                    10,
+                    false,
+                    yPos
+                  );
+                  yPos = addText(
+                    `Security Status: ${summaryFormData.secureOrUnsecure}`,
+                    10,
+                    false,
+                    yPos
+                  );
+
+                  // Save PDF
+                  pdf.save(
+                    `project-summary-${
+                      new Date().toISOString().split("T")[0]
+                    }.pdf`
+                  );
+
+                  toast.success("PDF downloaded successfully!", {
+                    description:
+                      "The project summary has been downloaded as PDF.",
+                  });
+                  setSummaryDialogOpen(false);
+                }}
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Download PDF
               </Button>
             </DialogFooter>
           </form>
