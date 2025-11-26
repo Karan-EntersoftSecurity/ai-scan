@@ -20,10 +20,15 @@ interface SidebarProps {
   sidebarCollapsed?: boolean;
 }
 
-export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarProps) {
+export function Sidebar({
+  menuItems,
+  sidebarOpen,
+  sidebarCollapsed,
+}: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const organisationId = searchParams.get("organisationId");
+  const organisationId = searchParams?.get("organisationId");
+
   const [userName, setUserName] = useState("John Doe");
   const [userRole, setUserRole] = useState("");
 
@@ -32,13 +37,12 @@ export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarPro
     if (typeof window !== "undefined") {
       const storedRole = localStorage.getItem("userRole");
       const storedName = localStorage.getItem("userName");
-      
+
       if (storedName) {
         setUserName(storedName);
       }
-      
+
       if (storedRole) {
-        // Format role: "superadmin" -> "Super Admin", "admin" -> "Admin", etc.
         const roleMapping: { [key: string]: string } = {
           superadmin: "Super Admin",
           admin: "Admin",
@@ -46,13 +50,17 @@ export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarPro
           tester: "Tester",
           developer: "Developer",
         };
-        
+
         const lowerRole = storedRole.toLowerCase();
-        const formattedRole = roleMapping[lowerRole] || 
+        const formattedRole =
+          roleMapping[lowerRole] ||
           storedRole
-            .replace(/([a-z])([A-Z])/g, "$1 $2") // Add space before capital letters
-            .split(/[\s_-]+/) // Split on spaces, underscores, or hyphens
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .replace(/([a-z])([A-Z])/g, "$1 $2")
+            .split(/[\s_-]+/)
+            .map(
+              (word) =>
+                word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+            )
             .join(" ");
         setUserRole(formattedRole);
       }
@@ -82,10 +90,10 @@ export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarPro
         ? item.href.slice(0, -1)
         : item.href;
 
-    // Exact match only - don't match parent routes to child routes
+    // Exact match only
     if (normalizedPathname === normalizedHref) return true;
 
-    // Keep Organisation tab active when organisationId is present in query params
+    // Keep Organisation tab active when organisationId is present
     if (
       item.label === "Organisation" &&
       item.href === "/dashboard/superadmin/organisation" &&
@@ -110,7 +118,7 @@ export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarPro
       <nav className="p-4 space-y-2 flex-1 overflow-y-auto">
         {menuItems.map((item, index) => {
           const Icon = item.icon;
-          const isActive = isItemActive(item);
+          const active = isItemActive(item);
 
           if (item.href) {
             return (
@@ -118,8 +126,8 @@ export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarPro
                 key={index}
                 href={item.href}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                  isActive
-                    ? "bg-neutral-200 text-foreground "
+                  active
+                    ? "bg-neutral-200 text-foreground"
                     : "text-foreground hover:bg-neutral-100"
                 }`}
               >
@@ -134,7 +142,7 @@ export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarPro
               key={index}
               onClick={item.onClick}
               className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                isActive
+                active
                   ? "bg-neutral-200 text-foreground"
                   : "text-foreground hover:bg-neutral-100"
               }`}
@@ -145,6 +153,7 @@ export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarPro
           );
         })}
       </nav>
+
       {/* Avatar at bottom */}
       <div className="p-4 border-t border-gray-300 dark:border-border">
         <Link href="/dashboard/superadmin/profile">

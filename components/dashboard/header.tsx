@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { useTheme } from "next-themes";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -11,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
 import {
   Bell,
   LogOut,
@@ -23,9 +28,9 @@ import {
   AlertTriangle,
   User,
   Settings,
+  Sun,
+  Moon,
 } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
-import Link from "next/link";
 
 interface HeaderProps {
   sidebarOpen: boolean;
@@ -47,12 +52,14 @@ interface Notification {
 export function Header({
   sidebarOpen,
   setSidebarOpen,
-  sidebarCollapsed,
-  setSidebarCollapsed,
 }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const isProfilePage = pathname?.includes("/profile");
+
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -60,17 +67,20 @@ export function Header({
   const [userRole, setUserRole] = useState("");
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
     // Get user info from localStorage
     if (typeof window !== "undefined") {
       const storedRole = localStorage.getItem("userRole");
       const storedName = localStorage.getItem("userName");
-      
+
       if (storedName) {
         setUserName(storedName);
       }
-      
+
       if (storedRole) {
-        // Format role: "superadmin" -> "Super Admin", "admin" -> "Admin", etc.
         const roleMapping: { [key: string]: string } = {
           superadmin: "Super Admin",
           admin: "Admin",
@@ -78,24 +88,27 @@ export function Header({
           tester: "Tester",
           developer: "Developer",
         };
-        
+
         const lowerRole = storedRole.toLowerCase();
-        const formattedRole = roleMapping[lowerRole] || 
+        const formattedRole =
+          roleMapping[lowerRole] ||
           storedRole
             .replace(/([a-z])([A-Z])/g, "$1 $2")
             .split(/[\s_-]+/)
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .map(
+              (word) =>
+                word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+            )
             .join(" ");
         setUserRole(formattedRole);
       }
     }
-    
+
     // Load notifications from localStorage
     const savedNotifications = localStorage.getItem("notifications");
     if (savedNotifications) {
       setNotifications(JSON.parse(savedNotifications));
     } else {
-      // Sample notifications
       const sampleNotifications: Notification[] = [
         {
           id: "1",
@@ -135,10 +148,7 @@ export function Header({
         },
       ];
       setNotifications(sampleNotifications);
-      localStorage.setItem(
-        "notifications",
-        JSON.stringify(sampleNotifications)
-      );
+      localStorage.setItem("notifications", JSON.stringify(sampleNotifications));
     }
   }, []);
 
@@ -164,7 +174,9 @@ export function Header({
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "success":
-        return <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />;
+        return (
+          <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
+        );
       case "error":
         return <AlertCircle className="h-3.5 w-3.5 text-red-500 shrink-0" />;
       case "warning":
@@ -229,6 +241,8 @@ export function Header({
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input type="text" placeholder="Search..." className="pl-10 w-64" />
           </div>
+
+          {/* Notifications */}
           <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
             <PopoverTrigger asChild>
               <Button variant="ghost" size="icon" className="relative">
@@ -327,8 +341,31 @@ export function Header({
               </ScrollArea>
             </PopoverContent>
           </Popover>
-          
-          {/* User Profile Button */}
+
+          {/* Theme toggle */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="relative"
+            title={
+              mounted && theme === "dark"
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+            }
+          >
+            {mounted ? (
+              theme === "dark" ? (
+                <Sun className="h-5 w-5" />
+              ) : (
+                <Moon className="h-5 w-5" />
+              )
+            ) : (
+              <Sun className="h-5 w-5" />
+            )}
+          </Button>
+
+          {/* User Profile */}
           <Popover open={profileOpen} onOpenChange={setProfileOpen}>
             <PopoverTrigger asChild>
               <Button
@@ -358,7 +395,9 @@ export function Header({
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate">{userName}</p>
+                    <p className="font-semibold text-sm truncate">
+                      {userName}
+                    </p>
                     <p className="text-xs text-muted-foreground truncate">
                       {userRole}
                     </p>

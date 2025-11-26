@@ -386,7 +386,11 @@ function AnalyticsPage() {
                 }}
                 className="h-[300px] w-full !aspect-auto"
               >
-                <AreaChart data={vulnerabilityTrendData} width={undefined} height={undefined}>
+                <AreaChart
+                  data={vulnerabilityTrendData}
+                  width={undefined}
+                  height={undefined}
+                >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
                   <YAxis />
@@ -485,7 +489,11 @@ function AnalyticsPage() {
                 )}
                 className="h-[300px] w-full !aspect-auto"
               >
-                <BarChart data={statusDistribution} width={undefined} height={undefined}>
+                <BarChart
+                  data={statusDistribution}
+                  width={undefined}
+                  height={undefined}
+                >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
                   <YAxis />
@@ -515,7 +523,11 @@ function AnalyticsPage() {
                 }}
                 className="h-[300px] w-full !aspect-auto"
               >
-                <LineChart data={monthlyVulnerabilities} width={undefined} height={undefined}>
+                <LineChart
+                  data={monthlyVulnerabilities}
+                  width={undefined}
+                  height={undefined}
+                >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
                   <YAxis />
@@ -554,7 +566,11 @@ function AnalyticsPage() {
                 )}
                 className="h-[300px] w-full !aspect-auto"
               >
-                <BarChart data={projectsByStatus} width={undefined} height={undefined}>
+                <BarChart
+                  data={projectsByStatus}
+                  width={undefined}
+                  height={undefined}
+                >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="status" />
                   <YAxis />
@@ -588,7 +604,11 @@ function AnalyticsPage() {
                 }}
                 className="h-[300px] w-full !aspect-auto"
               >
-                <BarChart data={organisationStats} width={undefined} height={undefined}>
+                <BarChart
+                  data={organisationStats}
+                  width={undefined}
+                  height={undefined}
+                >
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis
                     dataKey="name"

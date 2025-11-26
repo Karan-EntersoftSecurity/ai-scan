@@ -204,7 +204,11 @@ function ProfilePage() {
             </div>
             <CardTitle className="text-xl">{profileData.name}</CardTitle>
             <div className="mt-2 flex justify-center">
-              <Badge variant={profileData.status === "active" ? "default" : "secondary"}>
+              <Badge
+                variant={
+                  profileData.status === "active" ? "default" : "secondary"
+                }
+              >
                 {profileData.role}
               </Badge>
             </div>
@@ -213,16 +217,21 @@ function ProfilePage() {
             <div className="space-y-4">
               <div className="flex items-center space-x-2 text-sm">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                <span className="text-muted-foreground">{profileData.email}</span>
+                <span className="text-muted-foreground">
+                  {profileData.email}
+                </span>
               </div>
               <div className="flex items-center space-x-2 text-sm">
                 <Phone className="h-4 w-4 text-muted-foreground" />
-                <span className="text-muted-foreground">{profileData.phone}</span>
+                <span className="text-muted-foreground">
+                  {profileData.phone}
+                </span>
               </div>
               <div className="flex items-center space-x-2 text-sm">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span className="text-muted-foreground">
-                  Joined {new Date(profileData.joinedDate).toLocaleDateString()}
+                  Joined{" "}
+                  {new Date(profileData.joinedDate).toLocaleDateString()}
                 </span>
               </div>
               <Separator />
@@ -231,7 +240,11 @@ function ProfilePage() {
                 <span className="text-muted-foreground">
                   Status:{" "}
                   <Badge
-                    variant={profileData.status === "active" ? "default" : "destructive"}
+                    variant={
+                      profileData.status === "active"
+                        ? "default"
+                        : "destructive"
+                    }
                     className="ml-2"
                   >
                     {profileData.status}
@@ -362,7 +375,7 @@ function ProfilePage() {
 
       {/* Change Password Dialog */}
       <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] bg-white dark:bg-[#202020]">
+        <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Change Password</DialogTitle>
             <DialogDescription>
@@ -416,7 +429,7 @@ function ProfilePage() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="shrink-0 border-t pt-4 mt-4">
             <Button
               variant="outline"
               onClick={() => setPasswordDialogOpen(false)}
@@ -432,4 +445,3 @@ function ProfilePage() {
 }
 
 export default ProfilePage;
-
