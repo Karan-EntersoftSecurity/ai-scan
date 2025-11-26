@@ -362,7 +362,7 @@ function ProfilePage() {
 
       {/* Change Password Dialog */}
       <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-[#f5f5f5]">
           <DialogHeader>
             <DialogTitle>Change Password</DialogTitle>
             <DialogDescription>
@@ -416,7 +416,7 @@ function ProfilePage() {
               />
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="shrink-0 border-t pt-4 mt-4 bg-[#f5f5f5]">
             <Button
               variant="outline"
               onClick={() => setPasswordDialogOpen(false)}
