@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 import {
   LayoutDashboard,
   Users,
@@ -92,6 +93,12 @@ function AnalyticsPage() {
   const [selectedFormat, setSelectedFormat] = useState<"csv" | "excel" | "pdf">(
     "csv"
   );
+
+  // Refs for chart containers
+  const trendChartRef = useRef<HTMLDivElement>(null);
+  const severityChartRef = useRef<HTMLDivElement>(null);
+  const monthlyChartRef = useRef<HTMLDivElement>(null);
+  const orgChartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
@@ -220,78 +227,519 @@ function AnalyticsPage() {
     },
   ];
 
-  const handleDownloadReport = () => {
-    // Create CSV content
-    const csvContent = [
-      // Stats
-      ["Metric", "Value", "Change"],
-      ...stats.map((stat) => [stat.title, stat.value, stat.change]),
-      [],
-      // Vulnerability Trends
-      ["Vulnerability Trends", "", ""],
-      ["Month", "Open", "Fixed", "Closed"],
-      ...vulnerabilityTrendData.map((item) => [
-        item.month,
-        item.open,
-        item.fixed,
-        item.closed,
-      ]),
-      [],
-      // Severity Distribution
-      ["Severity Distribution", "", ""],
-      ["Severity", "Count", ""],
-      ...severityDistribution.map((item) => [item.name, item.value, ""]),
-      [],
-      // Status Distribution
-      ["Status Distribution", "", ""],
-      ["Status", "Count", ""],
-      ...statusDistribution.map((item) => [item.name, item.value, ""]),
-      [],
-      // Projects by Status
-      ["Projects by Status", "", ""],
-      ["Status", "Count", ""],
-      ...projectsByStatus.map((item) => [item.status, item.count, ""]),
-      [],
-      // Monthly Vulnerabilities
-      ["Monthly Vulnerabilities", "", ""],
-      ["Month", "Count", ""],
-      ...monthlyVulnerabilities.map((item) => [item.month, item.count, ""]),
-      [],
-      // Organisation Stats
-      ["Organisation Statistics", "", ""],
-      ["Organisation", "Projects", "Vulnerabilities"],
-      ...organisationStats.map((item) => [
-        item.name,
-        item.projects,
-        item.vulnerabilities,
-      ]),
-      [],
-      // Top Users
-      ["Top Contributors", "", ""],
-      ["User", "Vulnerabilities", "Projects", "Total Activity"],
-      ...topUsers.map((user) => [
-        user.name,
-        user.vulnerabilities,
-        user.projects,
-        user.vulnerabilities + user.projects,
-      ]),
-    ]
-      .map((row) => row.map((cell) => `"${cell}"`).join(","))
-      .join("\n");
+  const handleDownloadReport = async () => {
+    if (selectedFormat === "csv") {
+      // Create CSV content
+      const csvContent = [
+        // Stats
+        ["Metric", "Value", "Change"],
+        ...stats.map((stat) => [stat.title, stat.value, stat.change]),
+        [],
+        // Vulnerability Trends
+        ["Vulnerability Trends", "", ""],
+        ["Month", "Open", "Fixed", "Closed"],
+        ...vulnerabilityTrendData.map((item) => [
+          item.month,
+          item.open,
+          item.fixed,
+          item.closed,
+        ]),
+        [],
+        // Severity Distribution
+        ["Severity Distribution", "", ""],
+        ["Severity", "Count", ""],
+        ...severityDistribution.map((item) => [item.name, item.value, ""]),
+        [],
+        // Status Distribution
+        ["Status Distribution", "", ""],
+        ["Status", "Count", ""],
+        ...statusDistribution.map((item) => [item.name, item.value, ""]),
+        [],
+        // Projects by Status
+        ["Projects by Status", "", ""],
+        ["Status", "Count", ""],
+        ...projectsByStatus.map((item) => [item.status, item.count, ""]),
+        [],
+        // Monthly Vulnerabilities
+        ["Monthly Vulnerabilities", "", ""],
+        ["Month", "Count", ""],
+        ...monthlyVulnerabilities.map((item) => [item.month, item.count, ""]),
+        [],
+        // Organisation Stats
+        ["Organisation Statistics", "", ""],
+        ["Organisation", "Projects", "Vulnerabilities"],
+        ...organisationStats.map((item) => [
+          item.name,
+          item.projects,
+          item.vulnerabilities,
+        ]),
+        [],
+        // Top Users
+        ["Top Contributors", "", ""],
+        ["User", "Vulnerabilities", "Projects", "Total Activity"],
+        ...topUsers.map((user) => [
+          user.name,
+          user.vulnerabilities,
+          user.projects,
+          user.vulnerabilities + user.projects,
+        ]),
+      ]
+        .map((row) => row.map((cell) => `"${cell}"`).join(","))
+        .join("\n");
 
-    // Create blob and download
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute(
-      "download",
-      `analytics-report-${new Date().toISOString().split("T")[0]}.csv`
-    );
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute(
+        "download",
+        `analytics-report-${new Date().toISOString().split("T")[0]}.csv`
+      );
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setDownloadDialogOpen(false);
+    } else if (selectedFormat === "pdf") {
+      await handleDownloadPDF();
+    }
+  };
+
+  const handleDownloadPDF = async () => {
+    try {
+      // Small delay to ensure charts are fully rendered
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 15;
+      const maxWidth = pageWidth - 2 * margin;
+      let yPos = margin;
+
+      // Helper function to add a new page if needed
+      const checkPageBreak = (requiredHeight: number) => {
+        if (yPos + requiredHeight > pageHeight - margin) {
+          pdf.addPage();
+          yPos = margin;
+          return true;
+        }
+        return false;
+      };
+
+      // Helper function to add text with styling
+      const addText = (
+        text: string,
+        fontSize: number,
+        isBold: boolean,
+        y: number,
+        color: number[] = [0, 0, 0],
+        align: "left" | "center" | "right" = "left"
+      ) => {
+        pdf.setFontSize(fontSize);
+        pdf.setFont("helvetica", isBold ? "bold" : "normal");
+        pdf.setTextColor(color[0], color[1], color[2]);
+        const xPos =
+          align === "center"
+            ? pageWidth / 2
+            : align === "right"
+            ? pageWidth - margin
+            : margin;
+        pdf.text(text, xPos, y, { align });
+        return y + fontSize * 0.5;
+      };
+
+      // Helper function to draw a line
+      const drawLine = (y: number, color: number[] = [0, 0, 0]) => {
+        pdf.setDrawColor(color[0], color[1], color[2]);
+        pdf.setLineWidth(0.5);
+        pdf.line(margin, y, pageWidth - margin, y);
+      };
+
+      // Helper function to draw a filled rectangle
+      const drawRect = (
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        fillColor: number[] = [240, 240, 240]
+      ) => {
+        pdf.setFillColor(fillColor[0], fillColor[1], fillColor[2]);
+        pdf.rect(x, y, w, h, "F");
+      };
+
+      // Header Section
+      pdf.setFillColor(0, 0, 0);
+      pdf.rect(0, 0, pageWidth, 35, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(20);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Analytics & Insights Report", pageWidth / 2, 20, {
+        align: "center",
+      });
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.text(
+        `Generated on: ${new Date().toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })}`,
+        pageWidth / 2,
+        28,
+        { align: "center" }
+      );
+
+      yPos = 45;
+
+      // Executive Summary Section
+      pdf.setTextColor(0, 0, 0);
+      yPos = addText("Executive Summary", 16, true, yPos, [0, 0, 0]);
+      yPos += 5;
+      drawLine(yPos, [0, 0, 0]);
+      yPos += 8;
+
+      // Stats Cards
+      const statsPerRow = 2;
+      const cardWidth = (maxWidth - 10) / statsPerRow;
+      const cardHeight = 25;
+      let statsY = yPos;
+
+      stats.forEach((stat, index) => {
+        if (index > 0 && index % statsPerRow === 0) {
+          statsY += cardHeight + 5;
+          if (checkPageBreak(cardHeight + 5)) {
+            statsY = yPos;
+          }
+        }
+
+        const xPos = margin + (index % statsPerRow) * (cardWidth + 10);
+
+        // Draw card background
+        drawRect(xPos, statsY - 5, cardWidth, cardHeight, [245, 245, 245]);
+        pdf.setDrawColor(200, 200, 200);
+        pdf.rect(xPos, statsY - 5, cardWidth, cardHeight);
+
+        // Add stat content
+        pdf.setFontSize(10);
+        pdf.setFont("helvetica", "normal");
+        pdf.setTextColor(100, 100, 100);
+        pdf.text(stat.title, xPos + 5, statsY + 3);
+
+        pdf.setFontSize(18);
+        pdf.setFont("helvetica", "bold");
+        pdf.setTextColor(0, 0, 0);
+        pdf.text(stat.value, xPos + 5, statsY + 10);
+
+        pdf.setFontSize(8);
+        pdf.setFont("helvetica", "normal");
+        const changeColor =
+          stat.changeType === "increase" ? [16, 185, 129] : [239, 68, 68];
+        pdf.setTextColor(changeColor[0], changeColor[1], changeColor[2]);
+        pdf.text(stat.change + " from last month", xPos + 5, statsY + 16);
+      });
+
+      yPos = statsY + cardHeight + 15;
+      checkPageBreak(0);
+
+      // Function to capture chart as image
+      const captureChart = async (element: HTMLElement | null): Promise<string> => {
+        if (!element) return "";
+
+        try {
+          const canvas = await html2canvas(element, {
+            backgroundColor: "#ffffff",
+            scale: 2,
+            logging: false,
+            useCORS: true,
+          });
+          return canvas.toDataURL("image/png");
+        } catch (error) {
+          console.error("Error capturing chart:", error);
+          return "";
+        }
+      };
+
+      // Vulnerability Trends Chart
+      yPos = addText("Vulnerability Trends", 14, true, yPos, [0, 0, 0]);
+      yPos += 3;
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(100, 100, 100);
+      pdf.text(
+        "Vulnerabilities over time by status",
+        margin,
+        yPos
+      );
+      yPos += 8;
+
+      const trendChart = await captureChart(trendChartRef.current);
+      if (trendChart) {
+        const imgWidth = maxWidth;
+        const imgHeight = (imgWidth * 200) / 600;
+        if (checkPageBreak(imgHeight + 10)) {
+          yPos = margin;
+        }
+        pdf.addImage(trendChart, "PNG", margin, yPos, imgWidth, imgHeight);
+        yPos += imgHeight + 10;
+      }
+
+      checkPageBreak(20);
+
+      // Severity Distribution Chart
+      yPos = addText("Severity Distribution", 14, true, yPos, [0, 0, 0]);
+      yPos += 3;
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text(
+        "Distribution of vulnerabilities by severity level",
+        margin,
+        yPos
+      );
+      yPos += 8;
+
+      const severityChart = await captureChart(severityChartRef.current);
+      if (severityChart) {
+        const imgWidth = maxWidth;
+        const imgHeight = (imgWidth * 200) / 600;
+        if (checkPageBreak(imgHeight + 10)) {
+          yPos = margin;
+        }
+        pdf.addImage(severityChart, "PNG", margin, yPos, imgWidth, imgHeight);
+        yPos += imgHeight + 10;
+      }
+
+      checkPageBreak(20);
+
+      // Status Distribution Chart
+      yPos = addText("Status Distribution", 14, true, yPos, [0, 0, 0]);
+      yPos += 3;
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text("Current status of all vulnerabilities", margin, yPos);
+      yPos += 8;
+
+      // Create status distribution table
+      const statusTableY = yPos;
+      const tableRowHeight = 8;
+      const colWidths = [maxWidth * 0.6, maxWidth * 0.4];
+
+      // Table header
+      drawRect(margin, statusTableY, maxWidth, tableRowHeight, [0, 0, 0]);
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Status", margin + 3, statusTableY + 5);
+      pdf.text("Count", margin + colWidths[0] + 3, statusTableY + 5);
+
+      // Table rows
+      pdf.setTextColor(0, 0, 0);
+      pdf.setFont("helvetica", "normal");
+      statusDistribution.forEach((item, index) => {
+        const rowY = statusTableY + tableRowHeight * (index + 1);
+        if (index % 2 === 0) {
+          drawRect(margin, rowY, maxWidth, tableRowHeight, [250, 250, 250]);
+        }
+        pdf.setDrawColor(200, 200, 200);
+        pdf.rect(margin, rowY, maxWidth, tableRowHeight);
+
+        // Status name with color indicator
+        pdf.setFillColor(
+          parseInt(item.color.slice(1, 3), 16),
+          parseInt(item.color.slice(3, 5), 16),
+          parseInt(item.color.slice(5, 7), 16)
+        );
+        pdf.circle(margin + 2, rowY + 4, 1.5, "F");
+        pdf.text(item.name, margin + 6, rowY + 5);
+        pdf.text(item.value.toString(), margin + colWidths[0] + 3, rowY + 5);
+      });
+
+      yPos = statusTableY + tableRowHeight * (statusDistribution.length + 1) + 10;
+      checkPageBreak(0);
+
+      // Monthly Vulnerabilities Chart
+      yPos = addText("Monthly Vulnerabilities", 14, true, yPos, [0, 0, 0]);
+      yPos += 3;
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text("Total vulnerabilities discovered per month", margin, yPos);
+      yPos += 8;
+
+      const monthlyChart = await captureChart(monthlyChartRef.current);
+      if (monthlyChart) {
+        const imgWidth = maxWidth;
+        const imgHeight = (imgWidth * 200) / 600;
+        if (checkPageBreak(imgHeight + 10)) {
+          yPos = margin;
+        }
+        pdf.addImage(monthlyChart, "PNG", margin, yPos, imgWidth, imgHeight);
+        yPos += imgHeight + 10;
+      }
+
+      checkPageBreak(20);
+
+      // Projects by Status
+      yPos = addText("Projects by Status", 14, true, yPos, [0, 0, 0]);
+      yPos += 3;
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text("Distribution of projects by their current status", margin, yPos);
+      yPos += 8;
+
+      const projectsTableY = yPos;
+      drawRect(margin, projectsTableY, maxWidth, tableRowHeight, [0, 0, 0]);
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Status", margin + 3, projectsTableY + 5);
+      pdf.text("Count", margin + colWidths[0] + 3, projectsTableY + 5);
+
+      pdf.setTextColor(0, 0, 0);
+      pdf.setFont("helvetica", "normal");
+      projectsByStatus.forEach((item, index) => {
+        const rowY = projectsTableY + tableRowHeight * (index + 1);
+        if (index % 2 === 0) {
+          drawRect(margin, rowY, maxWidth, tableRowHeight, [250, 250, 250]);
+        }
+        pdf.setDrawColor(200, 200, 200);
+        pdf.rect(margin, rowY, maxWidth, tableRowHeight);
+
+        pdf.setFillColor(
+          parseInt(item.color.slice(1, 3), 16),
+          parseInt(item.color.slice(3, 5), 16),
+          parseInt(item.color.slice(5, 7), 16)
+        );
+        pdf.circle(margin + 2, rowY + 4, 1.5, "F");
+        pdf.text(item.status, margin + 6, rowY + 5);
+        pdf.text(item.count.toString(), margin + colWidths[0] + 3, rowY + 5);
+      });
+
+      yPos = projectsTableY + tableRowHeight * (projectsByStatus.length + 1) + 10;
+      checkPageBreak(0);
+
+      // Organisation Statistics
+      yPos = addText("Organisation Statistics", 14, true, yPos, [0, 0, 0]);
+      yPos += 3;
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text("Projects and vulnerabilities per organisation", margin, yPos);
+      yPos += 8;
+
+      const orgChart = await captureChart(orgChartRef.current);
+      if (orgChart) {
+        const imgWidth = maxWidth;
+        const imgHeight = (imgWidth * 200) / 600;
+        if (checkPageBreak(imgHeight + 10)) {
+          yPos = margin;
+        }
+        pdf.addImage(orgChart, "PNG", margin, yPos, imgWidth, imgHeight);
+        yPos += imgHeight + 10;
+      }
+
+      checkPageBreak(30);
+
+      // Top Contributors Table
+      yPos = addText("Top Contributors", 14, true, yPos, [0, 0, 0]);
+      yPos += 3;
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      pdf.text("Users with most vulnerabilities and projects", margin, yPos);
+      yPos += 8;
+
+      const contributorsTableY = yPos;
+      const contributorColWidths = [
+        maxWidth * 0.4,
+        maxWidth * 0.2,
+        maxWidth * 0.2,
+        maxWidth * 0.2,
+      ];
+
+      // Table header
+      drawRect(margin, contributorsTableY, maxWidth, tableRowHeight, [0, 0, 0]);
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("User", margin + 3, contributorsTableY + 5);
+      pdf.text(
+        "Vulnerabilities",
+        margin + contributorColWidths[0] + 3,
+        contributorsTableY + 5
+      );
+      pdf.text(
+        "Projects",
+        margin + contributorColWidths[0] + contributorColWidths[1] + 3,
+        contributorsTableY + 5
+      );
+      pdf.text(
+        "Total Activity",
+        margin + contributorColWidths[0] + contributorColWidths[1] + contributorColWidths[2] + 3,
+        contributorsTableY + 5
+      );
+
+      // Table rows
+      pdf.setTextColor(0, 0, 0);
+      pdf.setFont("helvetica", "normal");
+      topUsers.forEach((user, index) => {
+        const rowY = contributorsTableY + tableRowHeight * (index + 1);
+        if (index % 2 === 0) {
+          drawRect(margin, rowY, maxWidth, tableRowHeight, [250, 250, 250]);
+        }
+        pdf.setDrawColor(200, 200, 200);
+        pdf.rect(margin, rowY, maxWidth, tableRowHeight);
+
+        pdf.text(user.name, margin + 3, rowY + 5);
+        pdf.text(
+          user.vulnerabilities.toString(),
+          margin + contributorColWidths[0] + 3,
+          rowY + 5
+        );
+        pdf.text(
+          user.projects.toString(),
+          margin + contributorColWidths[0] + contributorColWidths[1] + 3,
+          rowY + 5
+        );
+        pdf.text(
+          (user.vulnerabilities + user.projects).toString(),
+          margin +
+            contributorColWidths[0] +
+            contributorColWidths[1] +
+            contributorColWidths[2] +
+            3,
+          rowY + 5
+        );
+      });
+
+      yPos = contributorsTableY + tableRowHeight * (topUsers.length + 1) + 10;
+      checkPageBreak(15);
+
+      // Footer
+      const totalPages = pdf.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(8);
+        pdf.setTextColor(150, 150, 150);
+        pdf.text(
+          `Page ${i} of ${totalPages}`,
+          pageWidth / 2,
+          pageHeight - 10,
+          { align: "center" }
+        );
+        pdf.text(
+          "Enprobe Security Testing Platform",
+          pageWidth - margin,
+          pageHeight - 10,
+          { align: "right" }
+        );
+      }
+
+      // Save PDF
+      pdf.save(
+        `analytics-report-${new Date().toISOString().split("T")[0]}.pdf`
+      );
+      setDownloadDialogOpen(false);
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      alert("Error generating PDF. Please try again.");
+    }
   };
 
   if (!isAuthenticated) {
@@ -324,7 +772,10 @@ function AnalyticsPage() {
               platform
             </p>
           </div>
-          <Button variant="dark" onClick={handleDownloadReport}>
+          <Button
+            variant="dark"
+            onClick={() => setDownloadDialogOpen(true)}
+          >
             <Download className="mr-2 h-4 w-4" />
             Download Report
           </Button>
@@ -379,6 +830,7 @@ function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer
+                ref={trendChartRef}
                 config={{
                   open: { label: "Open", color: COLORS.warning },
                   fixed: { label: "Fixed", color: COLORS.success },
@@ -430,6 +882,7 @@ function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer
+                ref={severityChartRef}
                 config={severityDistribution.reduce(
                   (acc, item) => ({
                     ...acc,
@@ -510,6 +963,7 @@ function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer
+                ref={monthlyChartRef}
                 config={{
                   count: { label: "Vulnerabilities", color: COLORS.danger },
                 }}
@@ -579,6 +1033,7 @@ function AnalyticsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer
+                ref={orgChartRef}
                 config={{
                   projects: { label: "Projects", color: COLORS.info },
                   vulnerabilities: {
@@ -649,6 +1104,62 @@ function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Download Dialog */}
+      <Dialog open={downloadDialogOpen} onOpenChange={setDownloadDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Download Report</DialogTitle>
+            <DialogDescription>
+              Choose the format you want to download the analytics report in.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <RadioGroup
+              value={selectedFormat}
+              onValueChange={(value) =>
+                setSelectedFormat(value as "csv" | "excel" | "pdf")
+              }
+            >
+              <div className="flex items-center space-x-2 py-2">
+                <RadioGroupItem value="csv" id="csv" />
+                <Label htmlFor="csv" className="cursor-pointer flex-1">
+                  <div>
+                    <div className="font-medium">CSV Format</div>
+                    <div className="text-sm text-muted-foreground">
+                      Download data in CSV format
+                    </div>
+                  </div>
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2 py-2">
+                <RadioGroupItem value="pdf" id="pdf" />
+                <Label htmlFor="pdf" className="cursor-pointer flex-1">
+                  <div>
+                    <div className="font-medium">PDF Format</div>
+                    <div className="text-sm text-muted-foreground">
+                      Download comprehensive report with charts, stats, and
+                      tables in PDF format
+                    </div>
+                  </div>
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDownloadDialogOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button variant="dark" onClick={handleDownloadReport}>
+              <Download className="mr-2 h-4 w-4" />
+              Download {selectedFormat.toUpperCase()}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }
