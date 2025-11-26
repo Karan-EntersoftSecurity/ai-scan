@@ -28,6 +28,8 @@ import Link from "next/link";
 interface HeaderProps {
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
+  sidebarCollapsed?: boolean;
+  setSidebarCollapsed?: (collapsed: boolean) => void;
 }
 
 interface Notification {
@@ -40,7 +42,12 @@ interface Notification {
   link?: string;
 }
 
-export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
+export function Header({
+  sidebarOpen,
+  setSidebarOpen,
+  sidebarCollapsed,
+  setSidebarCollapsed,
+}: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const isProfilePage = pathname?.includes("/profile");

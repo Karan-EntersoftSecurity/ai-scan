@@ -16,9 +16,10 @@ interface MenuItem {
 interface SidebarProps {
   menuItems: MenuItem[];
   sidebarOpen: boolean;
+  sidebarCollapsed?: boolean;
 }
 
-export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
+export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const organisationId = searchParams?.get("organisationId");

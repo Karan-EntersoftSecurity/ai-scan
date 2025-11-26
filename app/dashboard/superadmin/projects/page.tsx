@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import {
@@ -3581,4 +3581,12 @@ function ProjectsPage() {
   );
 }
 
-export default ProjectsPage;
+function ProjectsPageWrapper() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+      <ProjectsPage />
+    </Suspense>
+  );
+}
+
+export default ProjectsPageWrapper;
