@@ -15,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
 import {
   Bell,
   LogOut,
@@ -71,7 +73,15 @@ export function Header({
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+
+  const [userName, setUserName] = useState("John Doe");
+  const [userRole, setUserRole] = useState("");
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     // Get user info from localStorage
@@ -205,15 +215,16 @@ export function Header({
     return `${Math.floor(diffInSeconds / 86400)}d ago`;
   };
 
-  const handleLogout = () => {
+  const openLogoutDialog = () => {
     setLogoutDialogOpen(true);
   };
 
   const confirmLogout = () => {
     localStorage.removeItem("isAuthenticated");
     localStorage.removeItem("userRole");
-    router.push("/login");
+    localStorage.removeItem("userName");
     setLogoutDialogOpen(false);
+    router.push("/login");
   };
 
   const getInitials = (name: string) => {
@@ -226,229 +237,238 @@ export function Header({
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-300 dark:border-border bg-white dark:bg-[#202020]">
-      <div className="flex items-center justify-between px-4 py-4 lg:px-6">
-        <div className="flex items-center space-x-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="lg:hidden"
-          >
-            {sidebarOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
-          </Button>
-          <h1 className="text-xl font-bold">EnProbe</h1>
-        </div>
-
-        <div className="flex items-center space-x-4">
-          <div className="relative hidden md:block">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input type="text" placeholder="Search..." className="pl-10 w-64" />
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-300 dark:border-border bg-white dark:bg-[#202020]">
+        <div className="flex items-center justify-between px-4 py-4 lg:px-6">
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="lg:hidden"
+            >
+              {sidebarOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </Button>
+            <h1 className="text-xl font-bold">EnProbe</h1>
           </div>
 
-          {/* Notifications */}
-          <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative">
-                <Bell className="h-5 w-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 h-5 w-5 bg-destructive rounded-full flex items-center justify-center text-xs text-white font-semibold">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-72 p-0 bg-white dark:bg-card"
-              align="end"
-              sideOffset={5}
-            >
-              <div className="flex items-center justify-between px-4 py-3 border-b">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-sm">Notifications</h3>
+          <div className="flex items-center space-x-4">
+            <div className="relative hidden md:block">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search..."
+                className="pl-10 w-64"
+              />
+            </div>
+
+            {/* Notifications */}
+            <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (
-                    <Badge variant="secondary" className="h-5 px-1.5 text-xs">
-                      {unreadCount}
-                    </Badge>
+                    <span className="absolute top-1 right-1 h-5 w-5 bg-destructive rounded-full flex items-center justify-center text-xs text-white font-semibold">
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                className="w-72 p-0 bg-white dark:bg-card"
+                align="end"
+                sideOffset={5}
+              >
+                <div className="flex items-center justify-between px-4 py-3 border-b">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-sm">Notifications</h3>
+                    {unreadCount > 0 && (
+                      <Badge
+                        variant="secondary"
+                        className="h-5 px-1.5 text-xs"
+                      >
+                        {unreadCount}
+                      </Badge>
+                    )}
+                  </div>
+                  {unreadCount > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 text-xs px-2"
+                      onClick={handleMarkAllAsRead}
+                    >
+                      Clear
+                    </Button>
                   )}
                 </div>
-                {unreadCount > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 text-xs px-2"
-                    onClick={handleMarkAllAsRead}
-                  >
-                    Clear
-                  </Button>
-                )}
-              </div>
-              <ScrollArea className="h-[350px]">
-                {notifications.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-10 px-4">
-                    <Bell className="h-10 w-10 text-muted-foreground/50 mb-2" />
-                    <p className="text-xs text-muted-foreground">
-                      No notifications
-                    </p>
-                  </div>
-                ) : (
-                  <div className="divide-y">
-                    {notifications.map((notification) => (
-                      <div
-                        key={notification.id}
-                        className={`px-3 py-2.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/20 cursor-pointer transition-colors ${
-                          !notification.read
-                            ? "bg-blue-50/50 dark:bg-blue-950/20"
-                            : ""
-                        }`}
-                        onClick={() => {
-                          if (notification.link) {
-                            router.push(notification.link);
-                          }
-                          if (!notification.read) {
-                            handleMarkAsRead(notification.id);
-                          }
-                          setNotificationOpen(false);
-                        }}
-                      >
-                        <div className="flex items-start gap-2.5">
-                          <div className="mt-0.5 shrink-0">
-                            {getNotificationIcon(notification.type)}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2 mb-0.5">
-                              <p
-                                className={`text-xs font-medium leading-tight ${
-                                  !notification.read
-                                    ? "font-semibold"
-                                    : "font-normal"
-                                }`}
-                              >
-                                {notification.title}
-                              </p>
-                              {!notification.read && (
-                                <div className="h-1.5 w-1.5 bg-blue-500 rounded-full shrink-0 mt-1" />
-                              )}
+                <ScrollArea className="h-[350px]">
+                  {notifications.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-10 px-4">
+                      <Bell className="h-10 w-10 text-muted-foreground/50 mb-2" />
+                      <p className="text-xs text-muted-foreground">
+                        No notifications
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y">
+                      {notifications.map((notification) => (
+                        <div
+                          key={notification.id}
+                          className={`px-3 py-2.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/20 cursor-pointer transition-colors ${
+                            !notification.read
+                              ? "bg-blue-50/50 dark:bg-blue-950/20"
+                              : ""
+                          }`}
+                          onClick={() => {
+                            if (notification.link) {
+                              router.push(notification.link);
+                            }
+                            if (!notification.read) {
+                              handleMarkAsRead(notification.id);
+                            }
+                            setNotificationOpen(false);
+                          }}
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <div className="mt-0.5 shrink-0">
+                              {getNotificationIcon(notification.type)}
                             </div>
-                            <p className="text-xs text-muted-foreground leading-tight mb-1 line-clamp-2">
-                              {notification.message}
-                            </p>
-                            <p className="text-[10px] text-muted-foreground">
-                              {formatTimeAgo(notification.createdAt)}
-                            </p>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-0.5">
+                                <p
+                                  className={`text-xs font-medium leading-tight ${
+                                    !notification.read
+                                      ? "font-semibold"
+                                      : "font-normal"
+                                  }`}
+                                >
+                                  {notification.title}
+                                </p>
+                                {!notification.read && (
+                                  <div className="h-1.5 w-1.5 bg-blue-500 rounded-full shrink-0 mt-1" />
+                                )}
+                              </div>
+                              <p className="text-xs text-muted-foreground leading-tight mb-1 line-clamp-2">
+                                {notification.message}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground">
+                                {formatTimeAgo(notification.createdAt)}
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </ScrollArea>
-            </PopoverContent>
-          </Popover>
+                      ))}
+                    </div>
+                  )}
+                </ScrollArea>
+              </PopoverContent>
+            </Popover>
 
-          {/* Theme toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="relative"
-            title={
-              mounted && theme === "dark"
-                ? "Switch to light mode"
-                : "Switch to dark mode"
-            }
-          >
-            {mounted ? (
-              theme === "dark" ? (
-                <Sun className="h-5 w-5" />
-              ) : (
-                <Moon className="h-5 w-5" />
-              )
-            ) : (
-              <Sun className="h-5 w-5" />
-            )}
-          </Button>
-
-          {/* User Profile */}
-          <Popover open={profileOpen} onOpenChange={setProfileOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`relative ${
-                  isProfilePage ? "bg-neutral-100 dark:bg-neutral-800" : ""
-                }`}
-              >
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback className="text-xs bg-neutral-100 dark:bg-neutral-800">
-                    {getInitials(userName)}
-                  </AvatarFallback>
-                </Avatar>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-64 p-0 bg-white dark:bg-card"
-              align="end"
-              sideOffset={5}
+            {/* Theme toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="relative"
+              title={
+                mounted && theme === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
             >
-              <div className="p-4 border-b">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="h-12 w-12">
-                    <AvatarFallback className="text-sm bg-neutral-100 dark:bg-neutral-800">
+              {mounted ? (
+                theme === "dark" ? (
+                  <Sun className="h-5 w-5" />
+                ) : (
+                  <Moon className="h-5 w-5" />
+                )
+              ) : (
+                <Sun className="h-5 w-5" />
+              )}
+            </Button>
+
+            {/* User Profile */}
+            <Popover open={profileOpen} onOpenChange={setProfileOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={`relative ${
+                    isProfilePage ? "bg-neutral-100 dark:bg-neutral-800" : ""
+                  }`}
+                >
+                  <Avatar className="h-8 w-8">
+                    <AvatarFallback className="text-xs bg-neutral-100 dark:bg-neutral-800">
                       {getInitials(userName)}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate">
-                      {userName}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {userRole}
-                    </p>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                className="w-64 p-0 bg-white dark:bg-card"
+                align="end"
+                sideOffset={5}
+              >
+                <div className="p-4 border-b">
+                  <div className="flex items-center space-x-3">
+                    <Avatar className="h-12 w-12">
+                      <AvatarFallback className="text-sm bg-neutral-100 dark:bg-neutral-800">
+                        {getInitials(userName)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-sm truncate">
+                        {userName}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {userRole}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="p-2">
-                <Link
-                  href="/dashboard/superadmin/profile"
-                  onClick={() => setProfileOpen(false)}
-                >
+                <div className="p-2">
+                  <Link
+                    href="/dashboard/superadmin/profile"
+                    onClick={() => setProfileOpen(false)}
+                  >
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start"
+                      size="sm"
+                    >
+                      <User className="mr-2 h-4 w-4" />
+                      View Profile
+                    </Button>
+                  </Link>
                   <Button
                     variant="ghost"
                     className="w-full justify-start"
                     size="sm"
                   >
-                    <User className="mr-2 h-4 w-4" />
-                    View Profile
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
                   </Button>
-                </Link>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start"
-                  size="sm"
-                >
-                  <Settings className="mr-2 h-4 w-4" />
-                  Settings
-                </Button>
-                <div className="border-t my-1" />
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-destructive hover:text-destructive"
-                  size="sm"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Logout
-                </Button>
-              </div>
-            </PopoverContent>
-          </Popover>
+                  <div className="border-t my-1" />
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start text-destructive hover:text-destructive"
+                    size="sm"
+                    onClick={openLogoutDialog}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
-      </div>
+      </header>
 
       {/* Logout Confirmation Dialog */}
       <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
@@ -456,7 +476,8 @@ export function Header({
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. You will need to login again to access your account.
+              This action cannot be undone. You will need to login again to
+              access your account.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -465,11 +486,11 @@ export function Header({
               onClick={confirmLogout}
               className="bg-white text-black hover:bg-gray-50 border border-gray-300"
             >
-              Logout 
+              Logout
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </header>
+    </>
   );
 }
