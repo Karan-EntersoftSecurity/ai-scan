@@ -22,6 +22,8 @@ interface SidebarProps {
 
 export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const organisationId = searchParams.get("organisationId");
   const [userName, setUserName] = useState("John Doe");
   const [userRole, setUserRole] = useState("");
 
