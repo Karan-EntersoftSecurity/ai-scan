@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
@@ -56,6 +56,19 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { toast } from "sonner";
 import {
   LayoutDashboard,
@@ -76,6 +89,7 @@ import {
   LayoutGrid,
   Table2,
   MoreVertical,
+  User,
 } from "lucide-react";
 
 interface Organisation {
@@ -84,6 +98,8 @@ interface Organisation {
   email: string;
   phone: string;
   website: string;
+  logo?: string;
+  salesPerson?: string;
   status: "active" | "inactive";
   createdAt: string;
   projectsCount: number;
@@ -106,9 +122,33 @@ function OrganisationPage() {
     email: "",
     phone: "",
     website: "",
+    logo: "",
+    salesPerson: "",
     industry: "",
     status: "active" as "active" | "inactive",
   });
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [salesPersonMentionOpen, setSalesPersonMentionOpen] = useState(false);
+  const [salesPersonQuery, setSalesPersonQuery] = useState("");
+  const salesPersonRef = useRef<HTMLInputElement>(null);
+
+  // Sample users for mentions
+  const users = [
+    { id: "1", name: "John Doe", email: "john.doe@example.com" },
+    { id: "2", name: "Jane Smith", email: "jane.smith@example.com" },
+    { id: "3", name: "Mike Johnson", email: "mike.johnson@example.com" },
+    { id: "4", name: "Sarah Williams", email: "sarah.williams@example.com" },
+    { id: "5", name: "David Brown", email: "david.brown@example.com" },
+    { id: "6", name: "Emily Davis", email: "emily.davis@example.com" },
+  ];
+
+  // Filter users for mentions
+  const filteredSalesPersonUsers = users.filter(
+    (user) =>
+      user.name.toLowerCase().includes(salesPersonQuery.toLowerCase()) ||
+      user.email.toLowerCase().includes(salesPersonQuery.toLowerCase())
+  );
 
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
@@ -213,7 +253,10 @@ function OrganisationPage() {
       org.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       org.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       org.phone.includes(searchQuery) ||
-      org.industry.toLowerCase().includes(searchQuery.toLowerCase());
+      org.industry.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (org.salesPerson || "")
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
     const matchesStatus =
       selectedStatus === "all" || org.status === selectedStatus;
     return matchesSearch && matchesStatus;
@@ -230,6 +273,58 @@ function OrganisationPage() {
     }
   };
 
+  // Handle Sales Person mentions
+  const handleSalesPersonChange = (value: string) => {
+    setFormData({ ...formData, salesPerson: value });
+
+    const cursorPosition =
+      salesPersonRef.current?.selectionStart || value.length;
+    const textBeforeCursor = value.substring(0, cursorPosition);
+    const lastAtIndex = textBeforeCursor.lastIndexOf("@");
+
+    if (lastAtIndex !== -1) {
+      const query = textBeforeCursor.substring(lastAtIndex + 1).trim();
+      if (!query.includes(" ") && query.length >= 0) {
+        setSalesPersonQuery(query);
+        setSalesPersonMentionOpen(true);
+      } else {
+        setSalesPersonMentionOpen(false);
+      }
+    } else {
+      setSalesPersonMentionOpen(false);
+    }
+  };
+
+  const handleSalesPersonSelect = (user: {
+    id: string;
+    name: string;
+    email: string;
+  }) => {
+    const currentValue = formData.salesPerson;
+    const cursorPosition =
+      salesPersonRef.current?.selectionStart || currentValue.length;
+    const textBeforeCursor = currentValue.substring(0, cursorPosition);
+    const lastAtIndex = textBeforeCursor.lastIndexOf("@");
+    const textAfterCursor = currentValue.substring(cursorPosition);
+
+    if (lastAtIndex !== -1) {
+      const beforeMention = currentValue.substring(0, lastAtIndex);
+      const newValue = `${beforeMention}@${user.name} ${textAfterCursor}`;
+      setFormData({ ...formData, salesPerson: newValue });
+      setSalesPersonMentionOpen(false);
+      setSalesPersonQuery("");
+
+      // Set cursor position after the mention
+      setTimeout(() => {
+        if (salesPersonRef.current) {
+          const newPosition = lastAtIndex + user.name.length + 2; // +2 for @ and space
+          salesPersonRef.current.setSelectionRange(newPosition, newPosition);
+          salesPersonRef.current.focus();
+        }
+      }, 0);
+    }
+  };
+
   const handleEdit = (org: Organisation) => {
     setEditingId(org.id);
     setFormData({
@@ -237,6 +332,8 @@ function OrganisationPage() {
       email: org.email,
       phone: org.phone,
       website: org.website,
+      logo: org.logo || "",
+      salesPerson: org.salesPerson || "",
       industry: org.industry,
       status: org.status,
     });
@@ -256,6 +353,8 @@ function OrganisationPage() {
               email: formData.email,
               phone: formData.phone,
               website: formData.website,
+              logo: formData.logo,
+              salesPerson: formData.salesPerson || undefined,
               industry: formData.industry,
               status: formData.status,
             }
@@ -274,6 +373,8 @@ function OrganisationPage() {
         email: formData.email,
         phone: formData.phone,
         website: formData.website,
+        logo: formData.logo || undefined,
+        salesPerson: formData.salesPerson || undefined,
         status: formData.status,
         createdAt: new Date().toISOString().split("T")[0],
         projectsCount: 0,
@@ -294,9 +395,15 @@ function OrganisationPage() {
       email: "",
       phone: "",
       website: "",
+      logo: "",
+      salesPerson: "",
       industry: "",
       status: "active",
     });
+    setLogoFile(null);
+    setLogoPreview(null);
+    setSalesPersonMentionOpen(false);
+    setSalesPersonQuery("");
     setEditingId(null);
     setDialogOpen(false);
   };
@@ -310,9 +417,15 @@ function OrganisationPage() {
         email: "",
         phone: "",
         website: "",
+        logo: "",
+        salesPerson: "",
         industry: "",
         status: "active",
       });
+      setLogoFile(null);
+      setLogoPreview(null);
+      setSalesPersonMentionOpen(false);
+      setSalesPersonQuery("");
       setEditingId(null);
     }
   };
@@ -361,8 +474,8 @@ function OrganisationPage() {
 
       {/* Add Organisation Dialog */}
       <Dialog open={dialogOpen} onOpenChange={handleDialogClose}>
-        <DialogContent className="sm:max-w-[600px] bg-[#f5f5f5]">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-[600px] bg-[#f5f5f5] max-h-[90vh] flex flex-col">
+          <DialogHeader className="shrink-0">
             <DialogTitle>
               {editingId ? "Edit Organisation" : "Add New Organisation"}
             </DialogTitle>
@@ -372,8 +485,8 @@ function OrganisationPage() {
                 : "Create a new organisation by filling in the details below."}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmit}>
-            <div className="grid gap-4 py-4">
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+            <div className="grid gap-4 py-4 overflow-y-auto flex-1">
               <div className="grid gap-2">
                 <Label htmlFor="name">Organisation Name *</Label>
                 <Input
@@ -385,6 +498,43 @@ function OrganisationPage() {
                   }
                   required
                 />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="logo">Company Logo</Label>
+                <Input
+                  id="logo"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setLogoFile(file);
+                      // Create preview URL and store as base64
+                      const reader = new FileReader();
+                      reader.onloadend = () => {
+                        const base64String = reader.result as string;
+                        setLogoPreview(base64String);
+                        setFormData({ ...formData, logo: base64String });
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className="cursor-pointer"
+                />
+                {logoPreview && (
+                  <div className="mt-2">
+                    <Label className="text-xs text-muted-foreground mb-1 block">
+                      Logo Preview:
+                    </Label>
+                    <div className="border rounded-md p-2 bg-white dark:bg-card inline-flex items-center justify-center max-w-full">
+                      <img
+                        src={logoPreview}
+                        alt="Logo preview"
+                        className="h-16 w-16 object-contain max-w-full"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="email">Email *</Label>
@@ -425,6 +575,75 @@ function OrganisationPage() {
                 />
               </div>
               <div className="grid gap-2">
+                <Label htmlFor="salesPerson">Sales Person</Label>
+                <Popover open={salesPersonMentionOpen}>
+                  <PopoverTrigger asChild>
+                    <div className="w-full">
+                      <Input
+                        ref={salesPersonRef}
+                        id="salesPerson"
+                        placeholder="Type @ to mention a sales person"
+                        value={formData.salesPerson || ""}
+                        onChange={(e) =>
+                          handleSalesPersonChange(e.target.value)
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape") {
+                            setSalesPersonMentionOpen(false);
+                          }
+                        }}
+                        onBlur={() => {
+                          setTimeout(
+                            () => setSalesPersonMentionOpen(false),
+                            200
+                          );
+                        }}
+                      />
+                    </div>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    className="w-[300px] p-0 bg-white dark:bg-card border border-input shadow-lg flex flex-col"
+                    align="start"
+                    side="bottom"
+                    sideOffset={4}
+                    onOpenAutoFocus={(e) => e.preventDefault()}
+                  >
+                    <Command
+                      shouldFilter={false}
+                      className="bg-white dark:bg-card flex flex-col h-full max-h-[300px]"
+                    >
+                      <CommandInput
+                        placeholder="Search sales person..."
+                        value={salesPersonQuery}
+                        onValueChange={setSalesPersonQuery}
+                      />
+                      <CommandList className="flex-1 overflow-y-auto max-h-[250px]">
+                        <CommandEmpty>No sales person found.</CommandEmpty>
+                        <CommandGroup>
+                          {filteredSalesPersonUsers.map((user) => (
+                            <CommandItem
+                              key={user.id}
+                              value={`${user.name} ${user.email}`}
+                              onSelect={() => handleSalesPersonSelect(user)}
+                              className="cursor-pointer aria-selected:bg-accent"
+                            >
+                              <div className="flex flex-col gap-0.5 py-1.5 w-full">
+                                <span className="font-medium text-sm leading-tight">
+                                  {user.name}
+                                </span>
+                                <span className="text-xs text-muted-foreground leading-tight">
+                                  {user.email}
+                                </span>
+                              </div>
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="grid gap-2">
                 <Label htmlFor="industry">Industry *</Label>
                 <Input
                   id="industry"
@@ -455,7 +674,7 @@ function OrganisationPage() {
                 </select>
               </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className="shrink-0 border-t pt-4 mt-4">
               <Button
                 type="button"
                 variant="outline"
@@ -471,14 +690,14 @@ function OrganisationPage() {
         </DialogContent>
       </Dialog>
       <div className="mb-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold mb-2">Organisation Management</h2>
             <p className="text-muted-foreground">
               Manage and view all organisations
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center border rounded-md">
               <Button
                 variant={viewMode === "cards" ? "dark" : "ghost"}
@@ -506,6 +725,8 @@ function OrganisationPage() {
                   email: "",
                   phone: "",
                   website: "",
+                  logo: "",
+                  salesPerson: "",
                   industry: "",
                   status: "active",
                 });
@@ -513,7 +734,8 @@ function OrganisationPage() {
               }}
             >
               <Plus className="mr-2 h-4 w-4" />
-              Add Organisation
+              <span className="hidden sm:inline">Add Organisation</span>
+              <span className="sm:hidden">Add</span>
             </Button>
           </div>
         </div>
@@ -644,6 +866,17 @@ function OrganisationPage() {
                     </span>
                     <span className="font-medium break-all">{org.website}</span>
                   </div>
+                  {org.salesPerson && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <User className="h-4 w-4 text-muted-foreground shrink-0" />
+                      <span className="text-muted-foreground min-w-[80px]">
+                        Sales Person:
+                      </span>
+                      <span className="font-medium break-all">
+                        {org.salesPerson}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <Separator />
@@ -731,6 +964,12 @@ function OrganisationPage() {
                           <Globe className="h-3 w-3 text-muted-foreground" />
                           <span>{org.website}</span>
                         </div>
+                        {org.salesPerson && (
+                          <div className="flex items-center gap-2 text-sm">
+                            <User className="h-3 w-3 text-muted-foreground" />
+                            <span>{org.salesPerson}</span>
+                          </div>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>

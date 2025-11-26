@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { LucideIcon } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -17,9 +17,10 @@ interface MenuItem {
 interface SidebarProps {
   menuItems: MenuItem[];
   sidebarOpen: boolean;
+  sidebarCollapsed?: boolean;
 }
 
-export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
+export function Sidebar({ menuItems, sidebarOpen, sidebarCollapsed }: SidebarProps) {
   const pathname = usePathname();
   const [userName, setUserName] = useState("John Doe");
   const [userRole, setUserRole] = useState("");
@@ -81,6 +82,16 @@ export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
 
     // Exact match only - don't match parent routes to child routes
     if (normalizedPathname === normalizedHref) return true;
+
+    // Keep Organisation tab active when organisationId is present in query params
+    if (
+      item.label === "Organisation" &&
+      item.href === "/dashboard/superadmin/organisation" &&
+      organisationId &&
+      pathname?.includes("/dashboard/superadmin/projects")
+    ) {
+      return true;
+    }
 
     return false;
   };
