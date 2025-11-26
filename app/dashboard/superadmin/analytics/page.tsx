@@ -384,9 +384,9 @@ function AnalyticsPage() {
                   fixed: { label: "Fixed", color: COLORS.success },
                   closed: { label: "Closed", color: COLORS.secondary },
                 }}
-                className="h-[300px]"
+                className="h-[300px] w-full !aspect-auto"
               >
-                <AreaChart data={vulnerabilityTrendData}>
+                <AreaChart data={vulnerabilityTrendData} width={undefined} height={undefined}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
                   <YAxis />
@@ -437,9 +437,9 @@ function AnalyticsPage() {
                   }),
                   {}
                 )}
-                className="h-[300px]"
+                className="h-[300px] w-full !aspect-auto"
               >
-                <PieChart>
+                <PieChart width={undefined} height={undefined}>
                   <Pie
                     data={severityDistribution}
                     cx="50%"
@@ -448,7 +448,7 @@ function AnalyticsPage() {
                     label={({ name, percent }) =>
                       `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`
                     }
-                    outerRadius={100}
+                    outerRadius="80%"
                     fill="#8884d8"
                     dataKey="value"
                   >
@@ -483,9 +483,9 @@ function AnalyticsPage() {
                   }),
                   {}
                 )}
-                className="h-[300px]"
+                className="h-[300px] w-full !aspect-auto"
               >
-                <BarChart data={statusDistribution}>
+                <BarChart data={statusDistribution} width={undefined} height={undefined}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
                   <YAxis />
@@ -513,9 +513,9 @@ function AnalyticsPage() {
                 config={{
                   count: { label: "Vulnerabilities", color: COLORS.danger },
                 }}
-                className="h-[300px]"
+                className="h-[300px] w-full !aspect-auto"
               >
-                <LineChart data={monthlyVulnerabilities}>
+                <LineChart data={monthlyVulnerabilities} width={undefined} height={undefined}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
                   <YAxis />
@@ -552,9 +552,9 @@ function AnalyticsPage() {
                   }),
                   {}
                 )}
-                className="h-[300px]"
+                className="h-[300px] w-full !aspect-auto"
               >
-                <BarChart data={projectsByStatus}>
+                <BarChart data={projectsByStatus} width={undefined} height={undefined}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="status" />
                   <YAxis />
@@ -586,9 +586,9 @@ function AnalyticsPage() {
                     color: COLORS.danger,
                   },
                 }}
-                className="h-[300px]"
+                className="h-[300px] w-full !aspect-auto"
               >
-                <BarChart data={organisationStats}>
+                <BarChart data={organisationStats} width={undefined} height={undefined}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis
                     dataKey="name"
