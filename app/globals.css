@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: 0 0% 96.1%; /* #f5f5f5 */
+    --foreground: 0 0% 0%; /* #000000 */
+    --card: 0 0% 100%; /* #ffffff */
+    --card-foreground: 0 0% 0%; /* #000000 */
+    --popover: 0 0% 100%; /* #ffffff */
+    --popover-foreground: 0 0% 0%; /* #000000 */
+    --primary: 0 0% 0%; /* #000000 */
+    --primary-foreground: 0 0% 100%; /* #ffffff */
+    --secondary: 0 0% 80%;
+    --secondary-foreground: 0 0% 0%; /* #000000 */
+    --muted: 0 0% 96.1%; /* #f5f5f5 */
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 96.1%; /* #f5f5f5 */
+    --accent-foreground: 0 0% 0%; /* #000000 */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%; /* #ffffff */
+    --border: 0 0% 80%; /* #cccccc */
+    --input: 0 0% 80%; /* #cccccc */
+    --ring: 0 0% 0%; /* #000000 */
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 0 0% 11%; /* #1c1c1c */
+    --foreground: 0 0% 77%; /* #c5c5c5 */
+    --card: 0 0% 12.5%; /* #202020 */
+    --card-foreground: 0 0% 77%; /* #c5c5c5 */
+    --popover: 0 0% 12.5%; /* #202020 */
+    --popover-foreground: 0 0% 77%; /* #c5c5c5 */
+    --primary: 0 0% 77%; /* #c5c5c5 */
+    --primary-foreground: 0 0% 11%; /* #1c1c1c */
+    --secondary: 0 0% 20%;
+    --secondary-foreground: 0 0% 77%; /* #c5c5c5 */
+    --muted: 0 0% 12.5%; /* #202020 */
+    --muted-foreground: 0 0% 60%;
+    --accent: 0 0% 12.5%; /* #202020 */
+    --accent-foreground: 0 0% 77%; /* #c5c5c5 */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 77%; /* #c5c5c5 */
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 0 0% 77%; /* #c5c5c5 */
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+  html,
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-nunito), sans-serif;
+  }
+
+  /* Ensure header and sidebar backgrounds change correctly */
+  header.fixed {
+    background-color: rgb(255, 255, 255) !important;
+  }
+
+  .dark header.fixed {
+    background-color: rgb(32, 32, 32) !important; /* #202020 */
+  }
+
+  aside.fixed.border-r {
+    background-color: rgb(255, 255, 255) !important;
+  }
+
+  .dark aside.fixed.border-r {
+    background-color: rgb(32, 32, 32) !important; /* #202020 */
+  }
+}

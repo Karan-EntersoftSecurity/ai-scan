@@ -1,0 +1,173 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Mail, Lock, LogIn, AlertCircle } from "lucide-react";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setIsLoading(true);
+
+    // Dummy login validation
+    if (
+      email === "superadmin@superadmin.com" &&
+      password === "Superadmin@1234"
+    ) {
+      // Store login state (in a real app, you'd use proper auth)
+      localStorage.setItem("userRole", "superadmin");
+      localStorage.setItem("isAuthenticated", "true");
+      router.push("/dashboard/superadmin");
+    } else {
+      setError("Invalid email or password");
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div
+      className="min-h-screen flex items-center justify-center p-4"
+      style={{ backgroundColor: "#f5f5f5" }}
+    >
+      <Card className="w-full max-w-md shadow-lg">
+        <CardHeader className="space-y-1 text-center pb-4">
+          <div className="flex justify-center mb-2">
+            <div className="h-12 w-12 rounded-full bg-foreground flex items-center justify-center">
+              <LogIn className="h-6 w-6 text-background" />
+            </div>
+          </div>
+          <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
+          <CardDescription className="text-base">
+            Sign in to your account to continue
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {error && (
+              <div className="flex items-center gap-2 p-3 text-sm text-destructive bg-destructive/10 rounded-md border border-destructive/20">
+                <AlertCircle className="h-4 w-4" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="remember"
+                  className="h-4 w-4 rounded border-input"
+                />
+                <Label
+                  htmlFor="remember"
+                  className="font-normal cursor-pointer"
+                >
+                  Remember me
+                </Label>
+              </div>
+              <Link
+                href="#"
+                className="text-primary hover:underline font-medium"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            <Button
+              type="submit"
+              variant={"dark"}
+              className="w-full cursor-pointer"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                "Signing in..."
+              ) : (
+                <>
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Sign In
+                </>
+              )}
+            </Button>
+          </form>
+        </CardContent>
+        <Separator />
+        <CardFooter className="flex flex-col space-y-4">
+          <div className="text-center text-sm w-full">
+            <span className="text-muted-foreground">
+              Don't have an account?{" "}
+            </span>
+            <Link
+              href="/signup"
+              className="text-primary font-medium hover:underline"
+            >
+              Sign up
+            </Link>
+          </div>
+          <div className="w-full p-4 bg-muted rounded-md">
+            <p className="text-xs font-semibold mb-2">Demo Credentials:</p>
+            <div className="text-xs space-y-1">
+              <p>
+                <span className="font-medium">Email:</span>{" "}
+                superadmin@superadmin.com
+              </p>
+              <p>
+                <span className="font-medium">Password:</span> Superadmin@1234
+              </p>
+            </div>
+          </div>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
