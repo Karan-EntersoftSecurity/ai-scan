@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LucideIcon } from "lucide-react";
@@ -20,10 +21,41 @@ interface SidebarProps {
 
 export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
   const pathname = usePathname();
+  const [userName, setUserName] = useState("John Doe");
+  const [userRole, setUserRole] = useState("");
 
-  // Get user info from localStorage or default values
-  const userName = "John Doe"; // In a real app, get from auth context/API
-  const userEmail = "john.doe@example.com"; // In a real app, get from auth context/API
+  // Get user info from localStorage
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedRole = localStorage.getItem("userRole");
+      const storedName = localStorage.getItem("userName");
+      
+      if (storedName) {
+        setUserName(storedName);
+      }
+      
+      if (storedRole) {
+        // Format role: "superadmin" -> "Super Admin", "admin" -> "Admin", etc.
+        const roleMapping: { [key: string]: string } = {
+          superadmin: "Super Admin",
+          admin: "Admin",
+          client: "Client",
+          tester: "Tester",
+          developer: "Developer",
+        };
+        
+        const lowerRole = storedRole.toLowerCase();
+        const formattedRole = roleMapping[lowerRole] || 
+          storedRole
+            .replace(/([a-z])([A-Z])/g, "$1 $2") // Add space before capital letters
+            .split(/[\s_-]+/) // Split on spaces, underscores, or hyphens
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join(" ");
+        setUserRole(formattedRole);
+      }
+    }
+  }, []);
+
   const getInitials = (name: string) => {
     return name
       .split(" ")
@@ -116,9 +148,9 @@ export function Sidebar({ menuItems, sidebarOpen }: SidebarProps) {
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm truncate">{userName}</p>
+              <p className="font-semibold text-sm truncate">{userName}</p>
               <p className="text-xs text-muted-foreground truncate">
-                {userEmail}
+                {userRole}
               </p>
             </div>
           </div>

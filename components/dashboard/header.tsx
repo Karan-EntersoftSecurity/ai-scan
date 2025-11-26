@@ -21,6 +21,8 @@ import {
   AlertCircle,
   Info,
   AlertTriangle,
+  User,
+  Settings,
 } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
@@ -46,8 +48,41 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const isProfilePage = pathname?.includes("/profile");
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [userName, setUserName] = useState("John Doe");
+  const [userRole, setUserRole] = useState("");
 
   useEffect(() => {
+    // Get user info from localStorage
+    if (typeof window !== "undefined") {
+      const storedRole = localStorage.getItem("userRole");
+      const storedName = localStorage.getItem("userName");
+      
+      if (storedName) {
+        setUserName(storedName);
+      }
+      
+      if (storedRole) {
+        // Format role: "superadmin" -> "Super Admin", "admin" -> "Admin", etc.
+        const roleMapping: { [key: string]: string } = {
+          superadmin: "Super Admin",
+          admin: "Admin",
+          client: "Client",
+          tester: "Tester",
+          developer: "Developer",
+        };
+        
+        const lowerRole = storedRole.toLowerCase();
+        const formattedRole = roleMapping[lowerRole] || 
+          storedRole
+            .replace(/([a-z])([A-Z])/g, "$1 $2")
+            .split(/[\s_-]+/)
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+            .join(" ");
+        setUserRole(formattedRole);
+      }
+    }
+    
     // Load notifications from localStorage
     const savedNotifications = localStorage.getItem("notifications");
     if (savedNotifications) {
@@ -154,8 +189,6 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
     router.push("/login");
   };
 
-  // Get user info from localStorage or default values
-  const userName = "John Doe"; // In a real app, get from auth context/API
   const getInitials = (name: string) => {
     return name
       .split(" ")
@@ -287,19 +320,79 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               </ScrollArea>
             </PopoverContent>
           </Popover>
-          {/* <Link href="/dashboard/superadmin/profile">
-            <Button
-              variant="ghost"
-              size="icon"
-              className={`relative ${
-                isProfilePage ? "bg-neutral-100 dark:bg-neutral-800" : ""
-              }`}
-            ></Button>
-          </Link> */}
-          <Button variant="ghost" onClick={handleLogout}>
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
-          </Button>
+          
+          {/* User Profile Button */}
+          <Popover open={profileOpen} onOpenChange={setProfileOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={`relative ${
+                  isProfilePage ? "bg-neutral-100 dark:bg-neutral-800" : ""
+                }`}
+              >
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback className="text-xs bg-neutral-100 dark:bg-neutral-800">
+                    {getInitials(userName)}
+                  </AvatarFallback>
+                </Avatar>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-64 p-0 bg-white dark:bg-card"
+              align="end"
+              sideOffset={5}
+            >
+              <div className="p-4 border-b">
+                <div className="flex items-center space-x-3">
+                  <Avatar className="h-12 w-12">
+                    <AvatarFallback className="text-sm bg-neutral-100 dark:bg-neutral-800">
+                      {getInitials(userName)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-sm truncate">{userName}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {userRole}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="p-2">
+                <Link
+                  href="/dashboard/superadmin/profile"
+                  onClick={() => setProfileOpen(false)}
+                >
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start"
+                    size="sm"
+                  >
+                    <User className="mr-2 h-4 w-4" />
+                    View Profile
+                  </Button>
+                </Link>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start"
+                  size="sm"
+                >
+                  <Settings className="mr-2 h-4 w-4" />
+                  Settings
+                </Button>
+                <div className="border-t my-1" />
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-destructive hover:text-destructive"
+                  size="sm"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
     </header>
