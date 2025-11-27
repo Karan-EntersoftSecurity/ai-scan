@@ -444,7 +444,9 @@ function AnalyticsPage() {
       checkPageBreak(0);
 
       // Function to capture chart as image
-      const captureChart = async (element: HTMLElement | null): Promise<string> => {
+      const captureChart = async (
+        element: HTMLElement | null
+      ): Promise<string> => {
         if (!element) return "";
 
         try {
@@ -467,11 +469,7 @@ function AnalyticsPage() {
       pdf.setFontSize(9);
       pdf.setFont("helvetica", "normal");
       pdf.setTextColor(100, 100, 100);
-      pdf.text(
-        "Vulnerabilities over time by status",
-        margin,
-        yPos
-      );
+      pdf.text("Vulnerabilities over time by status", margin, yPos);
       yPos += 8;
 
       const trendChart = await captureChart(trendChartRef.current);
@@ -555,7 +553,8 @@ function AnalyticsPage() {
         pdf.text(item.value.toString(), margin + colWidths[0] + 3, rowY + 5);
       });
 
-      yPos = statusTableY + tableRowHeight * (statusDistribution.length + 1) + 10;
+      yPos =
+        statusTableY + tableRowHeight * (statusDistribution.length + 1) + 10;
       checkPageBreak(0);
 
       // Monthly Vulnerabilities Chart
@@ -584,7 +583,11 @@ function AnalyticsPage() {
       yPos += 3;
       pdf.setFontSize(9);
       pdf.setTextColor(100, 100, 100);
-      pdf.text("Distribution of projects by their current status", margin, yPos);
+      pdf.text(
+        "Distribution of projects by their current status",
+        margin,
+        yPos
+      );
       yPos += 8;
 
       const projectsTableY = yPos;
@@ -614,7 +617,8 @@ function AnalyticsPage() {
         pdf.text(item.count.toString(), margin + colWidths[0] + 3, rowY + 5);
       });
 
-      yPos = projectsTableY + tableRowHeight * (projectsByStatus.length + 1) + 10;
+      yPos =
+        projectsTableY + tableRowHeight * (projectsByStatus.length + 1) + 10;
       checkPageBreak(0);
 
       // Organisation Statistics
@@ -671,7 +675,11 @@ function AnalyticsPage() {
       );
       pdf.text(
         "Total Activity",
-        margin + contributorColWidths[0] + contributorColWidths[1] + contributorColWidths[2] + 3,
+        margin +
+          contributorColWidths[0] +
+          contributorColWidths[1] +
+          contributorColWidths[2] +
+          3,
         contributorsTableY + 5
       );
 
@@ -717,12 +725,9 @@ function AnalyticsPage() {
         pdf.setPage(i);
         pdf.setFontSize(8);
         pdf.setTextColor(150, 150, 150);
-        pdf.text(
-          `Page ${i} of ${totalPages}`,
-          pageWidth / 2,
-          pageHeight - 10,
-          { align: "center" }
-        );
+        pdf.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, {
+          align: "center",
+        });
         pdf.text(
           "Enprobe Security Testing Platform",
           pageWidth - margin,
@@ -772,10 +777,7 @@ function AnalyticsPage() {
               platform
             </p>
           </div>
-          <Button
-            variant="dark"
-            onClick={() => setDownloadDialogOpen(true)}
-          >
+          <Button variant="dark" onClick={() => setDownloadDialogOpen(true)}>
             <Download className="mr-2 h-4 w-4" />
             Download Report
           </Button>
@@ -1127,7 +1129,7 @@ function AnalyticsPage() {
 
       {/* Download Dialog */}
       <Dialog open={downloadDialogOpen} onOpenChange={setDownloadDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-white">
           <DialogHeader>
             <DialogTitle>Download Report</DialogTitle>
             <DialogDescription>

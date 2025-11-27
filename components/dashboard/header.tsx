@@ -60,10 +60,7 @@ interface Notification {
   link?: string;
 }
 
-export function Header({
-  sidebarOpen,
-  setSidebarOpen,
-}: HeaderProps) {
+export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const isProfilePage = pathname?.includes("/profile");
@@ -161,7 +158,10 @@ export function Header({
         },
       ];
       setNotifications(sampleNotifications);
-      localStorage.setItem("notifications", JSON.stringify(sampleNotifications));
+      localStorage.setItem(
+        "notifications",
+        JSON.stringify(sampleNotifications)
+      );
     }
   }, []);
 
@@ -187,9 +187,7 @@ export function Header({
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "success":
-        return (
-          <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
-        );
+        return <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />;
       case "error":
         return <AlertCircle className="h-3.5 w-3.5 text-red-500 shrink-0" />;
       case "warning":
@@ -287,10 +285,7 @@ export function Header({
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold text-sm">Notifications</h3>
                     {unreadCount > 0 && (
-                      <Badge
-                        variant="secondary"
-                        className="h-5 px-1.5 text-xs"
-                      >
+                      <Badge variant="secondary" className="h-5 px-1.5 text-xs">
                         {unreadCount}
                       </Badge>
                     )}
@@ -399,11 +394,11 @@ export function Header({
                   variant="ghost"
                   size="icon"
                   className={`relative ${
-                    isProfilePage ? "bg-neutral-100 dark:bg-neutral-800" : ""
+                    isProfilePage ? "bg-neutral-100 dark:bg-neutral-200" : ""
                   }`}
                 >
                   <Avatar className="h-8 w-8">
-                    <AvatarFallback className="text-xs bg-neutral-100 dark:bg-neutral-800">
+                    <AvatarFallback className="text-xs bg-neutral-100 dark:bg-neutral-200">
                       {getInitials(userName)}
                     </AvatarFallback>
                   </Avatar>

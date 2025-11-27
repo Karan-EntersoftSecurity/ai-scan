@@ -187,7 +187,10 @@ function ProfilePage() {
             <div className="flex justify-center mb-4">
               <div className="relative">
                 <Avatar className="h-32 w-32">
-                  <AvatarImage src={profileData.avatar} alt={profileData.name} />
+                  <AvatarImage
+                    src={profileData.avatar}
+                    alt={profileData.name}
+                  />
                   <AvatarFallback className="text-2xl">
                     {getInitials(profileData.name)}
                   </AvatarFallback>
@@ -230,8 +233,7 @@ function ProfilePage() {
               <div className="flex items-center space-x-2 text-sm">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span className="text-muted-foreground">
-                  Joined{" "}
-                  {new Date(profileData.joinedDate).toLocaleDateString()}
+                  Joined {new Date(profileData.joinedDate).toLocaleDateString()}
                 </span>
               </div>
               <Separator />
@@ -375,7 +377,7 @@ function ProfilePage() {
 
       {/* Change Password Dialog */}
       <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-white">
           <DialogHeader>
             <DialogTitle>Change Password</DialogTitle>
             <DialogDescription>

@@ -85,6 +85,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Pagination } from "@/components/ui/pagination";
 
 interface User {
   id: string;
@@ -108,6 +109,8 @@ function UsersPage() {
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [userToView, setUserToView] = useState<User | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -221,6 +224,17 @@ function UsersPage() {
     const matchesRole = selectedRole === "all" || user.role === selectedRole;
     return matchesSearch && matchesRole;
   });
+
+  // Pagination logic
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedUsers = filteredUsers.slice(startIndex, endIndex);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedRole]);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -463,8 +477,9 @@ function UsersPage() {
         </Card>
       ) : viewMode === "cards" ? (
         /* Cards View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredUsers.map((user) => (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {paginatedUsers.map((user) => (
             <Card key={user.id} className="flex flex-col">
               <CardHeader>
                 <div className="flex items-start justify-between">
@@ -564,6 +579,20 @@ function UsersPage() {
               </CardContent>
             </Card>
           ))}
+          </div>
+          {filteredUsers.length > itemsPerPage && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              totalItems={filteredUsers.length}
+              onItemsPerPageChange={(newItemsPerPage) => {
+                setItemsPerPage(newItemsPerPage);
+                setCurrentPage(1);
+              }}
+            />
+          )}
         </div>
       ) : (
         /* Table View */
@@ -587,7 +616,7 @@ function UsersPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredUsers.map((user) => (
+                {paginatedUsers.map((user) => (
                   <TableRow key={user.id}>
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -649,7 +678,7 @@ function UsersPage() {
                           <Edit className="h-4 w-4" />
                         </Button>
                         <Button
-                          variant="destructive"
+                          variant="ghost"
                           size="icon"
                           onClick={() => handleDeleteClick(user)}
                         >
@@ -661,6 +690,19 @@ function UsersPage() {
                 ))}
               </TableBody>
             </Table>
+            {filteredUsers.length > itemsPerPage && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                itemsPerPage={itemsPerPage}
+                totalItems={filteredUsers.length}
+                onItemsPerPageChange={(newItemsPerPage) => {
+                  setItemsPerPage(newItemsPerPage);
+                  setCurrentPage(1);
+                }}
+              />
+            )}
           </CardContent>
         </Card>
       )}

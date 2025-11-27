@@ -22,6 +22,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Table,
   TableBody,
@@ -144,6 +145,8 @@ function ProjectsPage() {
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
   const [projectDetailsOpen, setProjectDetailsOpen] = useState(false);
   const [projectToView, setProjectToView] = useState<Project | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [clientDialogOpen, setClientDialogOpen] = useState(false);
   const [clientFormData, setClientFormData] = useState({
     name: "",
@@ -508,6 +511,17 @@ function ProjectsPage() {
       selectedPriority === "all" || project.priority === selectedPriority;
     return matchesSearch && matchesStatus && matchesPriority;
   });
+
+  // Pagination logic
+  const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedProjects = filteredProjects.slice(startIndex, endIndex);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedStatus, selectedPriority, organisationId]);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -1219,8 +1233,9 @@ function ProjectsPage() {
         </Card>
       ) : viewMode === "cards" ? (
         /* Cards View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {paginatedProjects.map((project) => (
             <Card
               key={project.id}
               className="flex flex-col hover:shadow-lg transition-shadow duration-200 border-2"
@@ -1429,6 +1444,20 @@ function ProjectsPage() {
               </CardContent>
             </Card>
           ))}
+          </div>
+          {filteredProjects.length > itemsPerPage && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+              itemsPerPage={itemsPerPage}
+              totalItems={filteredProjects.length}
+              onItemsPerPageChange={(newItemsPerPage) => {
+                setItemsPerPage(newItemsPerPage);
+                setCurrentPage(1);
+              }}
+            />
+          )}
         </div>
       ) : (
         /* Table View */
@@ -1457,7 +1486,7 @@ function ProjectsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredProjects.map((project) => (
+                {paginatedProjects.map((project) => (
                   <TableRow key={project.id}>
                     <TableCell>
                       <Link
@@ -1566,6 +1595,19 @@ function ProjectsPage() {
                 ))}
               </TableBody>
             </Table>
+            {filteredProjects.length > itemsPerPage && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                itemsPerPage={itemsPerPage}
+                totalItems={filteredProjects.length}
+                onItemsPerPageChange={(newItemsPerPage) => {
+                  setItemsPerPage(newItemsPerPage);
+                  setCurrentPage(1);
+                }}
+              />
+            )}
           </CardContent>
         </Card>
       )}
