@@ -1,0 +1,69 @@
+"use client";
+
+import { Card, CardContent } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
+import { Organisation } from "./types";
+import { OrganisationCard } from "./organisation-card";
+
+interface OrganisationsCardViewProps {
+  organisations: Organisation[];
+  currentPage: number;
+  totalPages: number;
+  itemsPerPage: number;
+  totalItems: number;
+  onPageChange: (page: number) => void;
+  onItemsPerPageChange: (itemsPerPage: number) => void;
+  onEdit: (organisation: Organisation) => void;
+  onDelete: (organisation: Organisation) => void;
+}
+
+export function OrganisationsCardView({
+  organisations,
+  currentPage,
+  totalPages,
+  itemsPerPage,
+  totalItems,
+  onPageChange,
+  onItemsPerPageChange,
+  onEdit,
+  onDelete,
+}: OrganisationsCardViewProps) {
+  if (organisations.length === 0) {
+    return (
+      <Card>
+        <CardContent className="py-12 text-center">
+          <p className="text-muted-foreground">No organisations found</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {organisations.map((organisation) => (
+          <OrganisationCard
+            key={organisation.id}
+            organisation={organisation}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
+        ))}
+      </div>
+      {totalItems > itemsPerPage && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          itemsPerPage={itemsPerPage}
+          totalItems={totalItems}
+          onItemsPerPageChange={(newItemsPerPage) => {
+            onItemsPerPageChange(newItemsPerPage);
+            onPageChange(1);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
