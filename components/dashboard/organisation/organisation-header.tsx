@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { LayoutGrid, Table2, Plus } from "lucide-react";
 import { ViewMode } from "./types";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface OrganisationHeaderProps {
   viewMode: ViewMode;
@@ -15,12 +16,22 @@ export function OrganisationHeader({
   onViewModeChange,
   onAddOrganisation,
 }: OrganisationHeaderProps) {
+  const isDarkMode = useDarkMode();
+  
   return (
     <div className="mb-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold mb-2">Organisation Management</h2>
-          <p className="text-muted-foreground">
+          <h2
+            className={`text-2xl font-bold mb-2 ${
+              isDarkMode ? "text-[#f5f5f5]" : ""
+            }`}
+          >
+            Organisation Management
+          </h2>
+          <p
+            className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+          >
             Manage and view all organisations
           </p>
         </div>

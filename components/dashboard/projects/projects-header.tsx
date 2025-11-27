@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LayoutGrid, Table2, Plus, ArrowLeft, User, FileText } from "lucide-react";
 import { ViewMode } from "./types";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface ProjectsHeaderProps {
   viewMode: ViewMode;
@@ -24,6 +25,8 @@ export function ProjectsHeader({
   organisationId,
   organisationName,
 }: ProjectsHeaderProps) {
+  const isDarkMode = useDarkMode();
+  
   return (
     <div className="mb-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -31,33 +34,57 @@ export function ProjectsHeader({
           <div className="flex items-center gap-3 mb-2">
             {organisationId && (
               <Link href="/dashboard/superadmin/organisation">
-                <Button variant="ghost" size="icon">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={isDarkMode ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]" : ""}
+                >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
               </Link>
             )}
             <div className="min-w-0">
-              <h2 className="text-2xl font-bold">Projects</h2>
+              <h2
+                className={`text-2xl font-bold ${
+                  isDarkMode ? "text-[#f5f5f5]" : ""
+                }`}
+              >
+                Projects
+              </h2>
               {organisationId && organisationName && (
-                <p className="text-muted-foreground mt-1 truncate">
+                <p
+                  className={`mt-1 truncate ${
+                    isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"
+                  }`}
+                >
                   Projects for {organisationName}
                 </p>
               )}
             </div>
           </div>
           {!organisationId && (
-            <p className="text-muted-foreground">
+            <p
+              className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+            >
               Manage and view all projects in the system
             </p>
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center border rounded-md">
+          <div
+            className={`flex items-center border rounded-md ${
+              isDarkMode ? "border-[#262626]" : ""
+            }`}
+          >
             <Button
               variant={viewMode === "cards" ? "dark" : "ghost"}
               size="icon"
               onClick={() => onViewModeChange("cards")}
-              className="rounded-r-none"
+              className={`rounded-r-none ${
+                isDarkMode && viewMode !== "cards"
+                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  : ""
+              }`}
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
@@ -65,20 +92,40 @@ export function ProjectsHeader({
               variant={viewMode === "table" ? "dark" : "ghost"}
               size="icon"
               onClick={() => onViewModeChange("table")}
-              className="rounded-l-none"
+              className={`rounded-l-none ${
+                isDarkMode && viewMode !== "table"
+                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  : ""
+              }`}
             >
               <Table2 className="h-4 w-4" />
             </Button>
           </div>
           {organisationId && onAddClient && (
-            <Button variant="outline" onClick={onAddClient}>
+            <Button
+              variant="outline"
+              onClick={onAddClient}
+              className={
+                isDarkMode
+                  ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  : ""
+              }
+            >
               <User className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">Add Client</span>
               <span className="sm:hidden">Client</span>
             </Button>
           )}
           {onProjectSummary && (
-            <Button variant="outline" onClick={onProjectSummary}>
+            <Button
+              variant="outline"
+              onClick={onProjectSummary}
+              className={
+                isDarkMode
+                  ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  : ""
+              }
+            >
               <FileText className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">Project Summary</span>
               <span className="sm:hidden">Summary</span>

@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { Organisation } from "./types";
 import { OrganisationCard } from "./organisation-card";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface OrganisationsCardViewProps {
   organisations: Organisation[];
@@ -28,11 +29,23 @@ export function OrganisationsCardView({
   onEdit,
   onDelete,
 }: OrganisationsCardViewProps) {
+  const isDarkMode = useDarkMode();
+  
   if (organisations.length === 0) {
     return (
-      <Card>
+      <Card
+        className={
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+        }
+      >
         <CardContent className="py-12 text-center">
-          <p className="text-muted-foreground">No organisations found</p>
+          <p
+            className={
+              isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+            }
+          >
+            No organisations found
+          </p>
         </CardContent>
       </Card>
     );

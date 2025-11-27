@@ -18,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface UserFormData {
   name: string;
@@ -44,18 +45,34 @@ export function UserFormDialog({
   editingId,
   onSubmit,
 }: UserFormDialogProps) {
+  const isDarkMode = useDarkMode();
   const handleClose = (open: boolean) => {
     onOpenChange(open);
   };
 
+  const inputClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const labelClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const selectTriggerClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+    : "";
+  const selectContentClass = isDarkMode
+    ? "bg-[#171717] border-[#262626]"
+    : "bg-white border shadow-lg";
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] bg-[#f5f5f5]">
+      <DialogContent
+        className={`sm:max-w-[600px] ${
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : "bg-[#f5f5f5]"
+        }`}
+      >
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
             {editingId ? "Edit User" : "Add New User"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
             {editingId
               ? "Update user information below."
               : "Create a new user by filling in the details below."}
@@ -64,7 +81,9 @@ export function UserFormDialog({
         <form onSubmit={onSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="name">Full Name *</Label>
+              <Label htmlFor="name" className={labelClass}>
+                Full Name *
+              </Label>
               <Input
                 id="name"
                 placeholder="Enter user's full name"
@@ -73,10 +92,13 @@ export function UserFormDialog({
                   onFormDataChange({ ...formData, name: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email" className={labelClass}>
+                Email *
+              </Label>
               <Input
                 id="email"
                 type="email"
@@ -86,10 +108,13 @@ export function UserFormDialog({
                   onFormDataChange({ ...formData, email: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="phone">Phone Number *</Label>
+              <Label htmlFor="phone" className={labelClass}>
+                Phone Number *
+              </Label>
               <Input
                 id="phone"
                 type="tel"
@@ -99,11 +124,14 @@ export function UserFormDialog({
                   onFormDataChange({ ...formData, phone: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="role">Role *</Label>
+                <Label htmlFor="role" className={labelClass}>
+                  Role *
+                </Label>
                 <Select
                   value={formData.role}
                   onValueChange={(value) =>
@@ -111,17 +139,19 @@ export function UserFormDialog({
                   }
                   required
                 >
-                  <SelectTrigger id="role">
+                  <SelectTrigger id="role" className={selectTriggerClass}>
                     <SelectValue placeholder="Select role" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white border shadow-lg">
+                  <SelectContent className={selectContentClass}>
                     <SelectItem value="Admin">Admin</SelectItem>
                     <SelectItem value="Tester">Tester</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="status">Status *</Label>
+                <Label htmlFor="status" className={labelClass}>
+                  Status *
+                </Label>
                 <Select
                   value={formData.status}
                   onValueChange={(value: "active" | "inactive") =>
@@ -129,10 +159,10 @@ export function UserFormDialog({
                   }
                   required
                 >
-                  <SelectTrigger id="status">
+                  <SelectTrigger id="status" className={selectTriggerClass}>
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white border shadow-lg">
+                  <SelectContent className={selectContentClass}>
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="inactive">Inactive</SelectItem>
                   </SelectContent>
@@ -145,6 +175,7 @@ export function UserFormDialog({
               type="button"
               variant="outline"
               onClick={() => handleClose(false)}
+              className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}
             >
               Cancel
             </Button>

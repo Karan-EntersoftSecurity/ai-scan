@@ -29,6 +29,7 @@ import { format } from "date-fns";
 import { Calendar, Download } from "lucide-react";
 import { SummaryFormData } from "./types";
 import { generateProjectSummaryPDF } from "./pdf-generator";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface ProjectSummaryDialogProps {
   open: boolean;
@@ -45,17 +46,38 @@ export function ProjectSummaryDialog({
   onFormDataChange,
   onDownload,
 }: ProjectSummaryDialogProps) {
+  const isDarkMode = useDarkMode();
   const handleDownload = () => {
     generateProjectSummaryPDF(formData);
     onDownload();
   };
 
+  const inputClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const labelClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const selectTriggerClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+    : "!bg-white";
+  const selectContentClass = isDarkMode
+    ? "bg-[#171717] border-[#262626]"
+    : "bg-white";
+  const textareaClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[1200px] bg-[#f5f5f5] max-h-[90vh] flex flex-col">
+      <DialogContent
+        className={`sm:max-w-[1200px] max-h-[90vh] flex flex-col ${
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : "bg-[#f5f5f5]"
+        }`}
+      >
         <DialogHeader className="shrink-0">
-          <DialogTitle>Project Summary</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+            Project Summary
+          </DialogTitle>
+          <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
             Fill in the project summary details and download as PDF.
           </DialogDescription>
         </DialogHeader>
@@ -67,9 +89,17 @@ export function ProjectSummaryDialog({
         >
           <div className="grid gap-6 py-4 overflow-y-auto flex-1">
             {/* Top Section - Control Options */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 bg-white rounded-lg border">
+            <div
+              className={`grid grid-cols-1 md:grid-cols-3 gap-6 p-4 rounded-lg border ${
+                isDarkMode
+                  ? "bg-[#171717] border-[#262626]"
+                  : "bg-white"
+              }`}
+            >
               <div className="grid gap-2">
-                <Label>Vulnerabilities list in summary section</Label>
+                <Label className={labelClass}>
+                  Vulnerabilities list in summary section
+                </Label>
                 <RadioGroup
                   value={formData.vulnerabilitiesInSummary}
                   onValueChange={(value: "show" | "hide") =>
@@ -84,7 +114,7 @@ export function ProjectSummaryDialog({
                     <RadioGroupItem value="show" id="vuln-show" />
                     <Label
                       htmlFor="vuln-show"
-                      className="font-normal cursor-pointer"
+                      className={`font-normal cursor-pointer ${labelClass}`}
                     >
                       Show
                     </Label>
@@ -93,7 +123,7 @@ export function ProjectSummaryDialog({
                     <RadioGroupItem value="hide" id="vuln-hide" />
                     <Label
                       htmlFor="vuln-hide"
-                      className="font-normal cursor-pointer"
+                      className={`font-normal cursor-pointer ${labelClass}`}
                     >
                       Hide
                     </Label>
@@ -101,7 +131,7 @@ export function ProjectSummaryDialog({
                 </RadioGroup>
               </div>
               <div className="grid gap-2">
-                <Label>Show all issues in Report</Label>
+                <Label className={labelClass}>Show all issues in Report</Label>
                 <RadioGroup
                   value={formData.showAllIssues}
                   onValueChange={(value: "show" | "hide") =>
@@ -116,7 +146,7 @@ export function ProjectSummaryDialog({
                     <RadioGroupItem value="show" id="issues-show" />
                     <Label
                       htmlFor="issues-show"
-                      className="font-normal cursor-pointer"
+                      className={`font-normal cursor-pointer ${labelClass}`}
                     >
                       Show
                     </Label>
@@ -125,7 +155,7 @@ export function ProjectSummaryDialog({
                     <RadioGroupItem value="hide" id="issues-hide" />
                     <Label
                       htmlFor="issues-hide"
-                      className="font-normal cursor-pointer"
+                      className={`font-normal cursor-pointer ${labelClass}`}
                     >
                       Hide
                     </Label>
@@ -133,7 +163,7 @@ export function ProjectSummaryDialog({
                 </RadioGroup>
               </div>
               <div className="grid gap-2">
-                <Label>Secure or Unsecure</Label>
+                <Label className={labelClass}>Secure or Unsecure</Label>
                 <Select
                   value={formData.secureOrUnsecure}
                   onValueChange={(
@@ -149,31 +179,47 @@ export function ProjectSummaryDialog({
                     })
                   }
                 >
-                  <SelectTrigger className="!bg-white dark:!bg-background">
+                  <SelectTrigger className={selectTriggerClass}>
                     <SelectValue placeholder="Select security status" />
                   </SelectTrigger>
-                  <SelectContent className="bg-white dark:bg-background">
+                  <SelectContent className={selectContentClass}>
                     <SelectItem
                       value="unsecure-red"
-                      className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      className={
+                        isDarkMode
+                          ? "data-[highlighted]:!bg-[#262626]"
+                          : "data-[highlighted]:!bg-neutral-200"
+                      }
                     >
                       Unsecure-Red
                     </SelectItem>
                     <SelectItem
                       value="unsecure-orange"
-                      className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      className={
+                        isDarkMode
+                          ? "data-[highlighted]:!bg-[#262626]"
+                          : "data-[highlighted]:!bg-neutral-200"
+                      }
                     >
                       Unsecure-Orange
                     </SelectItem>
                     <SelectItem
                       value="unsecure-green"
-                      className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      className={
+                        isDarkMode
+                          ? "data-[highlighted]:!bg-[#262626]"
+                          : "data-[highlighted]:!bg-neutral-200"
+                      }
                     >
                       Unsecure-Green
                     </SelectItem>
                     <SelectItem
                       value="secure"
-                      className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                      className={
+                        isDarkMode
+                          ? "data-[highlighted]:!bg-[#262626]"
+                          : "data-[highlighted]:!bg-neutral-200"
+                      }
                     >
                       Secure
                     </SelectItem>
@@ -187,7 +233,9 @@ export function ProjectSummaryDialog({
               {/* Left Column */}
               <div className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="companyName">My Company Name *</Label>
+                  <Label htmlFor="companyName" className={labelClass}>
+                    My Company Name *
+                  </Label>
                   <Input
                     id="companyName"
                     placeholder="Enter company name"
@@ -199,10 +247,14 @@ export function ProjectSummaryDialog({
                       })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="vulnerabilitySerialNumber">
+                  <Label
+                    htmlFor="vulnerabilitySerialNumber"
+                    className={labelClass}
+                  >
                     Vulnerability serial Number *
                   </Label>
                   <Input
@@ -216,10 +268,13 @@ export function ProjectSummaryDialog({
                       })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="reviewedBy">Reviewed By *</Label>
+                  <Label htmlFor="reviewedBy" className={labelClass}>
+                    Reviewed By *
+                  </Label>
                   <Select
                     value={formData.reviewedBy}
                     onValueChange={(value) =>
@@ -230,25 +285,37 @@ export function ProjectSummaryDialog({
                     }
                     required
                   >
-                    <SelectTrigger className="!bg-white dark:!bg-background">
+                    <SelectTrigger className={selectTriggerClass}>
                       <SelectValue placeholder="Select reviewer" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-background">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem
                         value="manikanta"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Manikanta Simgamsetti
                       </SelectItem>
                       <SelectItem
                         value="john"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         John Doe
                       </SelectItem>
                       <SelectItem
                         value="jane"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Jane Smith
                       </SelectItem>
@@ -256,14 +323,18 @@ export function ProjectSummaryDialog({
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="projectStartDate">
+                  <Label htmlFor="projectStartDate" className={labelClass}>
                     Project start Date *
                   </Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-left font-normal"
+                        className={`w-full justify-start text-left font-normal ${
+                          isDarkMode
+                            ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                            : ""
+                        }`}
                       >
                         <Calendar className="mr-2 h-4 w-4" />
                         {formData.projectStartDate ? (
@@ -276,7 +347,12 @@ export function ProjectSummaryDialog({
                         )}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
+                    <PopoverContent
+                      className={`w-auto p-0 ${
+                        isDarkMode ? "bg-[#171717] border-[#262626]" : ""
+                      }`}
+                      align="start"
+                    >
                       <CalendarComponent
                         mode="single"
                         selected={
@@ -293,6 +369,7 @@ export function ProjectSummaryDialog({
                           })
                         }
                         initialFocus
+                        className={isDarkMode ? "bg-[#171717]" : ""}
                       />
                     </PopoverContent>
                   </Popover>
@@ -302,7 +379,9 @@ export function ProjectSummaryDialog({
               {/* Middle Column */}
               <div className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="commentsDetails">Comments/Details *</Label>
+                  <Label htmlFor="commentsDetails" className={labelClass}>
+                    Comments/Details *
+                  </Label>
                   <Input
                     id="commentsDetails"
                     placeholder="Enter comments"
@@ -314,10 +393,13 @@ export function ProjectSummaryDialog({
                       })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="firstPageTitle">First Page title *</Label>
+                  <Label htmlFor="firstPageTitle" className={labelClass}>
+                    First Page title *
+                  </Label>
                   <Select
                     value={formData.firstPageTitle}
                     onValueChange={(value) =>
@@ -328,31 +410,47 @@ export function ProjectSummaryDialog({
                     }
                     required
                   >
-                    <SelectTrigger className="!bg-white dark:!bg-background">
+                    <SelectTrigger className={selectTriggerClass}>
                       <SelectValue placeholder="Select title" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-background">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem
                         value="wapt"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Web Application Penetration Testing
                       </SelectItem>
                       <SelectItem
                         value="mapt"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Mobile Application Penetration Testing
                       </SelectItem>
                       <SelectItem
                         value="wspt"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Web Service Penetration Testing
                       </SelectItem>
                       <SelectItem
                         value="ntpt"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Network Penetration Testing
                       </SelectItem>
@@ -360,7 +458,9 @@ export function ProjectSummaryDialog({
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="releaseBy">Release By *</Label>
+                  <Label htmlFor="releaseBy" className={labelClass}>
+                    Release By *
+                  </Label>
                   <Select
                     value={formData.releaseBy}
                     onValueChange={(value) =>
@@ -371,25 +471,37 @@ export function ProjectSummaryDialog({
                     }
                     required
                   >
-                    <SelectTrigger className="!bg-white dark:!bg-background">
+                    <SelectTrigger className={selectTriggerClass}>
                       <SelectValue placeholder="Select release by" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-background">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem
                         value="paul"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Paul Kang
                       </SelectItem>
                       <SelectItem
                         value="john"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         John Doe
                       </SelectItem>
                       <SelectItem
                         value="jane"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Jane Smith
                       </SelectItem>
@@ -397,12 +509,18 @@ export function ProjectSummaryDialog({
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="projectEndDate">Project end Date *</Label>
+                  <Label htmlFor="projectEndDate" className={labelClass}>
+                    Project end Date *
+                  </Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-left font-normal"
+                        className={`w-full justify-start text-left font-normal ${
+                          isDarkMode
+                            ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                            : ""
+                        }`}
                       >
                         <Calendar className="mr-2 h-4 w-4" />
                         {formData.projectEndDate ? (
@@ -412,7 +530,12 @@ export function ProjectSummaryDialog({
                         )}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
+                    <PopoverContent
+                      className={`w-auto p-0 ${
+                        isDarkMode ? "bg-[#171717] border-[#262626]" : ""
+                      }`}
+                      align="start"
+                    >
                       <CalendarComponent
                         mode="single"
                         selected={
@@ -429,6 +552,7 @@ export function ProjectSummaryDialog({
                           })
                         }
                         initialFocus
+                        className={isDarkMode ? "bg-[#171717]" : ""}
                       />
                     </PopoverContent>
                   </Popover>
@@ -438,7 +562,9 @@ export function ProjectSummaryDialog({
               {/* Right Column */}
               <div className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="releaseNumber">Release Number *</Label>
+                  <Label htmlFor="releaseNumber" className={labelClass}>
+                    Release Number *
+                  </Label>
                   <Input
                     id="releaseNumber"
                     placeholder="Enter release number"
@@ -450,10 +576,13 @@ export function ProjectSummaryDialog({
                       })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="author">Author *</Label>
+                  <Label htmlFor="author" className={labelClass}>
+                    Author *
+                  </Label>
                   <Select
                     value={formData.author}
                     onValueChange={(value) =>
@@ -464,31 +593,47 @@ export function ProjectSummaryDialog({
                     }
                     required
                   >
-                    <SelectTrigger className="!bg-white dark:!bg-background">
+                    <SelectTrigger className={selectTriggerClass}>
                       <SelectValue placeholder="None selected" />
                     </SelectTrigger>
-                    <SelectContent className="bg-white dark:bg-background">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem
                         value="none"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         None selected
                       </SelectItem>
                       <SelectItem
                         value="john"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         John Doe
                       </SelectItem>
                       <SelectItem
                         value="jane"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Jane Smith
                       </SelectItem>
                       <SelectItem
                         value="mike"
-                        className="data-[highlighted]:!bg-neutral-200 dark:data-[highlighted]:!bg-neutral-200"
+                        className={
+                          isDarkMode
+                            ? "data-[highlighted]:!bg-[#262626]"
+                            : "data-[highlighted]:!bg-neutral-200"
+                        }
                       >
                         Mike Johnson
                       </SelectItem>
@@ -496,14 +641,18 @@ export function ProjectSummaryDialog({
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="projectReportDate">
+                  <Label htmlFor="projectReportDate" className={labelClass}>
                     Project Report Date *
                   </Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-start text-left font-normal"
+                        className={`w-full justify-start text-left font-normal ${
+                          isDarkMode
+                            ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                            : ""
+                        }`}
                       >
                         <Calendar className="mr-2 h-4 w-4" />
                         {formData.projectReportDate ? (
@@ -513,7 +662,12 @@ export function ProjectSummaryDialog({
                         )}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
+                    <PopoverContent
+                      className={`w-auto p-0 ${
+                        isDarkMode ? "bg-[#171717] border-[#262626]" : ""
+                      }`}
+                      align="start"
+                    >
                       <CalendarComponent
                         mode="single"
                         selected={
@@ -530,6 +684,7 @@ export function ProjectSummaryDialog({
                           })
                         }
                         initialFocus
+                        className={isDarkMode ? "bg-[#171717]" : ""}
                       />
                     </PopoverContent>
                   </Popover>
@@ -540,7 +695,9 @@ export function ProjectSummaryDialog({
             {/* Rich Text Editor Sections */}
             <div className="space-y-6">
               <div className="grid gap-2">
-                <Label htmlFor="executiveSummary">Executive Summary *</Label>
+                <Label htmlFor="executiveSummary" className={labelClass}>
+                  Executive Summary *
+                </Label>
                 <textarea
                   id="executiveSummary"
                   placeholder="Enter executive summary..."
@@ -551,12 +708,16 @@ export function ProjectSummaryDialog({
                       executiveSummary: e.target.value,
                     })
                   }
-                  className="flex min-h-[200px] w-full rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                  className={`flex min-h-[200px] w-full rounded-lg border px-4 py-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none ${
+                    isDarkMode
+                      ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+                      : "border-input bg-background placeholder:text-muted-foreground"
+                  }`}
                   required
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="testMethodAndTools">
+                <Label htmlFor="testMethodAndTools" className={labelClass}>
                   Test Method and Tools *
                 </Label>
                 <textarea
@@ -569,12 +730,19 @@ export function ProjectSummaryDialog({
                       testMethodAndTools: e.target.value,
                     })
                   }
-                  className="flex min-h-[200px] w-full rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                  className={`flex min-h-[200px] w-full rounded-lg border px-4 py-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none ${
+                    isDarkMode
+                      ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+                      : "border-input bg-background placeholder:text-muted-foreground"
+                  }`}
                   required
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="testedForScenariosDescription">
+                <Label
+                  htmlFor="testedForScenariosDescription"
+                  className={labelClass}
+                >
                   Tested for Scenarios Description
                 </Label>
                 <textarea
@@ -587,14 +755,28 @@ export function ProjectSummaryDialog({
                       testedForScenariosDescription: e.target.value,
                     })
                   }
-                  className="flex min-h-[200px] w-full rounded-lg border border-input bg-background px-4 py-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                  className={`flex min-h-[200px] w-full rounded-lg border px-4 py-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none ${
+                    isDarkMode
+                      ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+                      : "border-input bg-background placeholder:text-muted-foreground"
+                  }`}
                 />
               </div>
             </div>
 
             {/* Testcases Section */}
-            <div className="space-y-4 mt-6 border-t pt-6">
-              <h3 className="text-lg font-semibold">Testcases</h3>
+            <div
+              className={`space-y-4 mt-6 border-t pt-6 ${
+                isDarkMode ? "border-[#262626]" : ""
+              }`}
+            >
+              <h3
+                className={`text-lg font-semibold ${
+                  isDarkMode ? "text-[#f5f5f5]" : ""
+                }`}
+              >
+                Testcases
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Left Column - Test Cases 1, 3, 5, 7, 9 */}
                 <div className="space-y-4">
@@ -628,7 +810,11 @@ export function ProjectSummaryDialog({
                       `testCase${num}` as keyof typeof formData;
                     return (
                       <div key={num} className="space-y-2">
-                        <Label className="text-sm font-medium">
+                        <Label
+                          className={`text-sm font-medium ${
+                            isDarkMode ? "text-[#f5f5f5]" : ""
+                          }`}
+                        >
                           {num}.{" "}
                           {testCases[num as keyof typeof testCases].title}{" "}
                           {testCases[num as keyof typeof testCases]
@@ -657,7 +843,9 @@ export function ProjectSummaryDialog({
                               />
                               <Label
                                 htmlFor={`tc${num}-${option.toLowerCase()}`}
-                                className="font-normal cursor-pointer text-sm"
+                                className={`font-normal cursor-pointer text-sm ${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
                               >
                                 {option}
                               </Label>
@@ -701,7 +889,11 @@ export function ProjectSummaryDialog({
                       `testCase${num}` as keyof typeof formData;
                     return (
                       <div key={num} className="space-y-2">
-                        <Label className="text-sm font-medium">
+                        <Label
+                          className={`text-sm font-medium ${
+                            isDarkMode ? "text-[#f5f5f5]" : ""
+                          }`}
+                        >
                           {num}.{" "}
                           {testCases[num as keyof typeof testCases].title}{" "}
                           {testCases[num as keyof typeof testCases]
@@ -730,7 +922,9 @@ export function ProjectSummaryDialog({
                               />
                               <Label
                                 htmlFor={`tc${num}-${option.toLowerCase()}`}
-                                className="font-normal cursor-pointer text-sm"
+                                className={`font-normal cursor-pointer text-sm ${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
                               >
                                 {option}
                               </Label>
@@ -744,11 +938,16 @@ export function ProjectSummaryDialog({
               </div>
             </div>
           </div>
-          <DialogFooter className="shrink-0 border-t pt-4 mt-4">
+          <DialogFooter
+            className={`shrink-0 border-t pt-4 mt-4 ${
+              isDarkMode ? "border-[#262626]" : ""
+            }`}
+          >
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
+              className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}
             >
               Cancel
             </Button>

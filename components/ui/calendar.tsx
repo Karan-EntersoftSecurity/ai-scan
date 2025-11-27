@@ -29,7 +29,7 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "bg-white dark:bg-card group/calendar p-4 [--cell-size:2.5rem] rounded-md shadow-sm",
+        "bg-white group/calendar p-4 [--cell-size:2.5rem] rounded-md shadow-sm",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
         String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 import {
   Card,
   CardContent,
@@ -34,7 +35,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { toast } from "sonner";
-import { useTheme } from "next-themes";
 import {
   LayoutDashboard,
   Users,
@@ -52,10 +52,30 @@ import {
 
 function SettingsPage() {
   const router = useRouter();
-  const { theme, setTheme, systemTheme } = useTheme();
+  const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
-  const [mounted, setMounted] = useState(false);
+
+  // Helper classes for dark mode
+  const cardClass = isDarkMode
+    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+    : "";
+  const cardTitleClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const cardDescClass = isDarkMode ? "text-[#e5e5e5]" : "";
+  const labelClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const inputClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const selectContentClass = isDarkMode
+    ? "bg-[#171717] border-[#262626]"
+    : "bg-white border shadow-lg";
+  const selectTriggerClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+    : "";
+  const textareaClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const mutedTextClass = isDarkMode ? "text-[#737373]" : "text-muted-foreground";
 
   // General Settings
   const [generalSettings, setGeneralSettings] = useState({
@@ -91,11 +111,6 @@ function SettingsPage() {
     timeFormat: "12h",
   });
 
-  // Handle mounting to avoid hydration issues
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
     const role = localStorage.getItem("userRole");
@@ -109,10 +124,10 @@ function SettingsPage() {
 
   // Load settings after component mounts
   useEffect(() => {
-    if (mounted && isAuthenticated) {
+    if (isAuthenticated) {
       loadSettings();
     }
-  }, [mounted, isAuthenticated]);
+  }, [isAuthenticated]);
 
   const loadSettings = () => {
     const savedGeneral = localStorage.getItem("generalSettings");
@@ -124,29 +139,15 @@ function SettingsPage() {
       setNotificationSettings(JSON.parse(savedNotifications));
     if (savedAppearance) {
       const savedAppearanceSettings = JSON.parse(savedAppearance);
-      setAppearanceSettings(savedAppearanceSettings);
-      // Sync theme with next-themes
-      if (savedAppearanceSettings.theme) {
-        setTheme(savedAppearanceSettings.theme);
-      }
-    } else {
-      // Apply default light theme
-      setTheme("light");
+      // Preserve theme if it exists, otherwise default to "light"
+      setAppearanceSettings({
+        theme: savedAppearanceSettings.theme || "light",
+        language: savedAppearanceSettings.language || "en",
+        dateFormat: savedAppearanceSettings.dateFormat || "MM/DD/YYYY",
+        timeFormat: savedAppearanceSettings.timeFormat || "12h",
+      });
     }
   };
-
-  // Sync appearanceSettings.theme with next-themes theme when theme changes externally
-  useEffect(() => {
-    if (mounted && theme) {
-      // Only update if different to avoid infinite loops
-      if (theme !== appearanceSettings.theme) {
-        setAppearanceSettings((prev) => ({
-          ...prev,
-          theme: theme as "light" | "dark" | "system",
-        }));
-      }
-    }
-  }, [theme, mounted]);
 
   const menuItems = [
     {
@@ -227,11 +228,7 @@ function SettingsPage() {
       "appearanceSettings",
       JSON.stringify(appearanceSettings)
     );
-    // Update theme using next-themes
-    if (mounted && appearanceSettings.theme) {
-      setTheme(appearanceSettings.theme);
-    }
-    toast.success("Appearance settings saved and applied successfully!");
+    toast.success("Appearance settings saved successfully!");
   };
 
   if (!isAuthenticated) {
@@ -242,43 +239,94 @@ function SettingsPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList>
+        <BreadcrumbList
+          className={isDarkMode ? "text-[#e5e5e5]" : ""}
+        >
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/dashboard/superadmin">Dashboard</Link>
+              <Link
+                href="/dashboard/superadmin"
+                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+              >
+                Dashboard
+              </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>Settings</BreadcrumbPage>
+            <BreadcrumbPage
+              className={isDarkMode ? "text-[#f5f5f5]" : ""}
+            >
+              Settings
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h2 className="text-2xl font-bold mb-2">Settings</h2>
-          <p className="text-muted-foreground">
+          <h2
+            className={`text-2xl font-bold mb-2 ${
+              isDarkMode ? "text-[#f5f5f5]" : ""
+            }`}
+          >
+            Settings
+          </h2>
+          <p
+            className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+          >
             Manage your application settings and preferences
           </p>
         </div>
 
         {/* Settings Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="general">
+          <TabsList
+            className={`grid w-full grid-cols-4 ${
+              isDarkMode ? "bg-[#171717]" : ""
+            }`}
+          >
+            <TabsTrigger
+              value="general"
+              className={
+                isDarkMode
+                  ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
+                  : ""
+              }
+            >
               <Globe className="h-4 w-4 mr-2" />
               General
             </TabsTrigger>
-            <TabsTrigger value="security">
+            <TabsTrigger
+              value="security"
+              className={
+                isDarkMode
+                  ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
+                  : ""
+              }
+            >
               <Shield className="h-4 w-4 mr-2" />
               Security
             </TabsTrigger>
-            <TabsTrigger value="notifications">
+            <TabsTrigger
+              value="notifications"
+              className={
+                isDarkMode
+                  ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
+                  : ""
+              }
+            >
               <Bell className="h-4 w-4 mr-2" />
               Notifications
             </TabsTrigger>
-            <TabsTrigger value="appearance">
+            <TabsTrigger
+              value="appearance"
+              className={
+                isDarkMode
+                  ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
+                  : ""
+              }
+            >
               <Palette className="h-4 w-4 mr-2" />
               Appearance
             </TabsTrigger>
@@ -286,16 +334,20 @@ function SettingsPage() {
 
           {/* General Settings */}
           <TabsContent value="general" className="space-y-6">
-            <Card className="border-2">
+            <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
-                <CardTitle>General Settings</CardTitle>
-                <CardDescription>
+                <CardTitle className={cardTitleClass}>
+                  General Settings
+                </CardTitle>
+                <CardDescription className={cardDescClass}>
                   Configure general application settings
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="appName">Application Name</Label>
+                  <Label htmlFor="appName" className={labelClass}>
+                    Application Name
+                  </Label>
                   <Input
                     id="appName"
                     value={generalSettings.appName}
@@ -305,10 +357,11 @@ function SettingsPage() {
                         appName: e.target.value,
                       })
                     }
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="appDescription">
+                  <Label htmlFor="appDescription" className={labelClass}>
                     Application Description
                   </Label>
                   <Textarea
@@ -321,10 +374,13 @@ function SettingsPage() {
                       })
                     }
                     rows={3}
+                    className={textareaClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="supportEmail">Support Email</Label>
+                  <Label htmlFor="supportEmail" className={labelClass}>
+                    Support Email
+                  </Label>
                   <Input
                     id="supportEmail"
                     type="email"
@@ -335,10 +391,13 @@ function SettingsPage() {
                         supportEmail: e.target.value,
                       })
                     }
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="contactPhone">Contact Phone</Label>
+                  <Label htmlFor="contactPhone" className={labelClass}>
+                    Contact Phone
+                  </Label>
                   <Input
                     id="contactPhone"
                     type="tel"
@@ -349,10 +408,13 @@ function SettingsPage() {
                         contactPhone: e.target.value,
                       })
                     }
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="defaultLanguage">Default Language</Label>
+                  <Label htmlFor="defaultLanguage" className={labelClass}>
+                    Default Language
+                  </Label>
                   <Select
                     value={generalSettings.defaultLanguage}
                     onValueChange={(value) =>
@@ -362,10 +424,10 @@ function SettingsPage() {
                       })
                     }
                   >
-                    <SelectTrigger id="defaultLanguage">
+                    <SelectTrigger id="defaultLanguage" className={selectTriggerClass}>
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border shadow-lg">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem value="en">English</SelectItem>
                       <SelectItem value="es">Spanish</SelectItem>
                       <SelectItem value="fr">French</SelectItem>
@@ -374,7 +436,9 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="timezone">Timezone</Label>
+                  <Label htmlFor="timezone" className={labelClass}>
+                    Timezone
+                  </Label>
                   <Select
                     value={generalSettings.timezone}
                     onValueChange={(value) =>
@@ -384,10 +448,10 @@ function SettingsPage() {
                       })
                     }
                   >
-                    <SelectTrigger id="timezone">
+                    <SelectTrigger id="timezone" className={selectTriggerClass}>
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border shadow-lg">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem value="UTC">UTC</SelectItem>
                       <SelectItem value="America/New_York">
                         EST (UTC-5)
@@ -411,14 +475,14 @@ function SettingsPage() {
 
           {/* Security Settings */}
           <TabsContent value="security" className="space-y-6">
-            <Card className="border-2">
+            <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
-                <CardTitle>Change Password</CardTitle>
-                <CardDescription>Update your account password</CardDescription>
+                <CardTitle className={cardTitleClass}>Change Password</CardTitle>
+                <CardDescription className={cardDescClass}>Update your account password</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="currentPassword">Current Password *</Label>
+                  <Label htmlFor="currentPassword" className={labelClass}>Current Password *</Label>
                   <Input
                     id="currentPassword"
                     type="password"
@@ -431,10 +495,11 @@ function SettingsPage() {
                       })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="newPassword">New Password *</Label>
+                  <Label htmlFor="newPassword" className={labelClass}>New Password *</Label>
                   <Input
                     id="newPassword"
                     type="password"
@@ -447,13 +512,14 @@ function SettingsPage() {
                       })
                     }
                     required
+                    className={inputClass}
                   />
-                  <p className="text-sm text-muted-foreground">
+                  <p className={`text-sm ${mutedTextClass}`}>
                     Password must be at least 8 characters long
                   </p>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="confirmPassword">
+                  <Label htmlFor="confirmPassword" className={labelClass}>
                     Confirm New Password *
                   </Label>
                   <Input
@@ -468,6 +534,7 @@ function SettingsPage() {
                       })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
                 <Separator />
@@ -481,18 +548,18 @@ function SettingsPage() {
 
           {/* Notification Settings */}
           <TabsContent value="notifications" className="space-y-6">
-            <Card className="border-2">
+            <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
-                <CardTitle>Notification Settings</CardTitle>
-                <CardDescription>
+                <CardTitle className={cardTitleClass}>Notification Settings</CardTitle>
+                <CardDescription className={cardDescClass}>
                   Configure how you receive notifications
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>Email Notifications</Label>
-                    <p className="text-sm text-muted-foreground">
+                    <Label className={labelClass}>Email Notifications</Label>
+                    <p className={`text-sm ${mutedTextClass}`}>
                       Enable email notifications
                     </p>
                   </div>
@@ -508,8 +575,8 @@ function SettingsPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>Vulnerability Alerts</Label>
-                    <p className="text-sm text-muted-foreground">
+                    <Label className={labelClass}>Vulnerability Alerts</Label>
+                    <p className={`text-sm ${mutedTextClass}`}>
                       Receive alerts for new vulnerabilities
                     </p>
                   </div>
@@ -525,8 +592,8 @@ function SettingsPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>Project Updates</Label>
-                    <p className="text-sm text-muted-foreground">
+                    <Label className={labelClass}>Project Updates</Label>
+                    <p className={`text-sm ${mutedTextClass}`}>
                       Receive updates about project changes
                     </p>
                   </div>
@@ -542,8 +609,8 @@ function SettingsPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>User Activity</Label>
-                    <p className="text-sm text-muted-foreground">
+                    <Label className={labelClass}>User Activity</Label>
+                    <p className={`text-sm ${mutedTextClass}`}>
                       Receive notifications for user activities
                     </p>
                   </div>
@@ -559,8 +626,8 @@ function SettingsPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>Weekly Reports</Label>
-                    <p className="text-sm text-muted-foreground">
+                    <Label className={labelClass}>Weekly Reports</Label>
+                    <p className={`text-sm ${mutedTextClass}`}>
                       Receive weekly summary reports
                     </p>
                   </div>
@@ -585,33 +652,29 @@ function SettingsPage() {
 
           {/* Appearance Settings */}
           <TabsContent value="appearance" className="space-y-6">
-            <Card className="border-2">
+            <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
-                <CardTitle>Appearance Settings</CardTitle>
-                <CardDescription>
+                <CardTitle className={cardTitleClass}>Appearance Settings</CardTitle>
+                <CardDescription className={cardDescClass}>
                   Customize the appearance and display preferences
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="theme">Theme</Label>
+                  <Label htmlFor="theme" className={labelClass}>Theme</Label>
                   <Select
                     value={appearanceSettings.theme}
-                    onValueChange={(value) => {
+                    onValueChange={(value) =>
                       setAppearanceSettings({
                         ...appearanceSettings,
                         theme: value,
-                      });
-                      // Update theme immediately using next-themes
-                      if (mounted) {
-                        setTheme(value);
-                      }
-                    }}
+                      })
+                    }
                   >
-                    <SelectTrigger id="theme">
+                    <SelectTrigger id="theme" className={selectTriggerClass}>
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border shadow-lg">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem value="light">Light</SelectItem>
                       <SelectItem value="dark">Dark</SelectItem>
                       <SelectItem value="system">System</SelectItem>
@@ -619,7 +682,7 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="language">Language</Label>
+                  <Label htmlFor="language" className={labelClass}>Language</Label>
                   <Select
                     value={appearanceSettings.language}
                     onValueChange={(value) =>
@@ -629,10 +692,10 @@ function SettingsPage() {
                       })
                     }
                   >
-                    <SelectTrigger id="language">
+                    <SelectTrigger id="language" className={selectTriggerClass}>
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border shadow-lg">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem value="en">English</SelectItem>
                       <SelectItem value="es">Spanish</SelectItem>
                       <SelectItem value="fr">French</SelectItem>
@@ -641,7 +704,7 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="dateFormat">Date Format</Label>
+                  <Label htmlFor="dateFormat" className={labelClass}>Date Format</Label>
                   <Select
                     value={appearanceSettings.dateFormat}
                     onValueChange={(value) =>
@@ -651,10 +714,10 @@ function SettingsPage() {
                       })
                     }
                   >
-                    <SelectTrigger id="dateFormat">
+                    <SelectTrigger id="dateFormat" className={selectTriggerClass}>
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border shadow-lg">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem value="MM/DD/YYYY">MM/DD/YYYY</SelectItem>
                       <SelectItem value="DD/MM/YYYY">DD/MM/YYYY</SelectItem>
                       <SelectItem value="YYYY-MM-DD">YYYY-MM-DD</SelectItem>
@@ -662,7 +725,7 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="timeFormat">Time Format</Label>
+                  <Label htmlFor="timeFormat" className={labelClass}>Time Format</Label>
                   <Select
                     value={appearanceSettings.timeFormat}
                     onValueChange={(value) =>
@@ -672,10 +735,10 @@ function SettingsPage() {
                       })
                     }
                   >
-                    <SelectTrigger id="timeFormat">
+                    <SelectTrigger id="timeFormat" className={selectTriggerClass}>
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white border shadow-lg">
+                    <SelectContent className={selectContentClass}>
                       <SelectItem value="12h">12-hour (AM/PM)</SelectItem>
                       <SelectItem value="24h">24-hour</SelectItem>
                     </SelectContent>

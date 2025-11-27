@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface CircularProgressProps {
   value: number; // 0-100
@@ -22,9 +23,14 @@ export function CircularProgress({
   showValue = false,
   color = "#000000",
 }: CircularProgressProps) {
+  const isDarkMode = useDarkMode();
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const offset = circumference - (value / 100) * circumference;
+  
+  // Determine colors based on dark mode
+  const backgroundColor = isDarkMode ? "#404040" : "#7E7E7E";
+  const tickColor = isDarkMode ? "#f5f5f5" : "#000000";
 
   return (
     <div className={cn("flex flex-col items-center gap-2", className)}>
@@ -35,7 +41,7 @@ export function CircularProgress({
             cx={size / 2}
             cy={size / 2}
             r={radius}
-            stroke="#7E7E7E"
+            stroke={backgroundColor}
             strokeWidth={strokeWidth}
             fill="none"
           />
@@ -56,7 +62,11 @@ export function CircularProgress({
         {/* Value text or Tick mark */}
         {Math.round(value) === 100 ? (
           <div className="absolute inset-0 flex items-center justify-center">
-            <Check className="w-3 h-3 text-black" strokeWidth={3} />
+            <Check 
+              className="w-3 h-3" 
+              strokeWidth={3}
+              style={{ color: tickColor }}
+            />
           </div>
         ) : showValue ? (
           <div className="absolute inset-0 flex items-center justify-center">

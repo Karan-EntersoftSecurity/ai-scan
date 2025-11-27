@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { User } from "./types";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface DeleteUserDialogProps {
   open: boolean;
@@ -25,19 +26,30 @@ export function DeleteUserDialog({
   user,
   onConfirm,
 }: DeleteUserDialogProps) {
+  const isDarkMode = useDarkMode();
+  
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="bg-[#f5f5f5]">
+      <AlertDialogContent
+        className={
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : "bg-[#f5f5f5]"
+        }
+      >
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-          <AlertDialogDescription>
+          <AlertDialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+            Are you sure?
+          </AlertDialogTitle>
+          <AlertDialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
             This action cannot be undone. This will permanently delete{" "}
             <span className="font-semibold">{user?.name}</span> from the
             system.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => onOpenChange(false)}>
+          <AlertDialogCancel
+            onClick={() => onOpenChange(false)}
+            className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}
+          >
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction

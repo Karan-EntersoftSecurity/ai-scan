@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 import {
   Card,
   CardContent,
@@ -45,6 +46,7 @@ import {
 
 function SuperAdminDashboard() {
   const router = useRouter();
+  const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
@@ -218,8 +220,16 @@ function SuperAdminDashboard() {
   return (
     <DashboardLayout menuItems={menuItems}>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold mb-2">Admin Dashboard</h2>
-        <p className="text-muted-foreground">
+        <h2
+          className={`text-2xl font-bold mb-2 ${
+            isDarkMode ? "text-[#f5f5f5]" : ""
+          }`}
+        >
+          Admin Dashboard
+        </h2>
+        <p
+          className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+        >
           Welcome back! Here's what's happening with your system today.
         </p>
       </div>
@@ -229,17 +239,42 @@ function SuperAdminDashboard() {
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <Card key={index}>
+            <Card
+              key={index}
+              className={
+                isDarkMode
+                  ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                  : ""
+              }
+            >
               <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
+                <CardTitle
+                  className={`text-sm font-medium ${
+                    isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                  }`}
+                >
                   {stat.title}
                 </CardTitle>
-                <div className="p-2 rounded-lg bg-muted">
-                  <Icon className="h-4 w-4" />
+                <div
+                  className={`p-2 rounded-lg ${
+                    isDarkMode ? "bg-[#262626]" : "bg-muted"
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 ${
+                      isDarkMode ? "text-[#a3a3a3]" : ""
+                    }`}
+                  />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold mb-1">{stat.value}</div>
+                <div
+                  className={`text-2xl font-bold mb-1 ${
+                    isDarkMode ? "text-[#f5f5f5]" : ""
+                  }`}
+                >
+                  {stat.value}
+                </div>
                 <div className="flex items-center gap-1 text-xs">
                   {stat.changeType === "increase" ? (
                     <ArrowUpRight className="h-3 w-3 text-green-600" />
@@ -255,7 +290,11 @@ function SuperAdminDashboard() {
                   >
                     {stat.change}
                   </span>
-                  <span className="text-muted-foreground">
+                  <span
+                    className={
+                      isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                    }
+                  >
                     {" "}
                     from last month
                   </span>
@@ -267,10 +306,18 @@ function SuperAdminDashboard() {
       </div>
 
       {/* Area Chart */}
-      <Card className="mb-6">
+      <Card
+        className={`mb-6 ${
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+        }`}
+      >
         <CardHeader>
-          <CardTitle>Status Overview</CardTitle>
-          <CardDescription>
+          <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+            Status Overview
+          </CardTitle>
+          <CardDescription
+            className={isDarkMode ? "text-[#e5e5e5]" : ""}
+          >
             Open, In Progress, and Closed trends over time
           </CardDescription>
         </CardHeader>
@@ -329,10 +376,18 @@ function SuperAdminDashboard() {
       {/* Radial Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Status Radial Chart */}
-        <Card>
+        <Card
+          className={
+            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+          }
+        >
           <CardHeader>
-            <CardTitle>Status Distribution</CardTitle>
-            <CardDescription>Current status breakdown</CardDescription>
+            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+              Status Distribution
+            </CardTitle>
+            <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+              Current status breakdown
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer
@@ -361,10 +416,18 @@ function SuperAdminDashboard() {
         </Card>
 
         {/* Priority Radial Chart */}
-        <Card>
+        <Card
+          className={
+            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+          }
+        >
           <CardHeader>
-            <CardTitle>Priority Distribution</CardTitle>
-            <CardDescription>Priority level breakdown</CardDescription>
+            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+              Priority Distribution
+            </CardTitle>
+            <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+              Priority level breakdown
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer
@@ -395,10 +458,18 @@ function SuperAdminDashboard() {
 
       {/* Additional Content Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+        <Card
+          className={
+            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+          }
+        >
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest actions in your system</CardDescription>
+            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+              Recent Activity
+            </CardTitle>
+            <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+              Latest actions in your system
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -406,7 +477,13 @@ function SuperAdminDashboard() {
                 <div key={activity.id}>
                   <div className="flex items-center space-x-4">
                     <Avatar>
-                      <AvatarFallback>
+                      <AvatarFallback
+                        className={
+                          isDarkMode
+                            ? "bg-[#262626] text-[#f5f5f5]"
+                            : ""
+                        }
+                      >
                         {activity.user
                           .split(" ")
                           .map((n) => n[0])
@@ -414,14 +491,30 @@ function SuperAdminDashboard() {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
-                      <p className="text-sm font-medium">{activity.action}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p
+                        className={`text-sm font-medium ${
+                          isDarkMode ? "text-[#e5e5e5]" : ""
+                        }`}
+                      >
+                        {activity.action}
+                      </p>
+                      <p
+                        className={`text-xs ${
+                          isDarkMode
+                            ? "text-[#737373]"
+                            : "text-muted-foreground"
+                        }`}
+                      >
                         {activity.user} • {activity.time}
                       </p>
                     </div>
                   </div>
                   {idx !== recentActivities.length - 1 && (
-                    <Separator className="mt-4" />
+                    <Separator
+                      className={`mt-4 ${
+                        isDarkMode ? "bg-[#262626]" : ""
+                      }`}
+                    />
                   )}
                 </div>
               ))}
@@ -429,10 +522,18 @@ function SuperAdminDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card
+          className={
+            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+          }
+        >
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Common tasks and shortcuts</CardDescription>
+            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+              Quick Actions
+            </CardTitle>
+            <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+              Common tasks and shortcuts
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-4">

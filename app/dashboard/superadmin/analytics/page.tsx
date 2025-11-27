@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 import {
   Card,
   CardContent,
@@ -88,6 +89,7 @@ const PIE_COLORS = [
 
 function AnalyticsPage() {
   const router = useRouter();
+  const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<"csv" | "excel" | "pdf">(
@@ -755,15 +757,26 @@ function AnalyticsPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList>
+        <BreadcrumbList
+          className={isDarkMode ? "text-[#e5e5e5]" : ""}
+        >
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/dashboard/superadmin">Dashboard</Link>
+              <Link
+                href="/dashboard/superadmin"
+                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+              >
+                Dashboard
+              </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>Analytics</BreadcrumbPage>
+            <BreadcrumbPage
+              className={isDarkMode ? "text-[#f5f5f5]" : ""}
+            >
+              Analytics
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -771,8 +784,16 @@ function AnalyticsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold mb-2">Analytics & Insights</h2>
-            <p className="text-muted-foreground">
+            <h2
+              className={`text-2xl font-bold mb-2 ${
+                isDarkMode ? "text-[#f5f5f5]" : ""
+              }`}
+            >
+              Analytics & Insights
+            </h2>
+            <p
+              className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+            >
               Comprehensive analytics and insights for your security testing
               platform
             </p>
@@ -788,18 +809,35 @@ function AnalyticsPage() {
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
-              <Card key={index} className="border-2">
+              <Card
+                key={index}
+                className={`border-2 ${
+                  isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+                }`}
+              >
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
+                  <CardTitle
+                    className={`text-sm font-medium ${
+                      isDarkMode ? "text-[#f5f5f5]" : ""
+                    }`}
+                  >
                     {stat.title}
                   </CardTitle>
                   <Icon
-                    className="h-4 w-4 text-muted-foreground"
+                    className={`h-4 w-4 ${
+                      isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                    }`}
                     style={{ color: stat.color }}
                   />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">{stat.value}</div>
+                  <div
+                    className={`text-2xl font-bold ${
+                      isDarkMode ? "text-[#f5f5f5]" : ""
+                    }`}
+                  >
+                    {stat.value}
+                  </div>
                   <p
                     className={`text-xs mt-1 flex items-center ${
                       stat.changeType === "increase"
@@ -823,10 +861,20 @@ function AnalyticsPage() {
         {/* Charts Row 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Vulnerability Trend */}
-          <Card className="border-2">
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
             <CardHeader>
-              <CardTitle>Vulnerability Trends</CardTitle>
-              <CardDescription>
+              <CardTitle
+                className={isDarkMode ? "text-[#f5f5f5]" : ""}
+              >
+                Vulnerability Trends
+              </CardTitle>
+              <CardDescription
+                className={isDarkMode ? "text-[#a3a3a3]" : ""}
+              >
                 Vulnerabilities over time by status
               </CardDescription>
             </CardHeader>
@@ -879,10 +927,20 @@ function AnalyticsPage() {
           </Card>
 
           {/* Severity Distribution */}
-          <Card className="border-2">
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
             <CardHeader>
-              <CardTitle>Severity Distribution</CardTitle>
-              <CardDescription>
+              <CardTitle
+                className={isDarkMode ? "text-[#f5f5f5]" : ""}
+              >
+                Severity Distribution
+              </CardTitle>
+              <CardDescription
+                className={isDarkMode ? "text-[#a3a3a3]" : ""}
+              >
                 Distribution of vulnerabilities by severity level
               </CardDescription>
             </CardHeader>
@@ -926,10 +984,20 @@ function AnalyticsPage() {
         {/* Charts Row 2 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Status Distribution */}
-          <Card className="border-2">
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
             <CardHeader>
-              <CardTitle>Status Distribution</CardTitle>
-              <CardDescription>
+              <CardTitle
+                className={isDarkMode ? "text-[#f5f5f5]" : ""}
+              >
+                Status Distribution
+              </CardTitle>
+              <CardDescription
+                className={isDarkMode ? "text-[#a3a3a3]" : ""}
+              >
                 Current status of all vulnerabilities
               </CardDescription>
             </CardHeader>
@@ -964,10 +1032,20 @@ function AnalyticsPage() {
           </Card>
 
           {/* Monthly Vulnerabilities */}
-          <Card className="border-2">
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
             <CardHeader>
-              <CardTitle>Monthly Vulnerabilities</CardTitle>
-              <CardDescription>
+              <CardTitle
+                className={isDarkMode ? "text-[#f5f5f5]" : ""}
+              >
+                Monthly Vulnerabilities
+              </CardTitle>
+              <CardDescription
+                className={isDarkMode ? "text-[#a3a3a3]" : ""}
+              >
                 Total vulnerabilities discovered per month
               </CardDescription>
             </CardHeader>
@@ -1004,10 +1082,20 @@ function AnalyticsPage() {
         {/* Charts Row 3 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Projects by Status */}
-          <Card className="border-2">
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
             <CardHeader>
-              <CardTitle>Projects by Status</CardTitle>
-              <CardDescription>
+              <CardTitle
+                className={isDarkMode ? "text-[#f5f5f5]" : ""}
+              >
+                Projects by Status
+              </CardTitle>
+              <CardDescription
+                className={isDarkMode ? "text-[#a3a3a3]" : ""}
+              >
                 Distribution of projects by their current status
               </CardDescription>
             </CardHeader>
@@ -1042,10 +1130,20 @@ function AnalyticsPage() {
           </Card>
 
           {/* Organisation Statistics */}
-          <Card className="border-2">
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
             <CardHeader>
-              <CardTitle>Organisation Statistics</CardTitle>
-              <CardDescription>
+              <CardTitle
+                className={isDarkMode ? "text-[#f5f5f5]" : ""}
+              >
+                Organisation Statistics
+              </CardTitle>
+              <CardDescription
+                className={isDarkMode ? "text-[#a3a3a3]" : ""}
+              >
                 Projects and vulnerabilities per organisation
               </CardDescription>
             </CardHeader>
@@ -1085,10 +1183,20 @@ function AnalyticsPage() {
         </div>
 
         {/* Top Users Table */}
-        <Card className="border-2">
+        <Card
+          className={`border-2 ${
+            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+          }`}
+        >
           <CardHeader>
-            <CardTitle>Top Contributors</CardTitle>
-            <CardDescription>
+            <CardTitle
+              className={isDarkMode ? "text-[#f5f5f5]" : ""}
+            >
+              Top Contributors
+            </CardTitle>
+            <CardDescription
+              className={isDarkMode ? "text-[#a3a3a3]" : ""}
+            >
               Users with most vulnerabilities and projects
             </CardDescription>
           </CardHeader>
@@ -1096,26 +1204,77 @@ function AnalyticsPage() {
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-3 px-4 font-medium">User</th>
-                    <th className="text-left py-3 px-4 font-medium">
+                  <tr
+                    className={`border-b ${
+                      isDarkMode ? "border-[#262626]" : ""
+                    }`}
+                  >
+                    <th
+                      className={`text-left py-3 px-4 font-medium ${
+                        isDarkMode ? "text-[#f5f5f5]" : ""
+                      }`}
+                    >
+                      User
+                    </th>
+                    <th
+                      className={`text-left py-3 px-4 font-medium ${
+                        isDarkMode ? "text-[#f5f5f5]" : ""
+                      }`}
+                    >
                       Vulnerabilities
                     </th>
-                    <th className="text-left py-3 px-4 font-medium">
+                    <th
+                      className={`text-left py-3 px-4 font-medium ${
+                        isDarkMode ? "text-[#f5f5f5]" : ""
+                      }`}
+                    >
                       Projects
                     </th>
-                    <th className="text-left py-3 px-4 font-medium">
+                    <th
+                      className={`text-left py-3 px-4 font-medium ${
+                        isDarkMode ? "text-[#f5f5f5]" : ""
+                      }`}
+                    >
                       Total Activity
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {topUsers.map((user, index) => (
-                    <tr key={index} className="border-b hover:bg-muted/50">
-                      <td className="py-3 px-4 font-medium">{user.name}</td>
-                      <td className="py-3 px-4">{user.vulnerabilities}</td>
-                      <td className="py-3 px-4">{user.projects}</td>
-                      <td className="py-3 px-4">
+                    <tr
+                      key={index}
+                      className={`border-b hover:bg-muted/50 ${
+                        isDarkMode
+                          ? "border-[#262626] hover:bg-[#262626]"
+                          : ""
+                      }`}
+                    >
+                      <td
+                        className={`py-3 px-4 font-medium ${
+                          isDarkMode ? "text-[#e5e5e5]" : ""
+                        }`}
+                      >
+                        {user.name}
+                      </td>
+                      <td
+                        className={`py-3 px-4 ${
+                          isDarkMode ? "text-[#e5e5e5]" : ""
+                        }`}
+                      >
+                        {user.vulnerabilities}
+                      </td>
+                      <td
+                        className={`py-3 px-4 ${
+                          isDarkMode ? "text-[#e5e5e5]" : ""
+                        }`}
+                      >
+                        {user.projects}
+                      </td>
+                      <td
+                        className={`py-3 px-4 ${
+                          isDarkMode ? "text-[#e5e5e5]" : ""
+                        }`}
+                      >
                         {user.vulnerabilities + user.projects}
                       </td>
                     </tr>
@@ -1129,10 +1288,22 @@ function AnalyticsPage() {
 
       {/* Download Dialog */}
       <Dialog open={downloadDialogOpen} onOpenChange={setDownloadDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] bg-white">
+        <DialogContent
+          className={`sm:max-w-[425px] ${
+            isDarkMode
+              ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+              : "bg-white"
+          }`}
+        >
           <DialogHeader>
-            <DialogTitle>Download Report</DialogTitle>
-            <DialogDescription>
+            <DialogTitle
+              className={isDarkMode ? "text-[#f5f5f5]" : ""}
+            >
+              Download Report
+            </DialogTitle>
+            <DialogDescription
+              className={isDarkMode ? "text-[#a3a3a3]" : ""}
+            >
               Choose the format you want to download the analytics report in.
             </DialogDescription>
           </DialogHeader>
@@ -1145,10 +1316,25 @@ function AnalyticsPage() {
             >
               <div className="flex items-center space-x-2 py-2">
                 <RadioGroupItem value="csv" id="csv" />
-                <Label htmlFor="csv" className="cursor-pointer flex-1">
+                <Label
+                  htmlFor="csv"
+                  className={`cursor-pointer flex-1 ${
+                    isDarkMode ? "text-[#e5e5e5]" : ""
+                  }`}
+                >
                   <div>
-                    <div className="font-medium">CSV Format</div>
-                    <div className="text-sm text-muted-foreground">
+                    <div
+                      className={`font-medium ${
+                        isDarkMode ? "text-[#f5f5f5]" : ""
+                      }`}
+                    >
+                      CSV Format
+                    </div>
+                    <div
+                      className={`text-sm ${
+                        isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                      }`}
+                    >
                       Download data in CSV format
                     </div>
                   </div>
@@ -1156,10 +1342,25 @@ function AnalyticsPage() {
               </div>
               <div className="flex items-center space-x-2 py-2">
                 <RadioGroupItem value="pdf" id="pdf" />
-                <Label htmlFor="pdf" className="cursor-pointer flex-1">
+                <Label
+                  htmlFor="pdf"
+                  className={`cursor-pointer flex-1 ${
+                    isDarkMode ? "text-[#e5e5e5]" : ""
+                  }`}
+                >
                   <div>
-                    <div className="font-medium">PDF Format</div>
-                    <div className="text-sm text-muted-foreground">
+                    <div
+                      className={`font-medium ${
+                        isDarkMode ? "text-[#f5f5f5]" : ""
+                      }`}
+                    >
+                      PDF Format
+                    </div>
+                    <div
+                      className={`text-sm ${
+                        isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                      }`}
+                    >
                       Download comprehensive report with charts, stats, and
                       tables in PDF format
                     </div>
@@ -1172,6 +1373,11 @@ function AnalyticsPage() {
             <Button
               variant="outline"
               onClick={() => setDownloadDialogOpen(false)}
+              className={
+                isDarkMode
+                  ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                  : ""
+              }
             >
               Cancel
             </Button>

@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
-import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,9 +64,6 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
   const pathname = usePathname();
   const isProfilePage = pathname?.includes("/profile");
 
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -75,10 +71,26 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
 
   const [userName, setUserName] = useState("John Doe");
   const [userRole, setUserRole] = useState("");
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    // Load dark mode preference from localStorage
+    if (typeof window !== "undefined") {
+      const savedTheme = localStorage.getItem("darkMode");
+      if (savedTheme === "true") {
+        setIsDarkMode(true);
+      }
+    }
   }, []);
+
+  useEffect(() => {
+    // Save dark mode preference to localStorage and dispatch event for sidebar sync
+    if (typeof window !== "undefined") {
+      localStorage.setItem("darkMode", isDarkMode.toString());
+      // Dispatch custom event for sidebar to sync immediately
+      window.dispatchEvent(new Event("darkModeChange"));
+    }
+  }, [isDarkMode]);
 
   useEffect(() => {
     // Get user info from localStorage
@@ -236,14 +248,24 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-gray-300 dark:border-border bg-white dark:bg-[#202020]">
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 border-b transition-colors ${
+          isDarkMode
+            ? "bg-[#171717] border-[#262626]"
+            : "bg-white border-gray-300"
+        }`}
+      >
         <div className="flex items-center justify-between px-4 py-4 lg:px-6">
           <div className="flex items-center space-x-4">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden"
+              className={`lg:hidden ${
+                isDarkMode
+                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  : ""
+              }`}
             >
               {sidebarOpen ? (
                 <X className="h-5 w-5" />
@@ -251,23 +273,45 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                 <Menu className="h-5 w-5" />
               )}
             </Button>
-            <h1 className="text-xl font-bold">EnProbe</h1>
+            <h1
+              className={`text-xl font-bold ${
+                isDarkMode ? "text-[#f5f5f5]" : "text-foreground"
+              }`}
+            >
+              EnProbe
+            </h1>
           </div>
 
           <div className="flex items-center space-x-4">
             <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
+              {/* <Search
+                className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 ${
+                  isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                }`}
+              /> */}
+              {/* <Input
                 type="text"
                 placeholder="Search..."
-                className="pl-10 w-64"
-              />
+                className={`pl-10 w-64 ${
+                  isDarkMode
+                    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+                    : ""
+                }`}
+              /> */}
             </div>
 
             {/* Notifications */}
             <Popover open={notificationOpen} onOpenChange={setNotificationOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={`relative ${
+                    isDarkMode
+                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                      : ""
+                  }`}
+                >
                   <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (
                     <span className="absolute top-1 right-1 h-5 w-5 bg-destructive rounded-full flex items-center justify-center text-xs text-white font-semibold">
@@ -277,15 +321,32 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                 </Button>
               </PopoverTrigger>
               <PopoverContent
-                className="w-72 p-0 bg-white dark:bg-card"
+                className={`w-72 p-0 ${
+                  isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-white"
+                }`}
                 align="end"
                 sideOffset={5}
               >
-                <div className="flex items-center justify-between px-4 py-3 border-b">
+                <div
+                  className={`flex items-center justify-between px-4 py-3 border-b ${
+                    isDarkMode ? "border-[#262626]" : ""
+                  }`}
+                >
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-sm">Notifications</h3>
+                    <h3
+                      className={`font-semibold text-sm ${
+                        isDarkMode ? "text-[#f5f5f5]" : ""
+                      }`}
+                    >
+                      Notifications
+                    </h3>
                     {unreadCount > 0 && (
-                      <Badge variant="secondary" className="h-5 px-1.5 text-xs">
+                      <Badge
+                        variant="secondary"
+                        className={`h-5 px-1.5 text-xs ${
+                          isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : ""
+                        }`}
+                      >
                         {unreadCount}
                       </Badge>
                     )}
@@ -294,7 +355,9 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 text-xs px-2"
+                      className={`h-7 text-xs px-2 ${
+                        isDarkMode ? "text-[#e5e5e5] hover:bg-[#262626]" : ""
+                      }`}
                       onClick={handleMarkAllAsRead}
                     >
                       Clear
@@ -304,8 +367,20 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                 <ScrollArea className="h-[350px]">
                   {notifications.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-10 px-4">
-                      <Bell className="h-10 w-10 text-muted-foreground/50 mb-2" />
-                      <p className="text-xs text-muted-foreground">
+                      <Bell
+                        className={`h-10 w-10 mb-2 ${
+                          isDarkMode
+                            ? "text-[#737373]"
+                            : "text-muted-foreground/50"
+                        }`}
+                      />
+                      <p
+                        className={`text-xs ${
+                          isDarkMode
+                            ? "text-[#737373]"
+                            : "text-muted-foreground"
+                        }`}
+                      >
                         No notifications
                       </p>
                     </div>
@@ -314,10 +389,14 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                       {notifications.map((notification) => (
                         <div
                           key={notification.id}
-                          className={`px-3 py-2.5 hover:bg-neutral-50 dark:hover:bg-neutral-800/20 cursor-pointer transition-colors ${
-                            !notification.read
-                              ? "bg-blue-50/50 dark:bg-blue-950/20"
-                              : ""
+                          className={`px-3 py-2.5 cursor-pointer transition-colors ${
+                            isDarkMode
+                              ? `hover:bg-[#262626] ${
+                                  !notification.read ? "bg-[#262626]/50" : ""
+                                }`
+                              : `hover:bg-neutral-50 ${
+                                  !notification.read ? "bg-blue-50/50" : ""
+                                }`
                           }`}
                           onClick={() => {
                             if (notification.link) {
@@ -337,6 +416,8 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                               <div className="flex items-start justify-between gap-2 mb-0.5">
                                 <p
                                   className={`text-xs font-medium leading-tight ${
+                                    isDarkMode ? "text-[#e5e5e5]" : ""
+                                  } ${
                                     !notification.read
                                       ? "font-semibold"
                                       : "font-normal"
@@ -348,10 +429,22 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                                   <div className="h-1.5 w-1.5 bg-blue-500 rounded-full shrink-0 mt-1" />
                                 )}
                               </div>
-                              <p className="text-xs text-muted-foreground leading-tight mb-1 line-clamp-2">
+                              <p
+                                className={`text-xs leading-tight mb-1 line-clamp-2 ${
+                                  isDarkMode
+                                    ? "text-[#a3a3a3]"
+                                    : "text-muted-foreground"
+                                }`}
+                              >
                                 {notification.message}
                               </p>
-                              <p className="text-[10px] text-muted-foreground">
+                              <p
+                                className={`text-[10px] ${
+                                  isDarkMode
+                                    ? "text-[#737373]"
+                                    : "text-muted-foreground"
+                                }`}
+                              >
                                 {formatTimeAgo(notification.createdAt)}
                               </p>
                             </div>
@@ -364,26 +457,24 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
               </PopoverContent>
             </Popover>
 
-            {/* Theme toggle */}
+            {/* Theme Toggle Button */}
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="relative"
+              className={`relative ${
+                isDarkMode
+                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  : ""
+              }`}
               title={
-                mounted && theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                isDarkMode ? "Switch to light mode" : "Switch to dark mode"
               }
+              onClick={() => setIsDarkMode(!isDarkMode)}
             >
-              {mounted ? (
-                theme === "dark" ? (
-                  <Sun className="h-5 w-5" />
-                ) : (
-                  <Moon className="h-5 w-5" />
-                )
-              ) : (
+              {isDarkMode ? (
                 <Sun className="h-5 w-5" />
+              ) : (
+                <Moon className="h-5 w-5" />
               )}
             </Button>
 
@@ -394,33 +485,67 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                   variant="ghost"
                   size="icon"
                   className={`relative ${
-                    isProfilePage ? "bg-neutral-100 dark:bg-neutral-200" : ""
+                    isDarkMode
+                      ? `text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5] ${
+                          isProfilePage ? "bg-[#262626]" : ""
+                        }`
+                      : isProfilePage
+                      ? "bg-neutral-100"
+                      : ""
                   }`}
                 >
                   <Avatar className="h-8 w-8">
-                    <AvatarFallback className="text-xs bg-neutral-100 dark:bg-neutral-200">
+                    <AvatarFallback
+                      className={`text-xs ${
+                        isDarkMode
+                          ? "bg-[#262626] text-[#f5f5f5]"
+                          : "bg-neutral-100"
+                      }`}
+                    >
                       {getInitials(userName)}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
               </PopoverTrigger>
               <PopoverContent
-                className="w-64 p-0 bg-white dark:bg-card"
+                className={`w-64 p-0 ${
+                  isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-white"
+                }`}
                 align="end"
                 sideOffset={5}
               >
-                <div className="p-4 border-b">
+                <div
+                  className={`p-4 border-b ${
+                    isDarkMode ? "border-[#262626]" : ""
+                  }`}
+                >
                   <div className="flex items-center space-x-3">
                     <Avatar className="h-12 w-12">
-                      <AvatarFallback className="text-sm bg-neutral-100 dark:bg-neutral-800">
+                      <AvatarFallback
+                        className={`text-sm ${
+                          isDarkMode
+                            ? "bg-[#262626] text-[#f5f5f5]"
+                            : "bg-neutral-100"
+                        }`}
+                      >
                         {getInitials(userName)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm truncate">
+                      <p
+                        className={`font-semibold text-sm truncate ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
+                        }`}
+                      >
                         {userName}
                       </p>
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p
+                        className={`text-xs truncate ${
+                          isDarkMode
+                            ? "text-[#737373]"
+                            : "text-muted-foreground"
+                        }`}
+                      >
                         {userRole}
                       </p>
                     </div>
@@ -433,7 +558,9 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                   >
                     <Button
                       variant="ghost"
-                      className="w-full justify-start"
+                      className={`w-full justify-start ${
+                        isDarkMode ? "text-[#e5e5e5] hover:bg-[#262626]" : ""
+                      }`}
                       size="sm"
                     >
                       <User className="mr-2 h-4 w-4" />
@@ -442,16 +569,24 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                   </Link>
                   <Button
                     variant="ghost"
-                    className="w-full justify-start"
+                    className={`w-full justify-start ${
+                      isDarkMode ? "text-[#e5e5e5] hover:bg-[#262626]" : ""
+                    }`}
                     size="sm"
                   >
                     <Settings className="mr-2 h-4 w-4" />
                     Settings
                   </Button>
-                  <div className="border-t my-1" />
+                  <div
+                    className={`border-t my-1 ${
+                      isDarkMode ? "border-[#262626]" : ""
+                    }`}
+                  />
                   <Button
                     variant="ghost"
-                    className="w-full justify-start text-destructive hover:text-destructive"
+                    className={`w-full justify-start text-destructive hover:text-destructive ${
+                      isDarkMode ? "hover:bg-[#262626]" : ""
+                    }`}
                     size="sm"
                     onClick={openLogoutDialog}
                   >

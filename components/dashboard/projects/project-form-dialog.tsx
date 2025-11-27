@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,7 @@ import { format } from "date-fns";
 import { Calendar } from "lucide-react";
 import { ProjectFormData, User, Organisation } from "./types";
 import { MentionInput } from "./mention-input";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface ProjectFormDialogProps {
   open: boolean;
@@ -46,18 +46,33 @@ export function ProjectFormDialog({
   organisations = [],
   organisationId,
 }: ProjectFormDialogProps) {
+  const isDarkMode = useDarkMode();
   const handleClose = (open: boolean) => {
     onOpenChange(open);
   };
 
+  const inputClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const labelClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const selectClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+    : "";
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[600px] bg-[#f5f5f5] flex flex-col max-h-[90vh]">
+      <DialogContent
+        className={`sm:max-w-[600px] flex flex-col max-h-[90vh] ${
+          isDarkMode
+            ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+            : "bg-[#f5f5f5]"
+        }`}
+      >
         <DialogHeader className="shrink-0">
-          <DialogTitle>
+          <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
             {editingId ? "Edit Project" : "Add New Project"}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
             {editingId
               ? "Update the project details below."
               : "Create a new project by filling in the details below."}
@@ -66,7 +81,9 @@ export function ProjectFormDialog({
         <form onSubmit={onSubmit} className="flex flex-col flex-1 min-h-0">
           <div className="grid gap-4 py-4 overflow-y-auto flex-1 pr-2">
             <div className="grid gap-2">
-              <Label htmlFor="name">Project Name *</Label>
+              <Label htmlFor="name" className={labelClass}>
+                Project Name *
+              </Label>
               <Input
                 id="name"
                 placeholder="Enter project name"
@@ -75,14 +92,21 @@ export function ProjectFormDialog({
                   onFormDataChange({ ...formData, name: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             {!organisationId && (
               <div className="grid gap-2">
-                <Label htmlFor="organisationId">Organisation *</Label>
+                <Label htmlFor="organisationId" className={labelClass}>
+                  Organisation *
+                </Label>
                 <select
                   id="organisationId"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isDarkMode
+                      ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+                      : "border-input bg-background"
+                  }`}
                   value={formData.organisationId || ""}
                   onChange={(e) =>
                     onFormDataChange({
@@ -102,7 +126,9 @@ export function ProjectFormDialog({
               </div>
             )}
             <div className="grid gap-2">
-              <Label htmlFor="description">Description *</Label>
+              <Label htmlFor="description" className={labelClass}>
+                Description *
+              </Label>
               <Input
                 id="description"
                 placeholder="Enter project description"
@@ -111,13 +137,20 @@ export function ProjectFormDialog({
                   onFormDataChange({ ...formData, description: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="projectType">Project Type *</Label>
+              <Label htmlFor="projectType" className={labelClass}>
+                Project Type *
+              </Label>
               <select
                 id="projectType"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  isDarkMode
+                    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+                    : "border-input bg-background"
+                }`}
                 value={formData.projectType || ""}
                 onChange={(e) =>
                   onFormDataChange({ ...formData, projectType: e.target.value })
@@ -136,7 +169,9 @@ export function ProjectFormDialog({
               </select>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="projectManager">Project Manager *</Label>
+              <Label htmlFor="projectManager" className={labelClass}>
+                Project Manager *
+              </Label>
               <MentionInput
                 id="projectManager"
                 label="Project Manager"
@@ -152,7 +187,9 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="assignTester">Assign Tester *</Label>
+              <Label htmlFor="assignTester" className={labelClass}>
+                Assign Tester *
+              </Label>
               <MentionInput
                 id="assignTester"
                 label="Assign Tester"
@@ -168,7 +205,9 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="reviewer">Reviewer *</Label>
+              <Label htmlFor="reviewer" className={labelClass}>
+                Reviewer *
+              </Label>
               <MentionInput
                 id="reviewer"
                 label="Reviewer"
@@ -184,7 +223,9 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="client">Client *</Label>
+              <Label htmlFor="client" className={labelClass}>
+                Client *
+              </Label>
               <MentionInput
                 id="client"
                 label="Client"
@@ -200,7 +241,9 @@ export function ProjectFormDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="targetUrl">Target URL/IP *</Label>
+              <Label htmlFor="targetUrl" className={labelClass}>
+                Target URL/IP *
+              </Label>
               <Input
                 id="targetUrl"
                 placeholder="Enter target URL or IP address"
@@ -209,13 +252,20 @@ export function ProjectFormDialog({
                   onFormDataChange({ ...formData, targetUrl: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="testingType">Testing Type *</Label>
+              <Label htmlFor="testingType" className={labelClass}>
+                Testing Type *
+              </Label>
               <select
                 id="testingType"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  isDarkMode
+                    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+                    : "border-input bg-background"
+                }`}
                 value={formData.testingType || ""}
                 onChange={(e) =>
                   onFormDataChange({ ...formData, testingType: e.target.value })
@@ -229,7 +279,9 @@ export function ProjectFormDialog({
               </select>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="technology">Project Technology *</Label>
+              <Label htmlFor="technology" className={labelClass}>
+                Project Technology *
+              </Label>
               <Input
                 id="technology"
                 placeholder="e.g., React, Node.js, Python"
@@ -238,13 +290,20 @@ export function ProjectFormDialog({
                   onFormDataChange({ ...formData, technology: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="labelingType">Labeling Type *</Label>
+              <Label htmlFor="labelingType" className={labelClass}>
+                Labeling Type *
+              </Label>
               <select
                 id="labelingType"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  isDarkMode
+                    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+                    : "border-input bg-background"
+                }`}
                 value={formData.labelingType || "direct"}
                 onChange={(e) =>
                   onFormDataChange({
@@ -269,7 +328,7 @@ export function ProjectFormDialog({
             {formData.labelingType === "white-label" && (
               <>
                 <div className="grid gap-2">
-                  <Label htmlFor="whiteLabelClient">
+                  <Label htmlFor="whiteLabelClient" className={labelClass}>
                     White Label Client *
                   </Label>
                   <Input
@@ -283,28 +342,41 @@ export function ProjectFormDialog({
                       })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="endClient">End Client *</Label>
+                  <Label htmlFor="endClient" className={labelClass}>
+                    End Client *
+                  </Label>
                   <Input
                     id="endClient"
                     placeholder="Enter end client name"
                     value={formData.endClient || ""}
                     onChange={(e) =>
-                      onFormDataChange({ ...formData, endClient: e.target.value })
+                      onFormDataChange({
+                        ...formData,
+                        endClient: e.target.value,
+                      })
                     }
                     required
+                    className={inputClass}
                   />
                 </div>
               </>
             )}
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="status">Status *</Label>
+                <Label htmlFor="status" className={labelClass}>
+                  Status *
+                </Label>
                 <select
                   id="status"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isDarkMode
+                      ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+                      : "border-input bg-background"
+                  }`}
                   value={formData.status || "active"}
                   onChange={(e) =>
                     onFormDataChange({
@@ -325,10 +397,16 @@ export function ProjectFormDialog({
                 </select>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="priority">Priority *</Label>
+                <Label htmlFor="priority" className={labelClass}>
+                  Priority *
+                </Label>
                 <select
                   id="priority"
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isDarkMode
+                      ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+                      : "border-input bg-background"
+                  }`}
                   value={formData.priority || "medium"}
                   onChange={(e) =>
                     onFormDataChange({
@@ -351,7 +429,9 @@ export function ProjectFormDialog({
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="startDate">Start Date *</Label>
+                <Label htmlFor="startDate" className={labelClass}>
+                  Start Date *
+                </Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -359,6 +439,10 @@ export function ProjectFormDialog({
                       variant="outline"
                       className={`w-full justify-start text-left font-normal ${
                         !formData.startDate && "text-muted-foreground"
+                      } ${
+                        isDarkMode
+                          ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                          : ""
                       }`}
                     >
                       <Calendar className="mr-2 h-4 w-4" />
@@ -370,7 +454,9 @@ export function ProjectFormDialog({
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent
-                    className="w-auto p-2 bg-white dark:bg-card"
+                    className={`w-auto p-2 ${
+                      isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-white"
+                    }`}
                     align="start"
                   >
                     <CalendarComponent
@@ -389,13 +475,19 @@ export function ProjectFormDialog({
                         }
                       }}
                       initialFocus
-                      className="bg-white dark:bg-card rounded-md"
+                      className={
+                        isDarkMode
+                          ? "bg-[#171717] rounded-md"
+                          : "bg-white rounded-md"
+                      }
                     />
                   </PopoverContent>
                 </Popover>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="endDate">End Date *</Label>
+                <Label htmlFor="endDate" className={labelClass}>
+                  End Date *
+                </Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -403,6 +495,10 @@ export function ProjectFormDialog({
                       variant="outline"
                       className={`w-full justify-start text-left font-normal ${
                         !formData.endDate && "text-muted-foreground"
+                      } ${
+                        isDarkMode
+                          ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                          : ""
                       }`}
                     >
                       <Calendar className="mr-2 h-4 w-4" />
@@ -414,7 +510,9 @@ export function ProjectFormDialog({
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent
-                    className="w-auto p-2 bg-white dark:bg-card"
+                    className={`w-auto p-2 ${
+                      isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-white"
+                    }`}
                     align="start"
                   >
                     <CalendarComponent
@@ -433,18 +531,31 @@ export function ProjectFormDialog({
                         }
                       }}
                       initialFocus
-                      className="bg-white dark:bg-card rounded-md"
+                      className={
+                        isDarkMode
+                          ? "bg-[#171717] rounded-md"
+                          : "bg-white rounded-md"
+                      }
                     />
                   </PopoverContent>
                 </Popover>
               </div>
             </div>
           </div>
-          <DialogFooter className="shrink-0 border-t pt-4 mt-4">
+          <DialogFooter
+            className={`shrink-0 border-t pt-4 mt-4 ${
+              isDarkMode ? "border-[#262626]" : ""
+            }`}
+          >
             <Button
               type="button"
               variant="outline"
               onClick={() => handleClose(false)}
+              className={
+                isDarkMode
+                  ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                  : ""
+              }
             >
               Cancel
             </Button>
@@ -457,4 +568,3 @@ export function ProjectFormDialog({
     </Dialog>
   );
 }
-

@@ -16,6 +16,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { User } from "./types";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface MentionInputProps {
   id: string;
@@ -40,6 +41,7 @@ export function MentionInput({
   emptyMessage = "No users found.",
   required = false,
 }: MentionInputProps) {
+  const isDarkMode = useDarkMode();
   const [mentionOpen, setMentionOpen] = useState(false);
   const [mentionQuery, setMentionQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -95,6 +97,10 @@ export function MentionInput({
       user.email.toLowerCase().includes(mentionQuery.toLowerCase())
   );
 
+  const inputClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+
   return (
     <Popover open={mentionOpen}>
       <PopoverTrigger asChild>
@@ -114,11 +120,16 @@ export function MentionInput({
               setTimeout(() => setMentionOpen(false), 200);
             }}
             required={required}
+            className={inputClass}
           />
         </div>
       </PopoverTrigger>
       <PopoverContent
-        className="w-[300px] p-0 bg-white border border-input shadow-lg flex flex-col"
+        className={`w-[300px] p-0 border shadow-lg flex flex-col ${
+          isDarkMode
+            ? "bg-[#171717] border-[#262626]"
+            : "bg-white border-input"
+        }`}
         align="start"
         side="bottom"
         sideOffset={4}
@@ -126,28 +137,45 @@ export function MentionInput({
       >
         <Command
           shouldFilter={false}
-          className="bg-white flex flex-col h-full max-h-[300px]"
+          className={`flex flex-col h-full max-h-[300px] ${
+            isDarkMode ? "bg-[#171717]" : "bg-white"
+          }`}
         >
           <CommandInput
             placeholder={searchPlaceholder}
             value={mentionQuery}
             onValueChange={setMentionQuery}
+            className={isDarkMode ? "text-[#e5e5e5]" : ""}
           />
           <CommandList className="flex-1 overflow-y-auto max-h-[250px]">
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+            <CommandEmpty
+              className={isDarkMode ? "text-[#737373]" : ""}
+            >
+              {emptyMessage}
+            </CommandEmpty>
             <CommandGroup>
               {filteredUsers.map((user) => (
                 <CommandItem
                   key={user.id}
                   value={`${user.name} ${user.email}`}
                   onSelect={() => handleSelect(user)}
-                  className="cursor-pointer aria-selected:bg-accent"
+                  className={`cursor-pointer ${
+                    isDarkMode
+                      ? "text-[#e5e5e5] aria-selected:bg-[#262626]"
+                      : "aria-selected:bg-accent"
+                  }`}
                 >
                   <div className="flex flex-col gap-0.5 py-1.5 w-full">
                     <span className="font-medium text-sm leading-tight">
                       {user.name}
                     </span>
-                    <span className="text-xs text-muted-foreground leading-tight">
+                    <span
+                      className={`text-xs leading-tight ${
+                        isDarkMode
+                          ? "text-[#737373]"
+                          : "text-muted-foreground"
+                      }`}
+                    >
                       {user.email}
                     </span>
                   </div>

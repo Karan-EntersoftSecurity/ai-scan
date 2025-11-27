@@ -21,6 +21,37 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Load dark mode preference from localStorage and sync
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedTheme = localStorage.getItem("darkMode");
+      if (savedTheme === "true") {
+        setIsDarkMode(true);
+      }
+
+      // Listen for storage changes and custom events
+      const handleStorageChange = (e: StorageEvent) => {
+        if (e.key === "darkMode") {
+          setIsDarkMode(e.newValue === "true");
+        }
+      };
+
+      const handleDarkModeChange = () => {
+        const savedTheme = localStorage.getItem("darkMode");
+        setIsDarkMode(savedTheme === "true");
+      };
+
+      window.addEventListener("storage", handleStorageChange);
+      window.addEventListener("darkModeChange", handleDarkModeChange);
+
+      return () => {
+        window.removeEventListener("storage", handleStorageChange);
+        window.removeEventListener("darkModeChange", handleDarkModeChange);
+      };
+    }
+  }, []);
 
   // On desktop, sidebar should be open by default but can be collapsed
   // On mobile, sidebar should be closed by default
@@ -41,7 +72,11 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      className={`min-h-screen transition-colors ${
+        isDarkMode ? "bg-[#0a0a0a]" : "bg-background"
+      }`}
+    >
       <Header 
         sidebarOpen={sidebarOpen} 
         setSidebarOpen={setSidebarOpen}

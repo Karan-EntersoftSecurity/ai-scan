@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface PaginationProps {
   currentPage: number;
@@ -24,6 +25,7 @@ export function Pagination({
   onItemsPerPageChange,
   itemsPerPageOptions = [5, 10, 20, 50, 100],
 }: PaginationProps) {
+  const isDarkMode = useDarkMode();
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
@@ -64,7 +66,11 @@ export function Pagination({
 
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 py-4">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div
+        className={`flex items-center gap-2 text-sm ${
+          isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+        }`}
+      >
         <span>
           Showing {startItem} to {endItem} of {totalItems} results
         </span>
@@ -74,7 +80,11 @@ export function Pagination({
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
-              className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+              className={`h-8 rounded-md border px-2 text-sm ${
+                isDarkMode
+                  ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+                  : "border-input bg-background"
+              }`}
             >
               {itemsPerPageOptions.map((option) => (
                 <option key={option} value={option}>
@@ -92,7 +102,11 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(1)}
           disabled={currentPage === 1}
-          className="h-8 w-8"
+          className={`h-8 w-8 ${
+            isDarkMode
+              ? "border-[#262626] text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+              : ""
+          }`}
         >
           <ChevronsLeft className="h-4 w-4" />
         </Button>
@@ -101,7 +115,11 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="h-8 w-8"
+          className={`h-8 w-8 ${
+            isDarkMode
+              ? "border-[#262626] text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+              : ""
+          }`}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -109,13 +127,25 @@ export function Pagination({
         {getPageNumbers().map((page, index) => (
           <React.Fragment key={index}>
             {page === "..." ? (
-              <span className="px-2 text-muted-foreground">...</span>
+              <span
+                className={`px-2 ${
+                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                }`}
+              >
+                ...
+              </span>
             ) : (
               <Button
                 variant={currentPage === page ? "dark" : "outline"}
                 size="icon"
                 onClick={() => onPageChange(page as number)}
-                className={cn("h-8 w-8", currentPage === page && "bg-foreground text-background")}
+                className={cn(
+                  "h-8 w-8",
+                  currentPage === page && "bg-foreground text-background",
+                  !isDarkMode || currentPage === page
+                    ? ""
+                    : "border-[#262626] text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                )}
               >
                 {page}
               </Button>
@@ -128,7 +158,11 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="h-8 w-8"
+          className={`h-8 w-8 ${
+            isDarkMode
+              ? "border-[#262626] text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+              : ""
+          }`}
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
@@ -137,7 +171,11 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(totalPages)}
           disabled={currentPage === totalPages}
-          className="h-8 w-8"
+          className={`h-8 w-8 ${
+            isDarkMode
+              ? "border-[#262626] text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+              : ""
+          }`}
         >
           <ChevronsRight className="h-4 w-4" />
         </Button>

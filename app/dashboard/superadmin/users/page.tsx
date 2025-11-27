@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -34,6 +35,7 @@ import {
 
 function UsersPage() {
   const router = useRouter();
+  const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState<string>("all");
@@ -291,15 +293,26 @@ function UsersPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList>
+        <BreadcrumbList
+          className={isDarkMode ? "text-[#e5e5e5]" : ""}
+        >
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/dashboard/superadmin">Dashboard</Link>
+              <Link
+                href="/dashboard/superadmin"
+                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+              >
+                Dashboard
+              </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>Users</BreadcrumbPage>
+            <BreadcrumbPage
+              className={isDarkMode ? "text-[#f5f5f5]" : ""}
+            >
+              Users
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>

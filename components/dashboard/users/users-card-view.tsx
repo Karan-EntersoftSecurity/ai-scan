@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { User } from "./types";
 import { UserCard } from "./user-card";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface UsersCardViewProps {
   users: User[];
@@ -30,11 +31,23 @@ export function UsersCardView({
   onDelete,
   onView,
 }: UsersCardViewProps) {
+  const isDarkMode = useDarkMode();
+  
   if (users.length === 0) {
     return (
-      <Card>
+      <Card
+        className={
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+        }
+      >
         <CardContent className="py-12 text-center">
-          <p className="text-muted-foreground">No users found</p>
+          <p
+            className={
+              isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+            }
+          >
+            No users found
+          </p>
         </CardContent>
       </Card>
     );

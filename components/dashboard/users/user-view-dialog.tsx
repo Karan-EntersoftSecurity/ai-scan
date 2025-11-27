@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, Phone, Calendar, Shield } from "lucide-react";
 import { User } from "./types";
 import { getStatusBadgeVariant, getInitials } from "./utils";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface UserViewDialogProps {
   open: boolean;
@@ -33,30 +34,57 @@ export function UserViewDialog({
   onOpenChange,
   user,
 }: UserViewDialogProps) {
+  const isDarkMode = useDarkMode();
   if (!user) return null;
+
+  const cardClass = isDarkMode
+    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+    : "";
+  const cardTitleClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const mutedTextClass = isDarkMode ? "text-[#737373]" : "text-muted-foreground";
+  const labelClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const bodyTextClass = isDarkMode ? "text-[#e5e5e5]" : "";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] bg-[#f5f5f5] max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        className={`sm:max-w-[700px] max-h-[90vh] overflow-y-auto ${
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : "bg-[#f5f5f5]"
+        }`}
+      >
         <DialogHeader>
-          <DialogTitle>User Information</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+            User Information
+          </DialogTitle>
+          <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
             View complete information about the user
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-6 py-4">
           {/* User Avatar and Name */}
-          <Card>
+          <Card className={cardClass}>
             <CardContent className="pt-6">
               <div className="flex flex-col items-center text-center gap-4">
                 <Avatar className="h-24 w-24">
-                  <AvatarFallback className="bg-foreground text-background font-semibold text-2xl">
+                  <AvatarFallback
+                    className={`font-semibold text-2xl ${
+                      isDarkMode
+                        ? "bg-[#262626] text-[#f5f5f5]"
+                        : "bg-foreground text-background"
+                    }`}
+                  >
                     {getInitials(user.name)}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="text-2xl font-bold mb-1">{user.name}</h3>
-                  <p className="text-sm text-muted-foreground">
+                  <h3
+                    className={`text-2xl font-bold mb-1 ${
+                      isDarkMode ? "text-[#f5f5f5]" : ""
+                    }`}
+                  >
+                    {user.name}
+                  </h3>
+                  <p className={`text-sm ${mutedTextClass}`}>
                     User ID: {user.id}
                   </p>
                 </div>
@@ -65,45 +93,53 @@ export function UserViewDialog({
           </Card>
 
           {/* Contact Information */}
-          <Card>
+          <Card className={cardClass}>
             <CardHeader>
-              <CardTitle className="text-lg">Contact Information</CardTitle>
+              <CardTitle className={`text-lg ${cardTitleClass}`}>
+                Contact Information
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 mb-2">
-                    <Mail className="h-4 w-4 text-muted-foreground" />
-                    <Label className="text-sm font-medium text-muted-foreground">
+                    <Mail className={`h-4 w-4 ${mutedTextClass}`} />
+                    <Label className={`text-sm font-medium ${mutedTextClass}`}>
                       Email Address
                     </Label>
                   </div>
-                  <p className="text-sm font-medium pl-6">{user.email}</p>
+                  <p className={`text-sm font-medium pl-6 ${bodyTextClass}`}>
+                    {user.email}
+                  </p>
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 mb-2">
-                    <Phone className="h-4 w-4 text-muted-foreground" />
-                    <Label className="text-sm font-medium text-muted-foreground">
+                    <Phone className={`h-4 w-4 ${mutedTextClass}`} />
+                    <Label className={`text-sm font-medium ${mutedTextClass}`}>
                       Phone Number
                     </Label>
                   </div>
-                  <p className="text-sm font-medium pl-6">{user.phone}</p>
+                  <p className={`text-sm font-medium pl-6 ${bodyTextClass}`}>
+                    {user.phone}
+                  </p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Account Information */}
-          <Card>
+          <Card className={cardClass}>
             <CardHeader>
-              <CardTitle className="text-lg">Account Information</CardTitle>
+              <CardTitle className={`text-lg ${cardTitleClass}`}>
+                Account Information
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 mb-2">
-                    <Shield className="h-4 w-4 text-muted-foreground" />
-                    <Label className="text-sm font-medium text-muted-foreground">
+                    <Shield className={`h-4 w-4 ${mutedTextClass}`} />
+                    <Label className={`text-sm font-medium ${mutedTextClass}`}>
                       Role
                     </Label>
                   </div>
@@ -124,7 +160,7 @@ export function UserViewDialog({
                         }`}
                       />
                     </div>
-                    <Label className="text-sm font-medium text-muted-foreground">
+                    <Label className={`text-sm font-medium ${mutedTextClass}`}>
                       Status
                     </Label>
                   </div>
@@ -139,12 +175,12 @@ export function UserViewDialog({
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <div className="flex items-center gap-2 mb-2">
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <Label className="text-sm font-medium text-muted-foreground">
+                    <Calendar className={`h-4 w-4 ${mutedTextClass}`} />
+                    <Label className={`text-sm font-medium ${mutedTextClass}`}>
                       Created At
                     </Label>
                   </div>
-                  <p className="text-sm font-medium pl-6">
+                  <p className={`text-sm font-medium pl-6 ${bodyTextClass}`}>
                     {new Date(user.createdAt).toLocaleDateString("en-US", {
                       year: "numeric",
                       month: "long",
@@ -157,7 +193,11 @@ export function UserViewDialog({
           </Card>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}
+          >
             Close
           </Button>
         </DialogFooter>

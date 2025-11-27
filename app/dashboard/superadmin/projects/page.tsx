@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -44,6 +45,7 @@ function ProjectsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const organisationId = searchParams.get("organisationId") ?? "";
+  const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
@@ -638,10 +640,17 @@ function ProjectsPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList>
+        <BreadcrumbList
+          className={isDarkMode ? "text-[#e5e5e5]" : ""}
+        >
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/dashboard/superadmin">Dashboard</Link>
+              <Link
+                href="/dashboard/superadmin"
+                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+              >
+                Dashboard
+              </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
@@ -649,7 +658,10 @@ function ProjectsPage() {
             <>
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link href="/dashboard/superadmin/organisation">
+                  <Link
+                    href="/dashboard/superadmin/organisation"
+                    className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                  >
                     Organisation
                   </Link>
                 </BreadcrumbLink>
@@ -658,7 +670,11 @@ function ProjectsPage() {
             </>
           )}
           <BreadcrumbItem>
-            <BreadcrumbPage>Projects</BreadcrumbPage>
+            <BreadcrumbPage
+              className={isDarkMode ? "text-[#f5f5f5]" : ""}
+            >
+              Projects
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>

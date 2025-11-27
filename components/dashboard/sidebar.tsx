@@ -31,6 +31,38 @@ export function Sidebar({
 
   const [userName, setUserName] = useState("John Doe");
   const [userRole, setUserRole] = useState("");
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Load dark mode preference from localStorage and sync with header
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const savedTheme = localStorage.getItem("darkMode");
+      if (savedTheme === "true") {
+        setIsDarkMode(true);
+      }
+
+      // Listen for storage changes (when header toggles dark mode)
+      const handleStorageChange = (e: StorageEvent) => {
+        if (e.key === "darkMode") {
+          setIsDarkMode(e.newValue === "true");
+        }
+      };
+
+      // Listen for custom event (for same-window updates)
+      const handleDarkModeChange = () => {
+        const savedTheme = localStorage.getItem("darkMode");
+        setIsDarkMode(savedTheme === "true");
+      };
+
+      window.addEventListener("storage", handleStorageChange);
+      window.addEventListener("darkModeChange", handleDarkModeChange);
+
+      return () => {
+        window.removeEventListener("storage", handleStorageChange);
+        window.removeEventListener("darkModeChange", handleDarkModeChange);
+      };
+    }
+  }, []);
 
   // Get user info from localStorage
   useEffect(() => {
@@ -112,7 +144,11 @@ export function Sidebar({
     <aside
       className={`${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
-      } fixed top-[73px] left-0 bottom-0 z-40 w-64 border-r border-gray-300 dark:border-border transition-transform duration-300 ease-in-out lg:transition-none lg:translate-x-0 flex flex-col bg-white dark:bg-[#202020]`}
+      } fixed top-[73px] left-0 bottom-0 z-40 w-64 border-r transition-transform duration-300 ease-in-out lg:transition-none lg:translate-x-0 flex flex-col ${
+        isDarkMode
+          ? "bg-[#171717] border-[#262626]"
+          : "bg-white border-gray-300"
+      }`}
       style={{ height: "calc(100vh - 73px)" }}
     >
       <nav className="p-4 space-y-2 flex-1 overflow-y-auto">
@@ -127,11 +163,25 @@ export function Sidebar({
                 href={item.href}
                 className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                   active
-                    ? "bg-neutral-200 text-foreground"
+                    ? isDarkMode
+                      ? "bg-[#262626] text-[#f5f5f5]"
+                      : "bg-neutral-200 text-foreground"
+                    : isDarkMode
+                    ? "text-[#e5e5e5] hover:bg-[#262626]"
                     : "text-foreground hover:bg-neutral-100"
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon
+                  className={`h-5 w-5 ${
+                    active
+                      ? isDarkMode
+                        ? "text-[#f5f5f5]"
+                        : ""
+                      : isDarkMode
+                      ? "text-[#a3a3a3]"
+                      : ""
+                  }`}
+                />
                 <span className="font-medium">{item.label}</span>
               </Link>
             );
@@ -143,11 +193,25 @@ export function Sidebar({
               onClick={item.onClick}
               className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 active
-                  ? "bg-neutral-200 text-foreground"
+                  ? isDarkMode
+                    ? "bg-[#262626] text-[#f5f5f5]"
+                    : "bg-neutral-200 text-foreground"
+                  : isDarkMode
+                  ? "text-[#e5e5e5] hover:bg-[#262626]"
                   : "text-foreground hover:bg-neutral-100"
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon
+                className={`h-5 w-5 ${
+                  active
+                    ? isDarkMode
+                      ? "text-[#f5f5f5]"
+                      : ""
+                    : isDarkMode
+                    ? "text-[#a3a3a3]"
+                    : ""
+                }`}
+              />
               <span className="font-medium">{item.label}</span>
             </button>
           );
@@ -155,23 +219,47 @@ export function Sidebar({
       </nav>
 
       {/* Avatar at bottom */}
-      <div className="p-4 border-t border-gray-300 dark:border-border">
+      <div
+        className={`p-4 border-t ${
+          isDarkMode ? "border-[#262626]" : "border-gray-300"
+        }`}
+      >
         <Link href="/dashboard/superadmin/profile">
           <div
             className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer ${
               isProfilePage
-                ? "bg-neutral-200 text-foreground"
+                ? isDarkMode
+                  ? "bg-[#262626] text-[#f5f5f5]"
+                  : "bg-neutral-200 text-foreground"
+                : isDarkMode
+                ? "text-[#e5e5e5] hover:bg-[#262626]"
                 : "text-foreground hover:bg-neutral-100"
             }`}
           >
             <Avatar className="h-10 w-10">
-              <AvatarFallback className="text-sm bg-neutral-100">
+              <AvatarFallback
+                className={`text-sm ${
+                  isDarkMode
+                    ? "bg-[#262626] text-[#f5f5f5]"
+                    : "bg-neutral-100"
+                }`}
+              >
                 {getInitials(userName)}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm truncate">{userName}</p>
-              <p className="text-xs text-muted-foreground truncate">
+              <p
+                className={`font-semibold text-sm truncate ${
+                  isDarkMode ? "text-[#f5f5f5]" : ""
+                }`}
+              >
+                {userName}
+              </p>
+              <p
+                className={`text-xs truncate ${
+                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                }`}
+              >
                 {userRole}
               </p>
             </div>

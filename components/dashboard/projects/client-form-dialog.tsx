@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ClientFormData } from "./types";
+import { useDarkMode } from "@/hooks/use-dark-mode";
 
 interface ClientFormDialogProps {
   open: boolean;
@@ -35,19 +36,39 @@ export function ClientFormDialog({
   onFormDataChange,
   onSubmit,
 }: ClientFormDialogProps) {
+  const isDarkMode = useDarkMode();
+  const inputClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const labelClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const selectTriggerClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5]"
+    : "";
+  const selectContentClass = isDarkMode
+    ? "bg-[#171717] border-[#262626]"
+    : "bg-white border shadow-lg";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] bg-[#f5f5f5]">
+      <DialogContent
+        className={`sm:max-w-[600px] ${
+          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : "bg-[#f5f5f5]"
+        }`}
+      >
         <DialogHeader>
-          <DialogTitle>Add New Client</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+            Add New Client
+          </DialogTitle>
+          <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
             Create a new client by filling in the details below.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="client-name">Full Name *</Label>
+              <Label htmlFor="client-name" className={labelClass}>
+                Full Name *
+              </Label>
               <Input
                 id="client-name"
                 placeholder="Enter client's full name"
@@ -56,10 +77,13 @@ export function ClientFormDialog({
                   onFormDataChange({ ...formData, name: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="client-email">Email *</Label>
+              <Label htmlFor="client-email" className={labelClass}>
+                Email *
+              </Label>
               <Input
                 id="client-email"
                 type="email"
@@ -69,10 +93,13 @@ export function ClientFormDialog({
                   onFormDataChange({ ...formData, email: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="client-phone">Phone Number *</Label>
+              <Label htmlFor="client-phone" className={labelClass}>
+                Phone Number *
+              </Label>
               <Input
                 id="client-phone"
                 type="tel"
@@ -82,10 +109,13 @@ export function ClientFormDialog({
                   onFormDataChange({ ...formData, phone: e.target.value })
                 }
                 required
+                className={inputClass}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="client-status">Status *</Label>
+              <Label htmlFor="client-status" className={labelClass}>
+                Status *
+              </Label>
               <Select
                 value={formData.status}
                 onValueChange={(value: "active" | "inactive") =>
@@ -93,12 +123,30 @@ export function ClientFormDialog({
                 }
                 required
               >
-                <SelectTrigger id="client-status">
+                <SelectTrigger id="client-status" className={selectTriggerClass}>
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
-                <SelectContent className="bg-white border shadow-lg">
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectContent className={selectContentClass}>
+                  <SelectItem
+                    value="active"
+                    className={
+                      isDarkMode
+                        ? "data-[highlighted]:bg-[#262626] data-[state=checked]:bg-[#262626] data-[state=checked]:text-[#f5f5f5] text-[#e5e5e5]"
+                        : ""
+                    }
+                  >
+                    Active
+                  </SelectItem>
+                  <SelectItem
+                    value="inactive"
+                    className={
+                      isDarkMode
+                        ? "data-[highlighted]:bg-[#262626] data-[state=checked]:bg-[#262626] data-[state=checked]:text-[#f5f5f5] text-[#e5e5e5]"
+                        : ""
+                    }
+                  >
+                    Inactive
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -108,6 +156,7 @@ export function ClientFormDialog({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
+              className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}
             >
               Cancel
             </Button>
