@@ -436,19 +436,35 @@ function SuperAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-4">
-              <Button variant="outline" className="h-20 flex-col">
+              <Button 
+                variant="outline" 
+                className="h-20 flex-col cursor-pointer"
+                onClick={() => router.push("/dashboard/superadmin/users")}
+              >
                 <Users className="h-6 w-6 mb-2" />
                 Manage Users
               </Button>
-              <Button variant="outline" className="h-20 flex-col">
+              <Button 
+                variant="outline" 
+                className="h-20 flex-col cursor-pointer"
+                onClick={() => router.push("/dashboard/superadmin/organisation")}
+              >
                 <Building2 className="h-6 w-6 mb-2" />
                 Create Organisation
               </Button>
-              <Button variant="outline" className="h-20 flex-col">
+              <Button 
+                variant="outline" 
+                className="h-20 flex-col cursor-pointer"
+                onClick={() => router.push("/dashboard/superadmin/analytics")}
+              >
                 <BarChart3 className="h-6 w-6 mb-2" />
                 View Reports
               </Button>
-              <Button variant="outline" className="h-20 flex-col">
+              <Button 
+                variant="outline" 
+                className="h-20 flex-col cursor-pointer"
+                onClick={() => router.push("/dashboard/superadmin/settings")}
+              >
                 <Settings className="h-6 w-6 mb-2" />
                 Settings
               </Button>
