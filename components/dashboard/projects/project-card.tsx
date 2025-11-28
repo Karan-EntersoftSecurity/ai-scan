@@ -159,6 +159,11 @@ export function ProjectCard({
           >
             {project.priority}
           </Badge>
+          {project.projectType && (
+            <Badge variant="outline" className="text-xs">
+              {project.projectType}
+            </Badge>
+          )}
           <Badge variant="outline" className="text-xs">
             {project.testingType || "N/A"}
           </Badge>

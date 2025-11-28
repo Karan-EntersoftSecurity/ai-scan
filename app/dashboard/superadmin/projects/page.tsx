@@ -167,6 +167,7 @@ function ProjectsPage() {
       targetUrl: "https://example.com",
       testingType: "Blackbox",
       technology: "React, Node.js",
+      projectType: "WAPT",
       createdAt: "2024-01-10",
     },
     {
@@ -186,7 +187,88 @@ function ProjectsPage() {
       targetUrl: "https://mobileapp.example.com",
       testingType: "White box",
       technology: "React Native, TypeScript",
+      projectType: "MAPT",
       createdAt: "2024-01-25",
+    },
+    {
+      id: "7",
+      name: "Blockchain Security Audit",
+      organisationId: "1",
+      organisationName: "Tech Solutions Inc.",
+      description: "Comprehensive security audit for smart contracts",
+      status: "active",
+      priority: "high",
+      startDate: "2024-03-15",
+      endDate: "2024-05-30",
+      projectManager: "John Doe",
+      assignTester: "@Emily Davis",
+      reviewer: "@Sarah Williams",
+      client: "Crypto Solutions Ltd.",
+      targetUrl: "https://blockchain.example.com",
+      testingType: "White box",
+      technology: "Solidity, Ethereum",
+      projectType: "smart contract audit",
+      createdAt: "2024-03-10",
+    },
+    {
+      id: "8",
+      name: "Network Penetration Testing",
+      organisationId: "1",
+      organisationName: "Tech Solutions Inc.",
+      description: "Network infrastructure security assessment",
+      status: "active",
+      priority: "high",
+      startDate: "2024-04-01",
+      endDate: "2024-06-30",
+      projectManager: "Jane Smith",
+      assignTester: "@Mike Johnson",
+      reviewer: "@David Brown",
+      client: "Network Security Corp.",
+      targetUrl: "192.168.1.0/24",
+      testingType: "Blackbox",
+      technology: "Network Infrastructure, Firewalls",
+      projectType: "NTPT",
+      createdAt: "2024-03-25",
+    },
+    {
+      id: "9",
+      name: "Source Code Review",
+      organisationId: "1",
+      organisationName: "Tech Solutions Inc.",
+      description: "Comprehensive source code security review",
+      status: "active",
+      priority: "critical",
+      startDate: "2024-04-15",
+      endDate: "2024-07-15",
+      projectManager: "John Doe",
+      assignTester: "@Sarah Williams",
+      reviewer: "@Emily Davis",
+      client: "Code Security Solutions",
+      targetUrl: "https://github.com/example/repo",
+      testingType: "White box",
+      technology: "Java, Python, JavaScript",
+      projectType: "SCR",
+      createdAt: "2024-04-10",
+    },
+    {
+      id: "10",
+      name: "Web Service Penetration Testing",
+      organisationId: "1",
+      organisationName: "Tech Solutions Inc.",
+      description: "API and web service security testing",
+      status: "active",
+      priority: "high",
+      startDate: "2024-05-01",
+      endDate: "2024-08-31",
+      projectManager: "Mike Johnson",
+      assignTester: "@David Brown",
+      reviewer: "@Jane Smith",
+      client: "Web Services Ltd.",
+      targetUrl: "https://api.webservices.com",
+      testingType: "Grey box",
+      technology: "REST API, SOAP, GraphQL",
+      projectType: "WSPT",
+      createdAt: "2024-04-25",
     },
     {
       id: "3",
@@ -205,6 +287,7 @@ function ProjectsPage() {
       targetUrl: "192.168.1.100",
       testingType: "Grey box",
       technology: "AWS, Docker, Kubernetes",
+      projectType: "WSPT",
       createdAt: "2024-02-15",
     },
     {
@@ -224,6 +307,7 @@ function ProjectsPage() {
       targetUrl: "https://api.example.com",
       testingType: "Blackbox",
       technology: "Python, FastAPI",
+      projectType: "NTPT",
       createdAt: "2023-12-20",
     },
     {
@@ -243,6 +327,7 @@ function ProjectsPage() {
       targetUrl: "https://secure.example.com",
       testingType: "White box",
       technology: "Java, Spring Boot",
+      projectType: "SCR",
       createdAt: "2024-03-20",
     },
     {
@@ -262,6 +347,7 @@ function ProjectsPage() {
       targetUrl: "192.168.1.200",
       testingType: "Grey box",
       technology: "PostgreSQL, Redis",
+      projectType: "smart contract audit",
       createdAt: "2024-04-15",
     },
   ]);
@@ -640,14 +726,14 @@ function ProjectsPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList
-          className={isDarkMode ? "text-[#e5e5e5]" : ""}
-        >
+        <BreadcrumbList className={isDarkMode ? "text-[#e5e5e5]" : ""}>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link
                 href="/dashboard/superadmin"
-                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                className={
+                  isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""
+                }
               >
                 Dashboard
               </Link>
@@ -660,7 +746,9 @@ function ProjectsPage() {
                 <BreadcrumbLink asChild>
                   <Link
                     href="/dashboard/superadmin/organisation"
-                    className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                    className={
+                      isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""
+                    }
                   >
                     Organisation
                   </Link>
@@ -670,9 +758,7 @@ function ProjectsPage() {
             </>
           )}
           <BreadcrumbItem>
-            <BreadcrumbPage
-              className={isDarkMode ? "text-[#f5f5f5]" : ""}
-            >
+            <BreadcrumbPage className={isDarkMode ? "text-[#f5f5f5]" : ""}>
               Projects
             </BreadcrumbPage>
           </BreadcrumbItem>
