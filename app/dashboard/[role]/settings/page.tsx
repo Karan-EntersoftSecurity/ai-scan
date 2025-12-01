@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { useDarkMode } from "@/hooks/use-dark-mode";
@@ -48,10 +48,13 @@ import {
   Mail,
   Lock,
   Palette,
+  FileText,
 } from "lucide-react";
 
 function SettingsPage() {
   const router = useRouter();
+  const params = useParams();
+  const role = params?.role as string;
   const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
@@ -75,17 +78,39 @@ function SettingsPage() {
   const textareaClass = isDarkMode
     ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
     : "";
-  const mutedTextClass = isDarkMode ? "text-[#737373]" : "text-muted-foreground";
+  const mutedTextClass = isDarkMode
+    ? "text-[#737373]"
+    : "text-muted-foreground";
 
-  // General Settings
-  const [generalSettings, setGeneralSettings] = useState({
-    appName: "EnProbe",
-    appDescription: "Vulnerability Management System",
-    supportEmail: "support@enprobe.com",
-    contactPhone: "+1 234-567-8900",
-    defaultLanguage: "en",
-    timezone: "UTC",
-  });
+  // Get current user email for client
+  const getCurrentUserEmail = () => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("userEmail") || "";
+    }
+    return "";
+  };
+
+  // General Settings - Different for client vs superadmin
+  const [generalSettings, setGeneralSettings] = useState<any>(
+    role === "client"
+      ? {
+          // Client-specific settings
+          companyName: "",
+          contactEmail: getCurrentUserEmail(),
+          contactPhone: "",
+          address: "",
+          timezone: "UTC",
+        }
+      : {
+          // Superadmin settings (unchanged)
+          appName: "EnProbe",
+          appDescription: "Vulnerability Management System",
+          supportEmail: "support@enprobe.com",
+          contactPhone: "+1 234-567-8900",
+          defaultLanguage: "en",
+          timezone: "UTC",
+        }
+  );
 
   // Change Password
   const [passwordForm, setPasswordForm] = useState({
@@ -113,14 +138,20 @@ function SettingsPage() {
 
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
-    const role = localStorage.getItem("userRole");
+    const userRole = localStorage.getItem("userRole");
 
-    if (auth !== "true" || role !== "superadmin") {
+    if (
+      auth !== "true" ||
+      !userRole ||
+      (userRole !== "superadmin" && userRole !== "client")
+    ) {
       router.push("/login");
+    } else if (userRole !== role) {
+      router.push(`/dashboard/${userRole}`);
     } else {
       setIsAuthenticated(true);
     }
-  }, [router]);
+  }, [router, role]);
 
   // Load settings after component mounts
   useEffect(() => {
@@ -130,11 +161,24 @@ function SettingsPage() {
   }, [isAuthenticated]);
 
   const loadSettings = () => {
-    const savedGeneral = localStorage.getItem("generalSettings");
+    const savedGeneral = localStorage.getItem(
+      role === "client" ? "clientGeneralSettings" : "generalSettings"
+    );
     const savedNotifications = localStorage.getItem("notificationSettings");
     const savedAppearance = localStorage.getItem("appearanceSettings");
 
-    if (savedGeneral) setGeneralSettings(JSON.parse(savedGeneral));
+    if (savedGeneral) {
+      setGeneralSettings(JSON.parse(savedGeneral));
+    } else if (role === "client") {
+      // Initialize client settings with email from localStorage
+      setGeneralSettings({
+        companyName: "",
+        contactEmail: getCurrentUserEmail(),
+        contactPhone: "",
+        address: "",
+        timezone: "UTC",
+      });
+    }
     if (savedNotifications)
       setNotificationSettings(JSON.parse(savedNotifications));
     if (savedAppearance) {
@@ -149,36 +193,56 @@ function SettingsPage() {
     }
   };
 
-  const menuItems = [
-    {
-      icon: LayoutDashboard,
-      label: "Dashboard",
-      href: "/dashboard/superadmin",
-    },
-    {
-      icon: Users,
-      label: "Users",
-      href: "/dashboard/superadmin/users",
-    },
-    {
-      icon: Building2,
-      label: "Organisation",
-      href: "/dashboard/superadmin/organisation",
-    },
-    {
-      icon: BarChart3,
-      label: "Analytics",
-      href: "/dashboard/superadmin/analytics",
-    },
-    {
-      icon: Settings,
-      label: "Settings",
-      href: "/dashboard/superadmin/settings",
-    },
-  ];
+  const getMenuItems = () => {
+    const baseItems = [
+      {
+        icon: LayoutDashboard,
+        label: "Dashboard",
+        href: `/dashboard/${role}`,
+      },
+      {
+        icon: Users,
+        label: "Users",
+        href: `/dashboard/${role}/users`,
+      },
+    ];
+
+    if (role === "client") {
+      baseItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else {
+      baseItems.push({
+        icon: Building2,
+        label: "Organisation",
+        href: `/dashboard/${role}/organisation`,
+      });
+    }
+
+    baseItems.push(
+      {
+        icon: BarChart3,
+        label: "Analytics",
+        href: `/dashboard/${role}/analytics`,
+      },
+      {
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      }
+    );
+
+    return baseItems;
+  };
+
+  const menuItems = getMenuItems();
 
   const handleSaveGeneral = () => {
-    localStorage.setItem("generalSettings", JSON.stringify(generalSettings));
+    const settingsKey =
+      role === "client" ? "clientGeneralSettings" : "generalSettings";
+    localStorage.setItem(settingsKey, JSON.stringify(generalSettings));
     toast.success("General settings saved successfully!");
   };
 
@@ -239,14 +303,14 @@ function SettingsPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList
-          className={isDarkMode ? "text-[#e5e5e5]" : ""}
-        >
+        <BreadcrumbList className={isDarkMode ? "text-[#e5e5e5]" : ""}>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link
-                href="/dashboard/superadmin"
-                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                href={`/dashboard/${role}`}
+                className={
+                  isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""
+                }
               >
                 Dashboard
               </Link>
@@ -254,9 +318,7 @@ function SettingsPage() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage
-              className={isDarkMode ? "text-[#f5f5f5]" : ""}
-            >
+            <BreadcrumbPage className={isDarkMode ? "text-[#f5f5f5]" : ""}>
               Settings
             </BreadcrumbPage>
           </BreadcrumbItem>
@@ -282,7 +344,7 @@ function SettingsPage() {
         {/* Settings Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList
-            className={`grid w-full grid-cols-4 ${
+            className={`grid w-full grid-cols-4 bg-neutral-200 ${
               isDarkMode ? "bg-[#171717]" : ""
             }`}
           >
@@ -334,155 +396,296 @@ function SettingsPage() {
 
           {/* General Settings */}
           <TabsContent value="general" className="space-y-6">
-            <Card className={`border-2 ${cardClass}`}>
-              <CardHeader>
-                <CardTitle className={cardTitleClass}>
-                  General Settings
-                </CardTitle>
-                <CardDescription className={cardDescClass}>
-                  Configure general application settings
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="appName" className={labelClass}>
-                    Application Name
-                  </Label>
-                  <Input
-                    id="appName"
-                    value={generalSettings.appName}
-                    onChange={(e) =>
-                      setGeneralSettings({
-                        ...generalSettings,
-                        appName: e.target.value,
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="appDescription" className={labelClass}>
-                    Application Description
-                  </Label>
-                  <Textarea
-                    id="appDescription"
-                    value={generalSettings.appDescription}
-                    onChange={(e) =>
-                      setGeneralSettings({
-                        ...generalSettings,
-                        appDescription: e.target.value,
-                      })
-                    }
-                    rows={3}
-                    className={textareaClass}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="supportEmail" className={labelClass}>
-                    Support Email
-                  </Label>
-                  <Input
-                    id="supportEmail"
-                    type="email"
-                    value={generalSettings.supportEmail}
-                    onChange={(e) =>
-                      setGeneralSettings({
-                        ...generalSettings,
-                        supportEmail: e.target.value,
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="contactPhone" className={labelClass}>
-                    Contact Phone
-                  </Label>
-                  <Input
-                    id="contactPhone"
-                    type="tel"
-                    value={generalSettings.contactPhone}
-                    onChange={(e) =>
-                      setGeneralSettings({
-                        ...generalSettings,
-                        contactPhone: e.target.value,
-                      })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="defaultLanguage" className={labelClass}>
-                    Default Language
-                  </Label>
-                  <Select
-                    value={generalSettings.defaultLanguage}
-                    onValueChange={(value) =>
-                      setGeneralSettings({
-                        ...generalSettings,
-                        defaultLanguage: value,
-                      })
-                    }
-                  >
-                    <SelectTrigger id="defaultLanguage" className={selectTriggerClass}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className={selectContentClass}>
-                      <SelectItem value="en">English</SelectItem>
-                      <SelectItem value="es">Spanish</SelectItem>
-                      <SelectItem value="fr">French</SelectItem>
-                      <SelectItem value="de">German</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="timezone" className={labelClass}>
-                    Timezone
-                  </Label>
-                  <Select
-                    value={generalSettings.timezone}
-                    onValueChange={(value) =>
-                      setGeneralSettings({
-                        ...generalSettings,
-                        timezone: value,
-                      })
-                    }
-                  >
-                    <SelectTrigger id="timezone" className={selectTriggerClass}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className={selectContentClass}>
-                      <SelectItem value="UTC">UTC</SelectItem>
-                      <SelectItem value="America/New_York">
-                        EST (UTC-5)
-                      </SelectItem>
-                      <SelectItem value="America/Los_Angeles">
-                        PST (UTC-8)
-                      </SelectItem>
-                      <SelectItem value="Europe/London">GMT (UTC+0)</SelectItem>
-                      <SelectItem value="Asia/Dubai">GST (UTC+4)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <Separator />
-                <Button variant="dark" onClick={handleSaveGeneral}>
-                  <Save className="mr-2 h-4 w-4" />
-                  Save General Settings
-                </Button>
-              </CardContent>
-            </Card>
+            {role === "client" ? (
+              // Client General Settings
+              <Card className={`border-2 ${cardClass}`}>
+                <CardHeader>
+                  <CardTitle className={cardTitleClass}>
+                    General Settings
+                  </CardTitle>
+                  <CardDescription className={cardDescClass}>
+                    Manage your company information and preferences
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="companyName" className={labelClass}>
+                      Company Name
+                    </Label>
+                    <Input
+                      id="companyName"
+                      value={generalSettings.companyName}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          companyName: e.target.value,
+                        })
+                      }
+                      placeholder="Enter your company name"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="contactEmail" className={labelClass}>
+                      Contact Email
+                    </Label>
+                    <Input
+                      id="contactEmail"
+                      type="email"
+                      value={generalSettings.contactEmail}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          contactEmail: e.target.value,
+                        })
+                      }
+                      placeholder="Enter your contact email"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="contactPhone" className={labelClass}>
+                      Contact Phone
+                    </Label>
+                    <Input
+                      id="contactPhone"
+                      type="tel"
+                      value={generalSettings.contactPhone}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          contactPhone: e.target.value,
+                        })
+                      }
+                      placeholder="Enter your contact phone"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="address" className={labelClass}>
+                      Address
+                    </Label>
+                    <Textarea
+                      id="address"
+                      value={generalSettings.address}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          address: e.target.value,
+                        })
+                      }
+                      rows={3}
+                      placeholder="Enter your company address"
+                      className={textareaClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="timezone" className={labelClass}>
+                      Timezone
+                    </Label>
+                    <Select
+                      value={generalSettings.timezone}
+                      onValueChange={(value) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          timezone: value,
+                        })
+                      }
+                    >
+                      <SelectTrigger
+                        id="timezone"
+                        className={selectTriggerClass}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className={selectContentClass}>
+                        <SelectItem value="UTC">UTC</SelectItem>
+                        <SelectItem value="America/New_York">
+                          EST (UTC-5)
+                        </SelectItem>
+                        <SelectItem value="America/Los_Angeles">
+                          PST (UTC-8)
+                        </SelectItem>
+                        <SelectItem value="Europe/London">
+                          GMT (UTC+0)
+                        </SelectItem>
+                        <SelectItem value="Asia/Dubai">GST (UTC+4)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Separator />
+                  <Button variant="dark" onClick={handleSaveGeneral}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save General Settings
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              // Superadmin General Settings (unchanged)
+              <Card className={`border-2 ${cardClass}`}>
+                <CardHeader>
+                  <CardTitle className={cardTitleClass}>
+                    General Settings
+                  </CardTitle>
+                  <CardDescription className={cardDescClass}>
+                    Configure general application settings
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="appName" className={labelClass}>
+                      Application Name
+                    </Label>
+                    <Input
+                      id="appName"
+                      value={generalSettings.appName}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          appName: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="appDescription" className={labelClass}>
+                      Application Description
+                    </Label>
+                    <Textarea
+                      id="appDescription"
+                      value={generalSettings.appDescription}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          appDescription: e.target.value,
+                        })
+                      }
+                      rows={3}
+                      className={textareaClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="supportEmail" className={labelClass}>
+                      Support Email
+                    </Label>
+                    <Input
+                      id="supportEmail"
+                      type="email"
+                      value={generalSettings.supportEmail}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          supportEmail: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="contactPhone" className={labelClass}>
+                      Contact Phone
+                    </Label>
+                    <Input
+                      id="contactPhone"
+                      type="tel"
+                      value={generalSettings.contactPhone}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          contactPhone: e.target.value,
+                        })
+                      }
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="defaultLanguage" className={labelClass}>
+                      Default Language
+                    </Label>
+                    <Select
+                      value={generalSettings.defaultLanguage}
+                      onValueChange={(value) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          defaultLanguage: value,
+                        })
+                      }
+                    >
+                      <SelectTrigger
+                        id="defaultLanguage"
+                        className={selectTriggerClass}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className={selectContentClass}>
+                        <SelectItem value="en">English</SelectItem>
+                        <SelectItem value="es">Spanish</SelectItem>
+                        <SelectItem value="fr">French</SelectItem>
+                        <SelectItem value="de">German</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="timezone" className={labelClass}>
+                      Timezone
+                    </Label>
+                    <Select
+                      value={generalSettings.timezone}
+                      onValueChange={(value) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          timezone: value,
+                        })
+                      }
+                    >
+                      <SelectTrigger
+                        id="timezone"
+                        className={selectTriggerClass}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className={selectContentClass}>
+                        <SelectItem value="UTC">UTC</SelectItem>
+                        <SelectItem value="America/New_York">
+                          EST (UTC-5)
+                        </SelectItem>
+                        <SelectItem value="America/Los_Angeles">
+                          PST (UTC-8)
+                        </SelectItem>
+                        <SelectItem value="Europe/London">
+                          GMT (UTC+0)
+                        </SelectItem>
+                        <SelectItem value="Asia/Dubai">GST (UTC+4)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Separator />
+                  <Button variant="dark" onClick={handleSaveGeneral}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save General Settings
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           {/* Security Settings */}
           <TabsContent value="security" className="space-y-6">
             <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
-                <CardTitle className={cardTitleClass}>Change Password</CardTitle>
-                <CardDescription className={cardDescClass}>Update your account password</CardDescription>
+                <CardTitle className={cardTitleClass}>
+                  Change Password
+                </CardTitle>
+                <CardDescription className={cardDescClass}>
+                  Update your account password
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="currentPassword" className={labelClass}>Current Password *</Label>
+                  <Label htmlFor="currentPassword" className={labelClass}>
+                    Current Password *
+                  </Label>
                   <Input
                     id="currentPassword"
                     type="password"
@@ -499,7 +702,9 @@ function SettingsPage() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="newPassword" className={labelClass}>New Password *</Label>
+                  <Label htmlFor="newPassword" className={labelClass}>
+                    New Password *
+                  </Label>
                   <Input
                     id="newPassword"
                     type="password"
@@ -550,7 +755,9 @@ function SettingsPage() {
           <TabsContent value="notifications" className="space-y-6">
             <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
-                <CardTitle className={cardTitleClass}>Notification Settings</CardTitle>
+                <CardTitle className={cardTitleClass}>
+                  Notification Settings
+                </CardTitle>
                 <CardDescription className={cardDescClass}>
                   Configure how you receive notifications
                 </CardDescription>
@@ -607,23 +814,25 @@ function SettingsPage() {
                     }
                   />
                 </div>
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label className={labelClass}>User Activity</Label>
-                    <p className={`text-sm ${mutedTextClass}`}>
-                      Receive notifications for user activities
-                    </p>
+                {role !== "client" && (
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-0.5">
+                      <Label className={labelClass}>User Activity</Label>
+                      <p className={`text-sm ${mutedTextClass}`}>
+                        Receive notifications for user activities
+                      </p>
+                    </div>
+                    <Switch
+                      checked={notificationSettings.userActivity}
+                      onCheckedChange={(checked) =>
+                        setNotificationSettings({
+                          ...notificationSettings,
+                          userActivity: checked,
+                        })
+                      }
+                    />
                   </div>
-                  <Switch
-                    checked={notificationSettings.userActivity}
-                    onCheckedChange={(checked) =>
-                      setNotificationSettings({
-                        ...notificationSettings,
-                        userActivity: checked,
-                      })
-                    }
-                  />
-                </div>
+                )}
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label className={labelClass}>Weekly Reports</Label>
@@ -654,14 +863,18 @@ function SettingsPage() {
           <TabsContent value="appearance" className="space-y-6">
             <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
-                <CardTitle className={cardTitleClass}>Appearance Settings</CardTitle>
+                <CardTitle className={cardTitleClass}>
+                  Appearance Settings
+                </CardTitle>
                 <CardDescription className={cardDescClass}>
                   Customize the appearance and display preferences
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="theme" className={labelClass}>Theme</Label>
+                  <Label htmlFor="theme" className={labelClass}>
+                    Theme
+                  </Label>
                   <Select
                     value={appearanceSettings.theme}
                     onValueChange={(value) =>
@@ -682,7 +895,9 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="language" className={labelClass}>Language</Label>
+                  <Label htmlFor="language" className={labelClass}>
+                    Language
+                  </Label>
                   <Select
                     value={appearanceSettings.language}
                     onValueChange={(value) =>
@@ -704,7 +919,9 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="dateFormat" className={labelClass}>Date Format</Label>
+                  <Label htmlFor="dateFormat" className={labelClass}>
+                    Date Format
+                  </Label>
                   <Select
                     value={appearanceSettings.dateFormat}
                     onValueChange={(value) =>
@@ -714,7 +931,10 @@ function SettingsPage() {
                       })
                     }
                   >
-                    <SelectTrigger id="dateFormat" className={selectTriggerClass}>
+                    <SelectTrigger
+                      id="dateFormat"
+                      className={selectTriggerClass}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className={selectContentClass}>
@@ -725,7 +945,9 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="timeFormat" className={labelClass}>Time Format</Label>
+                  <Label htmlFor="timeFormat" className={labelClass}>
+                    Time Format
+                  </Label>
                   <Select
                     value={appearanceSettings.timeFormat}
                     onValueChange={(value) =>
@@ -735,7 +957,10 @@ function SettingsPage() {
                       })
                     }
                   >
-                    <SelectTrigger id="timeFormat" className={selectTriggerClass}>
+                    <SelectTrigger
+                      id="timeFormat"
+                      className={selectTriggerClass}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className={selectContentClass}>

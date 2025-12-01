@@ -15,9 +15,10 @@ interface ProjectsCardViewProps {
   organisationId?: string | null;
   onPageChange: (page: number) => void;
   onItemsPerPageChange: (itemsPerPage: number) => void;
-  onEdit: (project: Project) => void;
-  onDelete: (project: Project) => void;
+  onEdit?: (project: Project) => void;
+  onDelete?: (project: Project) => void;
   onView: (project: Project) => void;
+  role?: string;
 }
 
 export function ProjectsCardView({
@@ -32,6 +33,7 @@ export function ProjectsCardView({
   onEdit,
   onDelete,
   onView,
+  role,
 }: ProjectsCardViewProps) {
   const isDarkMode = useDarkMode();
   
@@ -66,6 +68,7 @@ export function ProjectsCardView({
             onEdit={onEdit}
             onDelete={onDelete}
             onView={onView}
+            role={role}
           />
         ))}
       </div>

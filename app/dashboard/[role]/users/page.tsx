@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { useDarkMode } from "@/hooks/use-dark-mode";
@@ -20,6 +20,7 @@ import {
   Settings,
   Building2,
   BarChart3,
+  FileText,
 } from "lucide-react";
 import {
   User,
@@ -35,6 +36,8 @@ import {
 
 function UsersPage() {
   const router = useRouter();
+  const params = useParams();
+  const role = params.role as string;
   const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -52,113 +55,198 @@ function UsersPage() {
     name: "",
     email: "",
     phone: "",
-    role: "Admin",
+    role: role === "client" ? "Developer" : "Admin",
     status: "active" as "active" | "inactive",
   });
 
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
-    const role = localStorage.getItem("userRole");
+    const storedRole = localStorage.getItem("userRole");
+    const userEmail = localStorage.getItem("userEmail") || "client@client.com"; // Get current user email
 
-    if (auth !== "true" || role !== "superadmin") {
+    if (auth !== "true" || storedRole !== role) {
       router.push("/login");
     } else {
       setIsAuthenticated(true);
+      // Store user email for filtering
+      if (!localStorage.getItem("userEmail")) {
+        localStorage.setItem("userEmail", userEmail);
+      }
     }
-  }, [router]);
+  }, [router, role]);
 
-  // Sample user data
-  const [users, setUsers] = useState<User[]>([
-    {
-      id: "1",
-      name: "John Doe",
-      email: "john.doe@example.com",
-      phone: "+1 234-567-8900",
-      role: "Admin",
-      status: "active",
-      createdAt: "2024-01-15",
-    },
-    {
-      id: "2",
-      name: "Jane Smith",
-      email: "jane.smith@example.com",
-      phone: "+1 234-567-8901",
-      role: "Client",
-      status: "active",
-      createdAt: "2024-02-20",
-    },
-    {
-      id: "3",
-      name: "Mike Johnson",
-      email: "mike.johnson@example.com",
-      phone: "+1 234-567-8902",
-      role: "Tester",
-      status: "inactive",
-      createdAt: "2024-03-10",
-    },
-    {
-      id: "4",
-      name: "Sarah Williams",
-      email: "sarah.williams@example.com",
-      phone: "+1 234-567-8903",
-      role: "Client",
-      status: "active",
-      createdAt: "2024-03-25",
-    },
-    {
-      id: "5",
-      name: "David Brown",
-      email: "david.brown@example.com",
-      phone: "+1 234-567-8904",
-      role: "Admin",
-      status: "active",
-      createdAt: "2024-04-01",
-    },
-    {
-      id: "6",
-      name: "Emily Davis",
-      email: "emily.davis@example.com",
-      phone: "+1 234-567-8905",
-      role: "Tester",
-      status: "active",
-      createdAt: "2024-04-15",
-    },
-  ]);
+  // Get current user email for filtering
+  const getCurrentUserEmail = () => {
+    return localStorage.getItem("userEmail") || "client@client.com";
+  };
 
-  const menuItems = [
-    {
-      icon: LayoutDashboard,
-      label: "Dashboard",
-      href: "/dashboard/superadmin",
-    },
-    {
-      icon: Users,
-      label: "Users",
-      href: "/dashboard/superadmin/users",
-    },
-    {
-      icon: Building2,
-      label: "Organisation",
-      href: "/dashboard/superadmin/organisation",
-    },
-    {
-      icon: BarChart3,
-      label: "Analytics",
-      href: "/dashboard/superadmin/analytics",
-    },
-    {
-      icon: Settings,
-      label: "Settings",
-      href: "/dashboard/superadmin/settings",
-    },
-  ];
+  // Sample user data - role-based initialization
+  const getInitialUsers = (): User[] => {
+    const currentUserEmail = getCurrentUserEmail();
 
+    if (role === "client") {
+      // For clients, show only developers created by them
+      return [
+        {
+          id: "1",
+          name: "Alex Developer",
+          email: "alex.developer@example.com",
+          phone: "+1 234-567-8900",
+          role: "Developer",
+          status: "active",
+          createdAt: "2024-01-15",
+          createdBy: currentUserEmail,
+        },
+        {
+          id: "2",
+          name: "Sarah Developer",
+          email: "sarah.developer@example.com",
+          phone: "+1 234-567-8901",
+          role: "Developer",
+          status: "active",
+          createdAt: "2024-02-20",
+          createdBy: currentUserEmail,
+        },
+        {
+          id: "3",
+          name: "Mike Developer",
+          email: "mike.developer@example.com",
+          phone: "+1 234-567-8902",
+          role: "Developer",
+          status: "inactive",
+          createdAt: "2024-03-10",
+          createdBy: currentUserEmail,
+        },
+      ];
+    } else {
+      // For superadmin, show all users
+      return [
+        {
+          id: "1",
+          name: "John Doe",
+          email: "john.doe@example.com",
+          phone: "+1 234-567-8900",
+          role: "Admin",
+          status: "active",
+          createdAt: "2024-01-15",
+        },
+        {
+          id: "2",
+          name: "Jane Smith",
+          email: "jane.smith@example.com",
+          phone: "+1 234-567-8901",
+          role: "Client",
+          status: "active",
+          createdAt: "2024-02-20",
+        },
+        {
+          id: "3",
+          name: "Mike Johnson",
+          email: "mike.johnson@example.com",
+          phone: "+1 234-567-8902",
+          role: "Tester",
+          status: "inactive",
+          createdAt: "2024-03-10",
+        },
+        {
+          id: "4",
+          name: "Sarah Williams",
+          email: "sarah.williams@example.com",
+          phone: "+1 234-567-8903",
+          role: "Client",
+          status: "active",
+          createdAt: "2024-03-25",
+        },
+        {
+          id: "5",
+          name: "David Brown",
+          email: "david.brown@example.com",
+          phone: "+1 234-567-8904",
+          role: "Admin",
+          status: "active",
+          createdAt: "2024-04-01",
+        },
+        {
+          id: "6",
+          name: "Emily Davis",
+          email: "emily.davis@example.com",
+          phone: "+1 234-567-8905",
+          role: "Tester",
+          status: "active",
+          createdAt: "2024-04-15",
+        },
+      ];
+    }
+  };
+
+  const [users, setUsers] = useState<User[]>(getInitialUsers());
+
+  // Role-based menu items
+  const getMenuItems = () => {
+    const baseMenuItems = [
+      {
+        icon: LayoutDashboard,
+        label: "Dashboard",
+        href: `/dashboard/${role}`,
+      },
+      {
+        icon: Users,
+        label: "Users",
+        href: `/dashboard/${role}/users`,
+      },
+    ];
+
+    // Add role-specific menu item
+    if (role === "client") {
+      baseMenuItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else {
+      baseMenuItems.push({
+        icon: Building2,
+        label: "Organisation",
+        href: `/dashboard/${role}/organisation`,
+      });
+    }
+
+    // Add common menu items
+    baseMenuItems.push(
+      {
+        icon: BarChart3,
+        label: "Analytics",
+        href: `/dashboard/${role}/analytics`,
+      },
+      {
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      }
+    );
+
+    return baseMenuItems;
+  };
+
+  const menuItems = getMenuItems();
+
+  // Filter users based on role and search
   const filteredUsers = users.filter((user) => {
     const matchesSearch =
       user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.phone.includes(searchQuery);
+
     const matchesRole = selectedRole === "all" || user.role === selectedRole;
+
+    // For client role, only show developers created by them
+    if (role === "client") {
+      const currentUserEmail = getCurrentUserEmail();
+      const isCreatedByClient = user.createdBy === currentUserEmail;
+      return matchesSearch && matchesRole && isCreatedByClient;
+    }
+
+    // For superadmin, show all users
     return matchesSearch && matchesRole;
   });
 
@@ -230,6 +318,7 @@ function UsersPage() {
       });
     } else {
       // Add new user
+      const currentUserEmail = getCurrentUserEmail();
       const newUser: User = {
         id: `${users.length + 1}`,
         name: formData.name,
@@ -238,6 +327,7 @@ function UsersPage() {
         role: formData.role,
         status: formData.status,
         createdAt: new Date().toISOString().split("T")[0],
+        createdBy: role === "client" ? currentUserEmail : undefined,
       };
 
       setUsers([...users, newUser]);
@@ -251,7 +341,7 @@ function UsersPage() {
       name: "",
       email: "",
       phone: "",
-      role: "Admin",
+      role: role === "client" ? "Developer" : "Admin",
       status: "active",
     });
     setEditingId(null);
@@ -266,7 +356,7 @@ function UsersPage() {
         name: "",
         email: "",
         phone: "",
-        role: "Admin",
+        role: role === "client" ? "Developer" : "Admin",
         status: "active",
       });
       setEditingId(null);
@@ -279,7 +369,7 @@ function UsersPage() {
       name: "",
       email: "",
       phone: "",
-      role: "Admin",
+      role: role === "client" ? "Developer" : "Admin",
       status: "active",
     });
     setDialogOpen(true);
@@ -293,14 +383,14 @@ function UsersPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList
-          className={isDarkMode ? "text-[#e5e5e5]" : ""}
-        >
+        <BreadcrumbList className={isDarkMode ? "text-[#e5e5e5]" : ""}>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link
-                href="/dashboard/superadmin"
-                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                href={`/dashboard/${role}`}
+                className={
+                  isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""
+                }
               >
                 Dashboard
               </Link>
@@ -308,9 +398,7 @@ function UsersPage() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage
-              className={isDarkMode ? "text-[#f5f5f5]" : ""}
-            >
+            <BreadcrumbPage className={isDarkMode ? "text-[#f5f5f5]" : ""}>
               Users
             </BreadcrumbPage>
           </BreadcrumbItem>
@@ -328,16 +416,17 @@ function UsersPage() {
         onSearchChange={setSearchQuery}
         selectedRole={selectedRole}
         onRoleChange={setSelectedRole}
+        userRole={role}
       />
 
       {/* Users View */}
       {viewMode === "cards" ? (
         <UsersCardView
           users={paginatedUsers}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              itemsPerPage={itemsPerPage}
-              totalItems={filteredUsers.length}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          itemsPerPage={itemsPerPage}
+          totalItems={filteredUsers.length}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
           onEdit={handleEdit}
@@ -347,16 +436,16 @@ function UsersPage() {
       ) : (
         <UsersTableView
           users={paginatedUsers}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                itemsPerPage={itemsPerPage}
-                totalItems={filteredUsers.length}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          itemsPerPage={itemsPerPage}
+          totalItems={filteredUsers.length}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
           onEdit={handleEdit}
           onDelete={handleDeleteClick}
           onView={handleViewUser}
-              />
+        />
       )}
 
       {/* Add/Edit User Dialog */}
@@ -367,6 +456,7 @@ function UsersPage() {
         onFormDataChange={setFormData}
         editingId={editingId}
         onSubmit={handleSubmit}
+        userRole={role}
       />
 
       {/* View User Dialog */}

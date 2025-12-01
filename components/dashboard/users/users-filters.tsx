@@ -11,6 +11,7 @@ interface UsersFiltersProps {
   onSearchChange: (query: string) => void;
   selectedRole: string;
   onRoleChange: (role: string) => void;
+  userRole?: string; // Current user's role (client or superadmin)
 }
 
 export function UsersFilters({
@@ -18,8 +19,31 @@ export function UsersFilters({
   onSearchChange,
   selectedRole,
   onRoleChange,
+  userRole,
 }: UsersFiltersProps) {
   const isDarkMode = useDarkMode();
+  
+  // Role-based filter options
+  const getRoleFilters = () => {
+    if (userRole === "client") {
+      // Clients can only see Developers
+      return [
+        { value: "all", label: "All" },
+        { value: "Developer", label: "Developer" },
+      ];
+    } else {
+      // Superadmin can see all roles
+      return [
+        { value: "all", label: "All" },
+        { value: "Admin", label: "Admin" },
+        { value: "Client", label: "Client" },
+        { value: "Tester", label: "Tester" },
+        { value: "Developer", label: "Developer" },
+      ];
+    }
+  };
+
+  const roleFilters = getRoleFilters();
   
   return (
     <Card
@@ -46,31 +70,16 @@ export function UsersFilters({
               }`}
             />
           </div>
-          <div className="flex gap-2">
-            <Button
-              variant={selectedRole === "all" ? "dark" : "outline"}
-              onClick={() => onRoleChange("all")}
-            >
-              All
-            </Button>
-            <Button
-              variant={selectedRole === "Admin" ? "dark" : "outline"}
-              onClick={() => onRoleChange("Admin")}
-            >
-              Admin
-            </Button>
-            <Button
-              variant={selectedRole === "Client" ? "dark" : "outline"}
-              onClick={() => onRoleChange("Client")}
-            >
-              Client
-            </Button>
-            <Button
-              variant={selectedRole === "Tester" ? "dark" : "outline"}
-              onClick={() => onRoleChange("Tester")}
-            >
-              Tester
-            </Button>
+          <div className="flex gap-2 flex-wrap">
+            {roleFilters.map((filter) => (
+              <Button
+                key={filter.value}
+                variant={selectedRole === filter.value ? "dark" : "outline"}
+                onClick={() => onRoleChange(filter.value)}
+              >
+                {filter.label}
+              </Button>
+            ))}
           </div>
         </div>
       </CardContent>

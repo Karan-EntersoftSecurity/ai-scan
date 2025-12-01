@@ -13,6 +13,7 @@ export interface Project {
   assignTester: string;
   reviewer: string;
   client: string;
+  clientEmail?: string; // Email of the client who owns this project
   targetUrl: string;
   testingType: string;
   technology: string;

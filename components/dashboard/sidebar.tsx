@@ -31,6 +31,7 @@ export function Sidebar({
 
   const [userName, setUserName] = useState("John Doe");
   const [userRole, setUserRole] = useState("");
+  const [userRoleKey, setUserRoleKey] = useState("superadmin"); // Store the role key for routing
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   // Load dark mode preference from localStorage and sync with header
@@ -75,6 +76,7 @@ export function Sidebar({
       }
 
       if (storedRole) {
+        setUserRoleKey(storedRole); // Store the role key for routing
         const roleMapping: { [key: string]: string } = {
           superadmin: "Super Admin",
           admin: "Admin",
@@ -125,12 +127,22 @@ export function Sidebar({
     // Exact match only
     if (normalizedPathname === normalizedHref) return true;
 
-    // Keep Organisation tab active when organisationId is present
+    // Keep Organisation tab active when organisationId is present (for superadmin)
     if (
       item.label === "Organisation" &&
-      item.href === "/dashboard/superadmin/organisation" &&
+      item.href?.includes("/organisation") &&
       organisationId &&
-      pathname?.includes("/dashboard/superadmin/projects")
+      pathname?.includes("/projects")
+    ) {
+      return true;
+    }
+
+    // Keep Projects tab active when on vulnerability or checklist pages
+    if (
+      item.label === "Projects" &&
+      item.href?.includes("/projects") &&
+      (pathname?.includes("/projects/vulnerability") || 
+       pathname?.includes("/projects/checklist"))
     ) {
       return true;
     }
@@ -224,7 +236,7 @@ export function Sidebar({
           isDarkMode ? "border-[#262626]" : "border-gray-300"
         }`}
       >
-        <Link href="/dashboard/superadmin/profile">
+        <Link href={`/dashboard/${userRoleKey}/profile`}>
           <div
             className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer ${
               isProfilePage

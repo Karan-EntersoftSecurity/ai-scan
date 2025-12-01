@@ -71,6 +71,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
 
   const [userName, setUserName] = useState("John Doe");
   const [userRole, setUserRole] = useState("");
+  const [userRoleKey, setUserRoleKey] = useState("superadmin"); // Store the role key for routing
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   useEffect(() => {
@@ -103,6 +104,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       }
 
       if (storedRole) {
+        setUserRoleKey(storedRole); // Store the role key for routing
         const roleMapping: { [key: string]: string } = {
           superadmin: "Super Admin",
           admin: "Admin",
@@ -553,7 +555,7 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                 </div>
                 <div className="p-2">
                   <Link
-                    href="/dashboard/superadmin/profile"
+                    href={`/dashboard/${userRoleKey}/profile`}
                     onClick={() => setProfileOpen(false)}
                   >
                     <Button

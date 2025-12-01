@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useDarkMode } from "@/hooks/use-dark-mode";
 import {
   Card,
@@ -32,6 +32,10 @@ import {
   Clock,
   CheckCircle,
   XCircle,
+  AlertTriangle,
+  Shield,
+  FolderOpen,
+  FileText,
 } from "lucide-react";
 import {
   Area,
@@ -44,81 +48,143 @@ import {
   Legend,
 } from "recharts";
 
-function SuperAdminDashboard() {
+function DashboardPage() {
   const router = useRouter();
+  const params = useParams();
+  const role = params.role as string;
   const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     // Check authentication
     const auth = localStorage.getItem("isAuthenticated");
-    const role = localStorage.getItem("userRole");
+    const storedRole = localStorage.getItem("userRole");
 
-    if (auth !== "true" || role !== "superadmin") {
+    if (auth !== "true" || storedRole !== role) {
       router.push("/login");
     } else {
       setIsAuthenticated(true);
     }
-  }, [router]);
+  }, [router, role]);
 
-  const stats = [
-    {
-      title: "Open",
-      value: "25",
-      change: "+0%",
-      changeType: "increase",
-      icon: Circle,
-    },
-    {
-      title: "Closed",
-      value: "15",
-      change: "+0%",
-      changeType: "increase",
-      icon: Clock,
-    },
-    {
-      title: "Active Projects",
-      value: "20",
-      change: "+0%",
-      changeType: "increase",
-      icon: CheckCircle,
-    },
-    {
-      title: "Organisations",
-      value: "34",
-      change: "+0%",
-      changeType: "increase",
-      icon: XCircle,
-    },
-  ];
+  // Role-based stats
+  const getStats = () => {
+    if (role === "client") {
+      return [
+        {
+          title: "Active Projects",
+          value: "12",
+          change: "+2%",
+          changeType: "increase" as const,
+          icon: FolderOpen,
+        },
+        {
+          title: "Closed Projects",
+          value: "8",
+          change: "+1%",
+          changeType: "increase" as const,
+          icon: CheckCircle,
+        },
+        {
+          title: "Total Vulnerabilities",
+          value: "156",
+          change: "-5%",
+          changeType: "decrease" as const,
+          icon: AlertTriangle,
+        },
+        {
+          title: "Resolved Vulnerabilities",
+          value: "98",
+          change: "+8%",
+          changeType: "increase" as const,
+          icon: Shield,
+        },
+      ];
+    } else {
+      // Superadmin stats
+      return [
+        {
+          title: "Open",
+          value: "25",
+          change: "+0%",
+          changeType: "increase" as const,
+          icon: Circle,
+        },
+        {
+          title: "Closed",
+          value: "15",
+          change: "+0%",
+          changeType: "increase" as const,
+          icon: Clock,
+        },
+        {
+          title: "Active Projects",
+          value: "20",
+          change: "+0%",
+          changeType: "increase" as const,
+          icon: CheckCircle,
+        },
+        {
+          title: "Organisations",
+          value: "34",
+          change: "+0%",
+          changeType: "increase" as const,
+          icon: XCircle,
+        },
+      ];
+    }
+  };
 
-  const menuItems = [
-    {
-      icon: LayoutDashboard,
-      label: "Dashboard",
-      href: "/dashboard/superadmin",
-    },
-    {
-      icon: Users,
-      label: "Users",
-      href: "/dashboard/superadmin/users",
-    },
-    {
-      icon: Building2,
-      label: "Organisation",
-      href: "/dashboard/superadmin/organisation",
-    },
-    {
-      icon: BarChart3,
-      label: "Analytics",
-      href: "/dashboard/superadmin/analytics",
-    },
-    {
-      icon: Settings,
-      label: "Settings",
-      href: "/dashboard/superadmin/settings",
-    },
-  ];
+  const stats = getStats();
+
+  // Role-based menu items
+  const getMenuItems = () => {
+    const baseMenuItems = [
+      {
+        icon: LayoutDashboard,
+        label: "Dashboard",
+        href: `/dashboard/${role}`,
+      },
+      {
+        icon: Users,
+        label: "Users",
+        href: `/dashboard/${role}/users`,
+      },
+    ];
+
+    // Add role-specific menu item
+    if (role === "client") {
+      baseMenuItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else {
+      baseMenuItems.push({
+        icon: Building2,
+        label: "Organisation",
+        href: `/dashboard/${role}/organisation`,
+      });
+    }
+
+    // Add common menu items
+    baseMenuItems.push(
+      {
+        icon: BarChart3,
+        label: "Analytics",
+        href: `/dashboard/${role}/analytics`,
+      },
+      {
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      }
+    );
+
+    return baseMenuItems;
+  };
+
+  const menuItems = getMenuItems();
 
   const recentActivities = [
     {
@@ -213,6 +279,15 @@ function SuperAdminDashboard() {
     info: { label: "Info", color: "#cccccc" },
   };
 
+  // Get dashboard title based on role
+  const getDashboardTitle = () => {
+    const roleMapping: { [key: string]: string } = {
+      superadmin: "Admin Dashboard",
+      client: "Client Dashboard",
+    };
+    return roleMapping[role] || "Dashboard";
+  };
+
   if (!isAuthenticated) {
     return null;
   }
@@ -225,11 +300,9 @@ function SuperAdminDashboard() {
             isDarkMode ? "text-[#f5f5f5]" : ""
           }`}
         >
-          Admin Dashboard
+          {getDashboardTitle()}
         </h2>
-        <p
-          className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
-        >
+        <p className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}>
           Welcome back! Here's what's happening with your system today.
         </p>
       </div>
@@ -242,9 +315,7 @@ function SuperAdminDashboard() {
             <Card
               key={index}
               className={
-                isDarkMode
-                  ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                  : ""
+                isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
               }
             >
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -261,9 +332,7 @@ function SuperAdminDashboard() {
                   }`}
                 >
                   <Icon
-                    className={`h-4 w-4 ${
-                      isDarkMode ? "text-[#a3a3a3]" : ""
-                    }`}
+                    className={`h-4 w-4 ${isDarkMode ? "text-[#a3a3a3]" : ""}`}
                   />
                 </div>
               </CardHeader>
@@ -315,9 +384,7 @@ function SuperAdminDashboard() {
           <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
             Status Overview
           </CardTitle>
-          <CardDescription
-            className={isDarkMode ? "text-[#e5e5e5]" : ""}
-          >
+          <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
             Open, In Progress, and Closed trends over time
           </CardDescription>
         </CardHeader>
@@ -479,9 +546,7 @@ function SuperAdminDashboard() {
                     <Avatar>
                       <AvatarFallback
                         className={
-                          isDarkMode
-                            ? "bg-[#262626] text-[#f5f5f5]"
-                            : ""
+                          isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : ""
                         }
                       >
                         {activity.user
@@ -511,9 +576,7 @@ function SuperAdminDashboard() {
                   </div>
                   {idx !== recentActivities.length - 1 && (
                     <Separator
-                      className={`mt-4 ${
-                        isDarkMode ? "bg-[#262626]" : ""
-                      }`}
+                      className={`mt-4 ${isDarkMode ? "bg-[#262626]" : ""}`}
                     />
                   )}
                 </div>
@@ -537,34 +600,34 @@ function SuperAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-4">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push("/dashboard/superadmin/users")}
+                onClick={() => router.push(`/dashboard/${role}/users`)}
               >
                 <Users className="h-6 w-6 mb-2" />
                 Manage Users
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push("/dashboard/superadmin/organisation")}
+                onClick={() => router.push(`/dashboard/${role}/organisation`)}
               >
                 <Building2 className="h-6 w-6 mb-2" />
                 Create Organisation
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push("/dashboard/superadmin/analytics")}
+                onClick={() => router.push(`/dashboard/${role}/analytics`)}
               >
                 <BarChart3 className="h-6 w-6 mb-2" />
                 View Reports
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push("/dashboard/superadmin/settings")}
+                onClick={() => router.push(`/dashboard/${role}/settings`)}
               >
                 <Settings className="h-6 w-6 mb-2" />
                 Settings
@@ -577,4 +640,4 @@ function SuperAdminDashboard() {
   );
 }
 
-export default SuperAdminDashboard;
+export default DashboardPage;

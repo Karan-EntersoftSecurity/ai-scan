@@ -6,7 +6,11 @@ export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, ...props }, ref) => {
+  ({ className, type, value, onChange, ...props }, ref) => {
+    // Ensure value is always defined if onChange is provided (controlled input)
+    // This prevents the "controlled to uncontrolled" warning when value becomes undefined or null
+    const controlledValue = onChange && (value === undefined || value === null) ? "" : value;
+    
     return (
       <input
         type={type}
@@ -16,6 +20,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         ref={ref}
         {...props}
+        value={controlledValue}
+        onChange={onChange}
       />
     )
   }

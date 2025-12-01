@@ -29,19 +29,30 @@ export default function LoginPage() {
     setError("");
     setIsLoading(true);
 
-    // Dummy login validation
+    // Dummy login validation - Role-based access
+    let userRole = "";
+    let redirectPath = "";
+
     if (
       email === "superadmin@superadmin.com" &&
       password === "Superadmin@1234"
     ) {
-      // Store login state (in a real app, you'd use proper auth)
-      localStorage.setItem("userRole", "superadmin");
-      localStorage.setItem("isAuthenticated", "true");
-      router.push("/dashboard/superadmin");
+      userRole = "superadmin";
+      redirectPath = "/dashboard/superadmin";
+    } else if (email === "client@client.com" && password === "Client@1234") {
+      userRole = "client";
+      redirectPath = "/dashboard/client";
     } else {
       setError("Invalid email or password");
       setIsLoading(false);
+      return;
     }
+
+    // Store login state (in a real app, you'd use proper auth)
+    localStorage.setItem("userRole", userRole);
+    localStorage.setItem("userEmail", email);
+    localStorage.setItem("isAuthenticated", "true");
+    router.push(redirectPath);
   };
 
   return (
@@ -156,14 +167,26 @@ export default function LoginPage() {
           </div>
           <div className="w-full p-4 bg-muted rounded-md">
             <p className="text-xs font-semibold mb-2">Demo Credentials:</p>
-            <div className="text-xs space-y-1">
-              <p>
-                <span className="font-medium">Email:</span>{" "}
-                superadmin@superadmin.com
-              </p>
-              <p>
-                <span className="font-medium">Password:</span> Superadmin@1234
-              </p>
+            <div className="text-xs space-y-2">
+              <div>
+                <p className="font-semibold mb-1">Super Admin:</p>
+                <p>
+                  <span className="font-medium">Email:</span>{" "}
+                  superadmin@superadmin.com
+                </p>
+                <p>
+                  <span className="font-medium">Password:</span> Superadmin@1234
+                </p>
+              </div>
+              <div className="pt-2 border-t border-border">
+                <p className="font-semibold mb-1">Client:</p>
+                <p>
+                  <span className="font-medium">Email:</span> client@client.com
+                </p>
+                <p>
+                  <span className="font-medium">Password:</span> Client@1234
+                </p>
+              </div>
             </div>
           </div>
         </CardFooter>

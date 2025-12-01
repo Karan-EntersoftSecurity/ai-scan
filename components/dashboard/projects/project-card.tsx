@@ -34,9 +34,10 @@ import { useDarkMode } from "@/hooks/use-dark-mode";
 interface ProjectCardProps {
   project: Project;
   organisationId?: string | null;
-  onEdit: (project: Project) => void;
-  onDelete: (project: Project) => void;
+  onEdit?: (project: Project) => void;
+  onDelete?: (project: Project) => void;
   onView: (project: Project) => void;
+  role?: string;
 }
 
 export function ProjectCard({
@@ -45,47 +46,54 @@ export function ProjectCard({
   onEdit,
   onDelete,
   onView,
+  role,
 }: ProjectCardProps) {
   const isDarkMode = useDarkMode();
-  
+
   return (
     <Card
-      className={`flex flex-col hover:shadow-lg transition-shadow duration-200 border-2 ${
-        isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+      className={`flex flex-col hover:shadow-xl transition-all duration-300 border ${
+        isDarkMode
+          ? "bg-[#171717] border-[#262626] text-[#e5e5e5] hover:border-[#404040]"
+          : "bg-white border-gray-200 hover:border-gray-300 shadow-sm"
       }`}
     >
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 flex-1 min-w-0">
+      <CardHeader className="pb-4">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-4 flex-1 min-w-0">
             <div
-              className={`h-14 w-14 rounded-lg flex items-center justify-center shrink-0 ${
-                isDarkMode ? "bg-[#262626]" : "bg-foreground"
+              className={`h-12 w-12 rounded-lg flex items-center justify-center shrink-0 ${
+                isDarkMode ? "bg-[#262626]" : "bg-gray-100"
               }`}
             >
               <FolderKanban
-                className={`h-7 w-7 ${
-                  isDarkMode ? "text-[#f5f5f5]" : "text-background"
+                className={`h-6 w-6 ${
+                  isDarkMode ? "text-[#f5f5f5]" : "text-gray-700"
                 }`}
               />
             </div>
             <div className="flex-1 min-w-0">
               <Link
-                href={`/dashboard/superadmin/projects/vulnerability?projectId=${
-                  project.id
-                }${organisationId ? `&organisationId=${organisationId}` : ""}`}
-                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                href={`/dashboard/${
+                  role || "superadmin"
+                }/projects/vulnerability?projectId=${project.id}${
+                  organisationId ? `&organisationId=${organisationId}` : ""
+                }`}
+                className="block"
               >
                 <CardTitle
-                  className={`text-lg font-bold line-clamp-1 hover:underline cursor-pointer ${
-                    isDarkMode ? "text-[#f5f5f5]" : ""
+                  className={`text-xl font-bold mb-1 hover:underline transition-colors ${
+                    isDarkMode
+                      ? "text-[#f5f5f5] hover:text-white"
+                      : "text-gray-900 hover:text-gray-700"
                   }`}
                 >
                   {project.name}
                 </CardTitle>
               </Link>
               <CardDescription
-                className={`mt-0.5 text-xs ${
-                  isDarkMode ? "text-[#737373]" : ""
+                className={`text-sm mt-0 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
                 }`}
               >
                 ID: {project.id}
@@ -100,7 +108,7 @@ export function ProjectCard({
                 className={`h-8 w-8 shrink-0 ${
                   isDarkMode
                     ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                    : ""
+                    : "text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                 }`}
               >
                 <MoreVertical className="h-4 w-4" />
@@ -108,213 +116,218 @@ export function ProjectCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="end"
-              className={isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-neutral-300"}
+              className={
+                isDarkMode
+                  ? "bg-[#171717] border-[#262626]"
+                  : "bg-white border-gray-200"
+              }
             >
+              {onEdit && (
+                <DropdownMenuItem
+                  className={
+                    isDarkMode
+                      ? "text-[#e5e5e5] hover:bg-[#262626]"
+                      : "hover:bg-gray-100"
+                  }
+                  onClick={() => onEdit(project)}
+                >
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem
                 className={
                   isDarkMode
                     ? "text-[#e5e5e5] hover:bg-[#262626]"
-                    : "bg-accent hover:bg-neutral-200"
-                }
-                onClick={() => onEdit(project)}
-              >
-                <Edit className="mr-2 h-4 w-4" />
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className={
-                  isDarkMode
-                    ? "text-[#e5e5e5] hover:bg-[#262626]"
-                    : "hover:bg-neutral-200"
+                    : "hover:bg-gray-100"
                 }
                 onClick={() => onView(project)}
               >
                 <Eye className="mr-2 h-4 w-4" />
                 View Details
               </DropdownMenuItem>
-              <DropdownMenuItem
-                className={
-                  isDarkMode
-                    ? "text-[#e5e5e5] hover:bg-[#262626]"
-                    : "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus:bg-destructive focus:text-destructive-foreground hover:bg-neutral-200"
-                }
-                onClick={() => onDelete(project)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete
-              </DropdownMenuItem>
+              {onDelete && (
+                <DropdownMenuItem
+                  className={
+                    isDarkMode
+                      ? "text-[#e5e5e5] hover:bg-[#262626]"
+                      : "text-red-600 hover:bg-red-50 focus:bg-red-50"
+                  }
+                  onClick={() => onDelete(project)}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <div className="flex items-center gap-2 mt-3 flex-wrap">
+        <div className="flex items-center gap-2 mt-4 flex-wrap">
           <Badge
             variant={getStatusBadgeVariant(project.status)}
-            className="text-xs"
+            className="text-xs font-medium px-2 py-0.5"
           >
             {project.status}
           </Badge>
           <Badge
             variant={getPriorityBadgeVariant(project.priority)}
-            className="text-xs"
+            className="text-xs font-medium px-2 py-0.5"
           >
             {project.priority}
           </Badge>
           {project.projectType && (
-            <Badge variant="outline" className="text-xs">
+            <Badge
+              variant="outline"
+              className={`text-xs font-medium px-2 py-0.5 ${
+                isDarkMode
+                  ? "border-[#404040] text-[#e5e5e5]"
+                  : "border-gray-300 text-gray-700"
+              }`}
+            >
               {project.projectType}
             </Badge>
           )}
-          <Badge variant="outline" className="text-xs">
-            {project.testingType || "N/A"}
-          </Badge>
+          {project.testingType && (
+            <Badge
+              variant="outline"
+              className={`text-xs font-medium px-2 py-0.5 ${
+                isDarkMode
+                  ? "border-[#404040] text-[#e5e5e5]"
+                  : "border-gray-300 text-gray-700"
+              }`}
+            >
+              {project.testingType}
+            </Badge>
+          )}
         </div>
       </CardHeader>
-      <CardContent className="flex-1 space-y-4 pt-0">
-        <div
-          className={`rounded-md ${
-            isDarkMode ? "bg-[#262626]" : "bg-accent/30"
-          }`}
-        >
+      <CardContent className="flex-1 space-y-5 pt-0">
+        {/* Description */}
+        <div>
           <p
-            className={`text-sm line-clamp-2 leading-relaxed ${
-              isDarkMode ? "text-[#e5e5e5]" : "text-foreground"
+            className={`text-sm leading-relaxed ${
+              isDarkMode ? "text-[#e5e5e5]" : "text-gray-700"
             }`}
           >
-            {project.description}
+            {project.description || "No description available"}
           </p>
         </div>
 
-        {!organisationId && (
-          <div
-            className={`flex items-center gap-2 p-2 rounded-md ${
-              isDarkMode ? "bg-[#262626]" : "bg-accent/20"
-            }`}
-          >
+        {/* Organisation */}
+        {!organisationId && project.organisationName && (
+          <div className="flex items-center gap-3">
             <Building2
               className={`h-4 w-4 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
               }`}
             />
-            <span
-              className={`text-xs uppercase tracking-wide ${
-                isDarkMode ? "text-[#737373]" : "text-muted-foreground"
-              }`}
-            >
-              Organisation:
-            </span>
-            <span
-              className={`text-sm font-medium truncate ${
-                isDarkMode ? "text-[#e5e5e5]" : ""
-              }`}
-            >
-              {project.organisationName}
-            </span>
+            <div className="flex-1 min-w-0">
+              <span
+                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
+                }`}
+              >
+                Organisation
+              </span>
+              <span
+                className={`text-sm font-medium truncate block ${
+                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
+                }`}
+              >
+                {project.organisationName}
+              </span>
+            </div>
           </div>
         )}
 
-        <div className="">
-          <div
-            className={`flex items-center gap-2 p-2 rounded-md ${
-              isDarkMode ? "bg-[#262626]" : "bg-accent/20"
-            }`}
-          >
+        {/* Team Information */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
             <User
               className={`h-4 w-4 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
               }`}
             />
             <div className="flex-1 min-w-0">
               <span
-                className={`text-xs uppercase tracking-wide ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
                 }`}
               >
-                Manager:
+                Manager
               </span>
               <p
                 className={`text-sm font-medium truncate ${
-                  isDarkMode ? "text-[#e5e5e5]" : ""
+                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
                 }`}
               >
-                {project.projectManager}
+                {project.projectManager || "N/A"}
               </p>
             </div>
           </div>
-          <div
-            className={`flex items-center gap-2 p-2 rounded-md ${
-              isDarkMode ? "bg-[#262626]" : "bg-accent/20"
-            }`}
-          >
+          <div className="flex items-center gap-3">
             <User
               className={`h-4 w-4 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
               }`}
             />
             <div className="flex-1 min-w-0">
               <span
-                className={`text-xs uppercase tracking-wide ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
                 }`}
               >
-                Tester:
+                Tester
               </span>
               <p
                 className={`text-sm font-medium truncate ${
-                  isDarkMode ? "text-[#e5e5e5]" : ""
+                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
                 }`}
               >
-                {project.assignTester || "N/A"}
+                {project.assignTester?.replace("@", "") || "N/A"}
               </p>
             </div>
           </div>
-          <div
-            className={`flex items-center gap-2 p-2 rounded-md ${
-              isDarkMode ? "bg-[#262626]" : "bg-accent/20"
-            }`}
-          >
+          <div className="flex items-center gap-3">
             <User
               className={`h-4 w-4 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
               }`}
             />
             <div className="flex-1 min-w-0">
               <span
-                className={`text-xs uppercase tracking-wide ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
                 }`}
               >
-                Reviewer:
+                Reviewer
               </span>
               <p
                 className={`text-sm font-medium truncate ${
-                  isDarkMode ? "text-[#e5e5e5]" : ""
+                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
                 }`}
               >
-                {project.reviewer || "N/A"}
+                {project.reviewer?.replace("@", "") || "N/A"}
               </p>
             </div>
           </div>
-          <div
-            className={`flex items-center gap-2 p-2 rounded-md ${
-              isDarkMode ? "bg-[#262626]" : "bg-accent/20"
-            }`}
-          >
+          <div className="flex items-center gap-3">
             <User
               className={`h-4 w-4 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
               }`}
             />
             <div className="flex-1 min-w-0">
               <span
-                className={`text-xs uppercase tracking-wide ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
                 }`}
               >
-                Client:
+                Client
               </span>
               <p
                 className={`text-sm font-medium truncate ${
-                  isDarkMode ? "text-[#e5e5e5]" : ""
+                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
                 }`}
               >
                 {project.client || "N/A"}
@@ -323,27 +336,24 @@ export function ProjectCard({
           </div>
         </div>
 
-        <div
-          className={`flex items-start gap-2 p-2 rounded-md ${
-            isDarkMode ? "bg-[#262626]" : "bg-accent/20"
-          }`}
-        >
+        {/* Target URL */}
+        <div className="flex items-start gap-3">
           <Globe
             className={`h-4 w-4 shrink-0 mt-0.5 ${
-              isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
             }`}
           />
           <div className="flex-1 min-w-0">
             <span
-              className={`text-xs uppercase tracking-wide ${
-                isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+              className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                isDarkMode ? "text-[#737373]" : "text-gray-500"
               }`}
             >
-              Target:
+              Target
             </span>
             <p
               className={`text-sm font-medium break-all ${
-                isDarkMode ? "text-[#e5e5e5]" : ""
+                isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
               }`}
             >
               {project.targetUrl || "N/A"}
@@ -351,28 +361,29 @@ export function ProjectCard({
           </div>
         </div>
 
+        {/* Dates */}
         <div
-          className={`grid grid-cols-2 gap-2 pt-2 border-t ${
-            isDarkMode ? "border-[#262626]" : ""
+          className={`grid grid-cols-2 gap-4 pt-4 border-t ${
+            isDarkMode ? "border-[#262626]" : "border-gray-200"
           }`}
         >
           <div className="flex items-center gap-2">
             <Calendar
-              className={`h-3.5 w-3.5 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              className={`h-4 w-4 shrink-0 ${
+                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
               }`}
             />
             <div className="flex-1 min-w-0">
               <span
-                className={`text-xs block ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
                 }`}
               >
                 Start
               </span>
               <span
-                className={`text-xs font-medium truncate ${
-                  isDarkMode ? "text-[#e5e5e5]" : ""
+                className={`text-sm font-medium ${
+                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
                 }`}
               >
                 {new Date(project.startDate).toLocaleDateString("en-US", {
@@ -384,21 +395,21 @@ export function ProjectCard({
           </div>
           <div className="flex items-center gap-2">
             <Calendar
-              className={`h-3.5 w-3.5 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              className={`h-4 w-4 shrink-0 ${
+                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
               }`}
             />
             <div className="flex-1 min-w-0">
               <span
-                className={`text-xs block ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                  isDarkMode ? "text-[#737373]" : "text-gray-500"
                 }`}
               >
                 End
               </span>
               <span
-                className={`text-xs font-medium truncate ${
-                  isDarkMode ? "text-[#e5e5e5]" : ""
+                className={`text-sm font-medium ${
+                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
                 }`}
               >
                 {new Date(project.endDate).toLocaleDateString("en-US", {
@@ -413,4 +424,3 @@ export function ProjectCard({
     </Card>
   );
 }
-

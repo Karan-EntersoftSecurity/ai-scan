@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { useDarkMode } from "@/hooks/use-dark-mode";
@@ -35,6 +35,8 @@ import {
 
 function OrganisationPage() {
   const router = useRouter();
+  const params = useParams();
+  const role = params?.role as string;
   const isDarkMode = useDarkMode();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -70,14 +72,17 @@ function OrganisationPage() {
 
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
-    const role = localStorage.getItem("userRole");
+    const userRole = localStorage.getItem("userRole");
 
-    if (auth !== "true" || role !== "superadmin") {
+    // Organisation page is only accessible to superadmin
+    if (auth !== "true" || !userRole || userRole !== "superadmin") {
       router.push("/login");
+    } else if (userRole !== role) {
+      router.push(`/dashboard/${userRole}`);
     } else {
       setIsAuthenticated(true);
     }
-  }, [router]);
+  }, [router, role]);
 
   // Sample organisation data
   const [organisations, setOrganisations] = useState<Organisation[]>([
@@ -142,27 +147,27 @@ function OrganisationPage() {
     {
       icon: LayoutDashboard,
       label: "Dashboard",
-      href: "/dashboard/superadmin",
+      href: `/dashboard/${role}`,
     },
     {
       icon: Users,
       label: "Users",
-      href: "/dashboard/superadmin/users",
+      href: `/dashboard/${role}/users`,
     },
     {
       icon: Building2,
       label: "Organisation",
-      href: "/dashboard/superadmin/organisation",
+      href: `/dashboard/${role}/organisation`,
     },
     {
       icon: BarChart3,
       label: "Analytics",
-      href: "/dashboard/superadmin/analytics",
+      href: `/dashboard/${role}/analytics`,
     },
     {
       icon: Settings,
       label: "Settings",
-      href: "/dashboard/superadmin/settings",
+      href: `/dashboard/${role}/settings`,
     },
   ];
 
@@ -339,7 +344,7 @@ function OrganisationPage() {
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link
-                href="/dashboard/superadmin"
+                href={`/dashboard/${role}`}
                 className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
               >
                 Dashboard

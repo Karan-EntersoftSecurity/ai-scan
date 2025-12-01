@@ -47,9 +47,10 @@ interface ProjectsTableViewProps {
   organisationId?: string | null;
   onPageChange: (page: number) => void;
   onItemsPerPageChange: (itemsPerPage: number) => void;
-  onEdit: (project: Project) => void;
-  onDelete: (project: Project) => void;
+  onEdit?: (project: Project) => void;
+  onDelete?: (project: Project) => void;
   onView: (project: Project) => void;
+  role?: string;
 }
 
 export function ProjectsTableView({
@@ -64,6 +65,7 @@ export function ProjectsTableView({
   onEdit,
   onDelete,
   onView,
+  role,
 }: ProjectsTableViewProps) {
   const isDarkMode = useDarkMode();
   
@@ -131,7 +133,7 @@ export function ProjectsTableView({
               >
                 <TableCell className={isDarkMode ? "text-[#e5e5e5]" : ""}>
                   <Link
-                    href={`/dashboard/superadmin/projects/vulnerability?projectId=${
+                    href={`/dashboard/${role || "superadmin"}/projects/vulnerability?projectId=${
                       project.id
                     }${organisationId ? `&organisationId=${organisationId}` : ""}`}
                     className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
@@ -230,17 +232,19 @@ export function ProjectsTableView({
                       align="end"
                       className={isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-neutral-300"}
                     >
-                      <DropdownMenuItem
-                        className={
-                          isDarkMode
-                            ? "text-[#e5e5e5] hover:bg-[#262626]"
-                            : "bg-accent hover:bg-accent/80"
-                        }
-                        onClick={() => onEdit(project)}
-                      >
-                        <Edit className="mr-2 h-4 w-4" />
-                        Edit
-                      </DropdownMenuItem>
+                      {onEdit && (
+                        <DropdownMenuItem
+                          className={
+                            isDarkMode
+                              ? "text-[#e5e5e5] hover:bg-[#262626]"
+                              : "bg-accent hover:bg-accent/80"
+                          }
+                          onClick={() => onEdit(project)}
+                        >
+                          <Edit className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem
                         className={
                           isDarkMode
@@ -252,17 +256,19 @@ export function ProjectsTableView({
                         <Eye className="mr-2 h-4 w-4" />
                         View Project Details
                       </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className={
-                          isDarkMode
-                            ? "text-[#e5e5e5] hover:bg-[#262626]"
-                            : "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus:bg-destructive focus:text-destructive-foreground"
-                        }
-                        onClick={() => onDelete(project)}
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete
-                      </DropdownMenuItem>
+                      {onDelete && (
+                        <DropdownMenuItem
+                          className={
+                            isDarkMode
+                              ? "text-[#e5e5e5] hover:bg-[#262626]"
+                              : "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus:bg-destructive focus:text-destructive-foreground"
+                          }
+                          onClick={() => onDelete(project)}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>

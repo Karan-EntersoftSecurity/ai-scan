@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
-import { Calendar, Download } from "lucide-react";
+import { Calendar, Download, Save } from "lucide-react";
 import { SummaryFormData } from "./types";
 import { generateProjectSummaryPDF } from "./pdf-generator";
 import { useDarkMode } from "@/hooks/use-dark-mode";
@@ -37,6 +37,7 @@ interface ProjectSummaryDialogProps {
   formData: SummaryFormData;
   onFormDataChange: (data: SummaryFormData) => void;
   onDownload: () => void;
+  onSave?: () => void;
 }
 
 export function ProjectSummaryDialog({
@@ -45,11 +46,18 @@ export function ProjectSummaryDialog({
   formData,
   onFormDataChange,
   onDownload,
+  onSave,
 }: ProjectSummaryDialogProps) {
   const isDarkMode = useDarkMode();
   const handleDownload = () => {
     generateProjectSummaryPDF(formData);
     onDownload();
+  };
+
+  const handleSave = () => {
+    if (onSave) {
+      onSave();
+    }
   };
 
   const inputClass = isDarkMode
@@ -78,7 +86,7 @@ export function ProjectSummaryDialog({
             Project Summary
           </DialogTitle>
           <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
-            Fill in the project summary details and download as PDF.
+            Fill in the project summary details and save or download as PDF.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -951,6 +959,12 @@ export function ProjectSummaryDialog({
             >
               Cancel
             </Button>
+            {onSave && (
+              <Button type="button" variant="outline" onClick={handleSave}>
+                <Save className="mr-2 h-4 w-4" />
+                Save
+              </Button>
+            )}
             <Button type="button" variant="dark" onClick={handleDownload}>
               <Download className="mr-2 h-4 w-4" />
               Download PDF

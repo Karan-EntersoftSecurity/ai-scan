@@ -9,11 +9,13 @@ import { useDarkMode } from "@/hooks/use-dark-mode";
 interface ProjectsHeaderProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
-  onAddProject: () => void;
+  onAddProject?: () => void;
   onAddClient?: () => void;
   onProjectSummary?: () => void;
+  onAddDeveloper?: () => void;
   organisationId?: string | null;
   organisationName?: string | null;
+  role?: string;
 }
 
 export function ProjectsHeader({
@@ -22,8 +24,10 @@ export function ProjectsHeader({
   onAddProject,
   onAddClient,
   onProjectSummary,
+  onAddDeveloper,
   organisationId,
   organisationName,
+  role,
 }: ProjectsHeaderProps) {
   const isDarkMode = useDarkMode();
   
@@ -32,8 +36,8 @@ export function ProjectsHeader({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 mb-2">
-            {organisationId && (
-              <Link href="/dashboard/superadmin/organisation">
+            {organisationId && role && (
+              <Link href={`/dashboard/${role}/organisation`}>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -116,7 +120,22 @@ export function ProjectsHeader({
               <span className="sm:hidden">Client</span>
             </Button>
           )}
-          {onProjectSummary && (
+          {role === "client" && onAddDeveloper && (
+            <Button
+              variant="outline"
+              onClick={onAddDeveloper}
+              className={
+                isDarkMode
+                  ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  : ""
+              }
+            >
+              <User className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Add Developer</span>
+              <span className="sm:hidden">Developer</span>
+            </Button>
+          )}
+          {role !== "client" && onProjectSummary && (
             <Button
               variant="outline"
               onClick={onProjectSummary}
@@ -131,11 +150,13 @@ export function ProjectsHeader({
               <span className="sm:hidden">Summary</span>
             </Button>
           )}
-          <Button variant="dark" onClick={onAddProject}>
-            <Plus className="mr-2 h-4 w-4" />
-            <span className="hidden sm:inline">Add Project</span>
-            <span className="sm:hidden">Add</span>
-          </Button>
+          {onAddProject && (
+            <Button variant="dark" onClick={onAddProject}>
+              <Plus className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Add Project</span>
+              <span className="sm:hidden">Add</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>

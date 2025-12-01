@@ -35,6 +35,7 @@ interface UserFormDialogProps {
   onFormDataChange: (data: UserFormData) => void;
   editingId: string | null;
   onSubmit: (e: React.FormEvent) => void;
+  userRole?: string; // Current user's role (client or superadmin)
 }
 
 export function UserFormDialog({
@@ -44,11 +45,28 @@ export function UserFormDialog({
   onFormDataChange,
   editingId,
   onSubmit,
+  userRole,
 }: UserFormDialogProps) {
   const isDarkMode = useDarkMode();
   const handleClose = (open: boolean) => {
     onOpenChange(open);
   };
+
+  // Get role options based on user role
+  const getRoleOptions = () => {
+    if (userRole === "client") {
+      return [{ value: "Developer", label: "Developer" }];
+    } else {
+      return [
+        { value: "Admin", label: "Admin" },
+        { value: "Client", label: "Client" },
+        { value: "Tester", label: "Tester" },
+        { value: "Developer", label: "Developer" },
+      ];
+    }
+  };
+
+  const roleOptions = getRoleOptions();
 
   const inputClass = isDarkMode
     ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
@@ -143,8 +161,11 @@ export function UserFormDialog({
                     <SelectValue placeholder="Select role" />
                   </SelectTrigger>
                   <SelectContent className={selectContentClass}>
-                    <SelectItem value="Admin">Admin</SelectItem>
-                    <SelectItem value="Tester">Tester</SelectItem>
+                    {roleOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

@@ -1,0 +1,615 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { useDarkMode } from "@/hooks/use-dark-mode";
+import {
+  LayoutDashboard,
+  Users,
+  Settings,
+  Building2,
+  BarChart3,
+  User,
+  Mail,
+  Phone,
+  Calendar,
+  Shield,
+  Camera,
+  Edit,
+  Lock,
+  Save,
+  FileText,
+} from "lucide-react";
+
+function ProfilePage() {
+  const router = useRouter();
+  const params = useParams();
+  const role = params?.role as string;
+  const isDarkMode = useDarkMode();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [profileData, setProfileData] = useState<any>({
+    name: "John Doe",
+    email: "superadmin@superadmin.com",
+    phone: "+1 234-567-8900",
+    role: "Super Admin",
+    status: "active" as "active" | "inactive",
+    joinedDate: "2024-01-15",
+    avatar: "",
+    // Client-specific fields
+    companyName: "",
+    address: "",
+  });
+  const [formData, setFormData] = useState<any>({
+    name: "",
+    email: "",
+    phone: "",
+    // Client-specific fields
+    companyName: "",
+    address: "",
+  });
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  useEffect(() => {
+    const auth = localStorage.getItem("isAuthenticated");
+    const userRole = localStorage.getItem("userRole");
+    const userEmail = localStorage.getItem("userEmail");
+
+    if (auth !== "true" || !userRole || (userRole !== "superadmin" && userRole !== "client")) {
+      router.push("/login");
+    } else if (userRole !== role) {
+      router.push(`/dashboard/${userRole}`);
+    } else {
+      setIsAuthenticated(true);
+      // Load saved profile data
+      const savedProfile = localStorage.getItem(
+        userRole === "client" ? "clientProfile" : "superadminProfile"
+      );
+      
+      if (savedProfile) {
+        const parsedProfile = JSON.parse(savedProfile);
+        setProfileData(parsedProfile);
+      } else {
+        // Update profile data based on role
+        if (userRole === "client") {
+          setProfileData({
+            name: "Client User",
+            email: userEmail || "client@client.com",
+            phone: "+1 234-567-8900",
+            role: "Client",
+            status: "active" as "active" | "inactive",
+            joinedDate: "2024-01-15",
+            avatar: "",
+            // Client-specific fields
+            companyName: "",
+            address: "",
+          });
+        } else {
+          setProfileData({
+            name: "John Doe",
+            email: userEmail || "superadmin@superadmin.com",
+            phone: "+1 234-567-8900",
+            role: "Super Admin",
+            status: "active" as "active" | "inactive",
+            joinedDate: "2024-01-15",
+            avatar: "",
+          });
+        }
+      }
+    }
+  }, [router, role]);
+
+  const getMenuItems = () => {
+    const baseItems = [
+      {
+        icon: LayoutDashboard,
+        label: "Dashboard",
+        href: `/dashboard/${role}`,
+      },
+      {
+        icon: Users,
+        label: "Users",
+        href: `/dashboard/${role}/users`,
+      },
+    ];
+
+    if (role === "client") {
+      baseItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else {
+      baseItems.push({
+        icon: Building2,
+        label: "Organisation",
+        href: `/dashboard/${role}/organisation`,
+      });
+    }
+
+    baseItems.push(
+      {
+        icon: BarChart3,
+        label: "Analytics",
+        href: `/dashboard/${role}/analytics`,
+      },
+      {
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      }
+    );
+
+    return baseItems;
+  };
+
+  const menuItems = getMenuItems();
+
+  const handleEdit = () => {
+    setFormData({
+      name: profileData.name,
+      email: profileData.email,
+      phone: profileData.phone,
+      // Client-specific fields
+      companyName: profileData.companyName || "",
+      address: profileData.address || "",
+    });
+    setIsEditing(true);
+  };
+
+  const handleSave = () => {
+    const updatedProfile = {
+      ...profileData,
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+    };
+    
+    // Add client-specific fields if role is client
+    if (role === "client") {
+      updatedProfile.companyName = formData.companyName;
+      updatedProfile.address = formData.address;
+    }
+    
+    setProfileData(updatedProfile);
+    
+    // Save to localStorage
+    const profileKey = role === "client" ? "clientProfile" : "superadminProfile";
+    localStorage.setItem(profileKey, JSON.stringify(updatedProfile));
+    
+    setIsEditing(false);
+    toast.success("Profile updated successfully");
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+    setFormData({
+      name: profileData.name,
+      email: profileData.email,
+      phone: profileData.phone,
+      // Client-specific fields
+      companyName: profileData.companyName || "",
+      address: profileData.address || "",
+    });
+  };
+
+  const handleChangePassword = () => {
+    if (!passwordForm.currentPassword || !passwordForm.newPassword) {
+      toast.error("Please fill in all password fields");
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast.error("New passwords do not match");
+      return;
+    }
+    if (passwordForm.newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters long");
+      return;
+    }
+    // In a real app, you would make an API call here
+    setPasswordDialogOpen(false);
+    setPasswordForm({
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    });
+    toast.success("Password changed successfully");
+  };
+
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
+  // Helper classes for dark mode
+  const cardClass = isDarkMode
+    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+    : "";
+  const cardTitleClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const cardDescClass = isDarkMode ? "text-[#e5e5e5]" : "";
+  const labelClass = isDarkMode ? "text-[#f5f5f5]" : "";
+  const inputClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const textareaClass = isDarkMode
+    ? "bg-[#262626] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373] focus:border-[#404040]"
+    : "";
+  const mutedTextClass = isDarkMode ? "text-[#737373]" : "text-muted-foreground";
+  const borderClass = isDarkMode ? "border-[#262626]" : "";
+  const dialogContentClass = isDarkMode
+    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+    : "bg-white";
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  return (
+    <DashboardLayout menuItems={menuItems}>
+      <div className="mb-6">
+        <h2 className={`text-2xl font-bold mb-2 ${isDarkMode ? "text-[#f5f5f5]" : ""}`}>
+          User Profile
+        </h2>
+        <p className={mutedTextClass}>
+          Manage your account information and preferences
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Profile Card */}
+        <Card className={`lg:col-span-1 border-2 ${cardClass}`}>
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <Avatar className="h-32 w-32">
+                  <AvatarImage
+                    src={profileData.avatar}
+                    alt={profileData.name}
+                  />
+                  <AvatarFallback className={`text-2xl ${isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : ""}`}>
+                    {getInitials(profileData.name)}
+                  </AvatarFallback>
+                </Avatar>
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  className={`absolute bottom-0 right-0 rounded-full h-10 w-10 ${isDarkMode ? "bg-[#262626] hover:bg-[#404040] text-[#e5e5e5]" : ""}`}
+                  onClick={() => toast.info("Avatar upload coming soon")}
+                >
+                  <Camera className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+            <CardTitle className={`text-xl ${cardTitleClass}`}>{profileData.name}</CardTitle>
+            <div className="mt-2 flex justify-center">
+              <Badge
+                variant={
+                  profileData.status === "active" ? "default" : "secondary"
+                }
+              >
+                {profileData.role}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2 text-sm">
+                <Mail className={`h-4 w-4 ${mutedTextClass}`} />
+                <span className={mutedTextClass}>
+                  {profileData.email}
+                </span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm">
+                <Phone className={`h-4 w-4 ${mutedTextClass}`} />
+                <span className={mutedTextClass}>
+                  {profileData.phone}
+                </span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm">
+                <Calendar className={`h-4 w-4 ${mutedTextClass}`} />
+                <span className={mutedTextClass}>
+                  Joined {new Date(profileData.joinedDate).toLocaleDateString()}
+                </span>
+              </div>
+              <Separator className={isDarkMode ? "bg-[#262626]" : ""} />
+              <div className="flex items-center space-x-2 text-sm">
+                <Shield className={`h-4 w-4 ${mutedTextClass}`} />
+                <span className={mutedTextClass}>
+                  Status:{" "}
+                  <Badge
+                    variant={
+                      profileData.status === "active"
+                        ? "default"
+                        : "destructive"
+                    }
+                    className="ml-2"
+                  >
+                    {profileData.status}
+                  </Badge>
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Profile Information */}
+        <Card className={`lg:col-span-2 border-2 ${cardClass}`}>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className={cardTitleClass}>Profile Information</CardTitle>
+                <CardDescription className={cardDescClass}>
+                  Update your personal information and contact details
+                </CardDescription>
+              </div>
+              {!isEditing ? (
+                <Button onClick={handleEdit} variant="outline" className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Profile
+                </Button>
+              ) : (
+                <div className="flex space-x-2">
+                  <Button onClick={handleCancel} variant="outline" className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}>
+                    Cancel
+                  </Button>
+                  <Button onClick={handleSave} className={isDarkMode ? "bg-[#262626] hover:bg-[#404040] text-[#f5f5f5]" : ""}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save Changes
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="name" className={labelClass}>Full Name</Label>
+                  {isEditing ? (
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      className={inputClass}
+                    />
+                  ) : (
+                    <div className={`flex items-center space-x-2 p-2 border rounded-md ${borderClass} ${isDarkMode ? "bg-[#262626] text-[#e5e5e5]" : ""}`}>
+                      <User className={`h-4 w-4 ${mutedTextClass}`} />
+                      <span>{profileData.name}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email" className={labelClass}>Email Address</Label>
+                  {isEditing ? (
+                    <Input
+                      id="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) =>
+                        setFormData({ ...formData, email: e.target.value })
+                      }
+                      className={inputClass}
+                    />
+                  ) : (
+                    <div className={`flex items-center space-x-2 p-2 border rounded-md ${borderClass} ${isDarkMode ? "bg-[#262626] text-[#e5e5e5]" : ""}`}>
+                      <Mail className={`h-4 w-4 ${mutedTextClass}`} />
+                      <span>{profileData.email}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phone" className={labelClass}>Phone Number</Label>
+                  {isEditing ? (
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) =>
+                        setFormData({ ...formData, phone: e.target.value })
+                      }
+                      className={inputClass}
+                    />
+                  ) : (
+                    <div className={`flex items-center space-x-2 p-2 border rounded-md ${borderClass} ${isDarkMode ? "bg-[#262626] text-[#e5e5e5]" : ""}`}>
+                      <Phone className={`h-4 w-4 ${mutedTextClass}`} />
+                      <span>{profileData.phone}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="role" className={labelClass}>Role</Label>
+                  <div className={`flex items-center space-x-2 p-2 border rounded-md ${borderClass} ${isDarkMode ? "bg-[#262626] text-[#e5e5e5]" : ""}`}>
+                    <Shield className={`h-4 w-4 ${mutedTextClass}`} />
+                    <span>{profileData.role}</span>
+                  </div>
+                </div>
+
+                {role === "client" && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="companyName" className={labelClass}>Company Name</Label>
+                      {isEditing ? (
+                        <Input
+                          id="companyName"
+                          value={formData.companyName}
+                          onChange={(e) =>
+                            setFormData({ ...formData, companyName: e.target.value })
+                          }
+                          placeholder="Enter your company name"
+                          className={inputClass}
+                        />
+                      ) : (
+                        <div className={`flex items-center space-x-2 p-2 border rounded-md ${borderClass} ${isDarkMode ? "bg-[#262626] text-[#e5e5e5]" : ""}`}>
+                          <Building2 className={`h-4 w-4 ${mutedTextClass}`} />
+                          <span>{profileData.companyName || "Not set"}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="address" className={labelClass}>Address</Label>
+                      {isEditing ? (
+                        <Textarea
+                          id="address"
+                          value={formData.address}
+                          onChange={(e) =>
+                            setFormData({ ...formData, address: e.target.value })
+                          }
+                          rows={3}
+                          placeholder="Enter your company address"
+                          className={textareaClass}
+                        />
+                      ) : (
+                        <div className={`flex items-start space-x-2 p-2 border rounded-md ${borderClass} ${isDarkMode ? "bg-[#262626] text-[#e5e5e5]" : ""}`}>
+                          <Building2 className={`h-4 w-4 ${mutedTextClass} mt-1`} />
+                          <span className="flex-1">{profileData.address || "Not set"}</span>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <Separator className={isDarkMode ? "bg-[#262626]" : ""} />
+
+              <div className="space-y-4">
+                <div>
+                  <Label className={labelClass}>Security</Label>
+                  <p className={`text-sm mb-4 ${mutedTextClass}`}>
+                    Change your password to keep your account secure
+                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => setPasswordDialogOpen(true)}
+                    className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}
+                  >
+                    <Lock className="mr-2 h-4 w-4" />
+                    Change Password
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Change Password Dialog */}
+      <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
+        <DialogContent className={`sm:max-w-[425px] border-2 ${dialogContentClass}`}>
+          <DialogHeader>
+            <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>Change Password</DialogTitle>
+            <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+              Enter your current password and choose a new one
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="currentPassword" className={labelClass}>Current Password</Label>
+              <Input
+                id="currentPassword"
+                type="password"
+                value={passwordForm.currentPassword}
+                onChange={(e) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    currentPassword: e.target.value,
+                  })
+                }
+                placeholder="Enter current password"
+                className={inputClass}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="newPassword" className={labelClass}>New Password</Label>
+              <Input
+                id="newPassword"
+                type="password"
+                value={passwordForm.newPassword}
+                onChange={(e) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    newPassword: e.target.value,
+                  })
+                }
+                placeholder="Enter new password"
+                className={inputClass}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirmPassword" className={labelClass}>Confirm New Password</Label>
+              <Input
+                id="confirmPassword"
+                type="password"
+                value={passwordForm.confirmPassword}
+                onChange={(e) =>
+                  setPasswordForm({
+                    ...passwordForm,
+                    confirmPassword: e.target.value,
+                  })
+                }
+                placeholder="Confirm new password"
+                className={inputClass}
+              />
+            </div>
+          </div>
+          <DialogFooter className={`shrink-0 border-t pt-4 mt-4 ${isDarkMode ? "border-[#262626]" : ""}`}>
+            <Button
+              variant="outline"
+              onClick={() => setPasswordDialogOpen(false)}
+              className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleChangePassword}
+              className={isDarkMode ? "bg-[#262626] hover:bg-[#404040] text-[#f5f5f5]" : ""}
+            >
+              Change Password
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </DashboardLayout>
+  );
+}
+
+export default ProfilePage;
