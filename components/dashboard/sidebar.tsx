@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, startTransition } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LucideIcon } from "lucide-react";
@@ -39,20 +39,26 @@ export function Sidebar({
     if (typeof window !== "undefined") {
       const savedTheme = localStorage.getItem("darkMode");
       if (savedTheme === "true") {
-        setIsDarkMode(true);
+        startTransition(() => {
+          setIsDarkMode(true);
+        });
       }
 
       // Listen for storage changes (when header toggles dark mode)
       const handleStorageChange = (e: StorageEvent) => {
         if (e.key === "darkMode") {
-          setIsDarkMode(e.newValue === "true");
+          startTransition(() => {
+            setIsDarkMode(e.newValue === "true");
+          });
         }
       };
 
       // Listen for custom event (for same-window updates)
       const handleDarkModeChange = () => {
         const savedTheme = localStorage.getItem("darkMode");
-        setIsDarkMode(savedTheme === "true");
+        startTransition(() => {
+          setIsDarkMode(savedTheme === "true");
+        });
       };
 
       window.addEventListener("storage", handleStorageChange);
@@ -71,33 +77,35 @@ export function Sidebar({
       const storedRole = localStorage.getItem("userRole");
       const storedName = localStorage.getItem("userName");
 
-      if (storedName) {
-        setUserName(storedName);
-      }
+      startTransition(() => {
+        if (storedName) {
+          setUserName(storedName);
+        }
 
-      if (storedRole) {
-        setUserRoleKey(storedRole); // Store the role key for routing
-        const roleMapping: { [key: string]: string } = {
-          superadmin: "Super Admin",
-          admin: "Admin",
-          client: "Client",
-          tester: "Tester",
-          developer: "Developer",
-        };
+        if (storedRole) {
+          setUserRoleKey(storedRole); // Store the role key for routing
+          const roleMapping: { [key: string]: string } = {
+            superadmin: "Super Admin",
+            admin: "Admin",
+            client: "Client",
+            tester: "Tester",
+            developer: "Developer",
+          };
 
-        const lowerRole = storedRole.toLowerCase();
-        const formattedRole =
-          roleMapping[lowerRole] ||
-          storedRole
-            .replace(/([a-z])([A-Z])/g, "$1 $2")
-            .split(/[\s_-]+/)
-            .map(
-              (word) =>
-                word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-            )
-            .join(" ");
-        setUserRole(formattedRole);
-      }
+          const lowerRole = storedRole.toLowerCase();
+          const formattedRole =
+            roleMapping[lowerRole] ||
+            storedRole
+              .replace(/([a-z])([A-Z])/g, "$1 $2")
+              .split(/[\s_-]+/)
+              .map(
+                (word) =>
+                  word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+              )
+              .join(" ");
+          setUserRole(formattedRole);
+        }
+      });
     }
   }, []);
 
@@ -156,14 +164,20 @@ export function Sidebar({
     <aside
       className={`${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
-      } fixed top-[73px] left-0 bottom-0 z-40 w-64 border-r transition-transform duration-300 ease-in-out lg:transition-none lg:translate-x-0 flex flex-col ${
+      } fixed top-[73px] left-0 bottom-0 z-40 ${
+        sidebarCollapsed ? "w-[72px]" : "w-64"
+      } border-r transition-all duration-300 ease-in-out lg:translate-x-0 flex flex-col ${
         isDarkMode
           ? "bg-[#171717] border-[#262626]"
           : "bg-white border-gray-300"
       }`}
       style={{ height: "calc(100vh - 73px)" }}
     >
-      <nav className="p-4 space-y-2 flex-1 overflow-y-auto">
+      <nav
+        className={`${
+          sidebarCollapsed ? "p-2" : "p-4"
+        } space-y-2 flex-1 overflow-y-auto`}
+      >
         {menuItems.map((item, index) => {
           const Icon = item.icon;
           const active = isItemActive(item);
@@ -173,7 +187,10 @@ export function Sidebar({
               <Link
                 key={index}
                 href={item.href}
-                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+                title={sidebarCollapsed ? item.label : undefined}
+                className={`w-full flex items-center ${
+                  sidebarCollapsed ? "justify-center px-2" : "space-x-3 px-4"
+                } py-3 rounded-lg transition-all duration-200 ${
                   active
                     ? isDarkMode
                       ? "bg-[#262626] text-[#f5f5f5]"
@@ -184,7 +201,7 @@ export function Sidebar({
                 }`}
               >
                 <Icon
-                  className={`h-5 w-5 ${
+                  className={`h-5 w-5 shrink-0 ${
                     active
                       ? isDarkMode
                         ? "text-[#f5f5f5]"
@@ -194,7 +211,9 @@ export function Sidebar({
                       : ""
                   }`}
                 />
-                <span className="font-medium">{item.label}</span>
+                {!sidebarCollapsed && (
+                  <span className="font-medium">{item.label}</span>
+                )}
               </Link>
             );
           }
@@ -203,7 +222,10 @@ export function Sidebar({
             <button
               key={index}
               onClick={item.onClick}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+              title={sidebarCollapsed ? item.label : undefined}
+              className={`w-full flex items-center ${
+                sidebarCollapsed ? "justify-center px-2" : "space-x-3 px-4"
+              } py-3 rounded-lg transition-all duration-200 ${
                 active
                   ? isDarkMode
                     ? "bg-[#262626] text-[#f5f5f5]"
@@ -214,7 +236,7 @@ export function Sidebar({
               }`}
             >
               <Icon
-                className={`h-5 w-5 ${
+                className={`h-5 w-5 shrink-0 ${
                   active
                     ? isDarkMode
                       ? "text-[#f5f5f5]"
@@ -224,7 +246,9 @@ export function Sidebar({
                     : ""
                 }`}
               />
-              <span className="font-medium">{item.label}</span>
+              {!sidebarCollapsed && (
+                <span className="font-medium">{item.label}</span>
+              )}
             </button>
           );
         })}
@@ -232,13 +256,18 @@ export function Sidebar({
 
       {/* Avatar at bottom */}
       <div
-        className={`p-4 border-t ${
+        className={`${sidebarCollapsed ? "p-2" : "p-4"} border-t ${
           isDarkMode ? "border-[#262626]" : "border-gray-300"
         }`}
       >
-        <Link href={`/dashboard/${userRoleKey}/profile`}>
+        <Link
+          href={`/dashboard/${userRoleKey}/profile`}
+          title={sidebarCollapsed ? userName : undefined}
+        >
           <div
-            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer ${
+            className={`w-full flex items-center ${
+              sidebarCollapsed ? "justify-center px-2" : "space-x-3 px-4"
+            } py-3 rounded-lg transition-all duration-200 cursor-pointer ${
               isProfilePage
                 ? isDarkMode
                   ? "bg-[#262626] text-[#f5f5f5]"
@@ -248,7 +277,11 @@ export function Sidebar({
                 : "text-foreground hover:bg-neutral-100"
             }`}
           >
-            <Avatar className="h-10 w-10">
+            <Avatar
+              className={`${
+                sidebarCollapsed ? "h-9 w-9" : "h-10 w-10"
+              } shrink-0`}
+            >
               <AvatarFallback
                 className={`text-sm ${
                   isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : "bg-neutral-100"
@@ -257,22 +290,24 @@ export function Sidebar({
                 {getInitials(userName)}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
-              <p
-                className={`font-semibold text-sm truncate ${
-                  isDarkMode ? "text-[#f5f5f5]" : ""
-                }`}
-              >
-                {userName}
-              </p>
-              <p
-                className={`text-xs truncate ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
-                }`}
-              >
-                {userRole}
-              </p>
-            </div>
+            {!sidebarCollapsed && (
+              <div className="flex-1 min-w-0">
+                <p
+                  className={`font-semibold text-sm truncate ${
+                    isDarkMode ? "text-[#f5f5f5]" : ""
+                  }`}
+                >
+                  {userName}
+                </p>
+                <p
+                  className={`text-xs truncate ${
+                    isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                  }`}
+                >
+                  {userRole}
+                </p>
+              </div>
+            )}
           </div>
         </Link>
       </div>

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Hamburger } from "@/components/ui/hamburger";
 import {
   Popover,
   PopoverContent,
@@ -29,9 +30,6 @@ import {
 import {
   Bell,
   LogOut,
-  Menu,
-  Search,
-  X,
   CheckCircle2,
   AlertCircle,
   Info,
@@ -59,7 +57,12 @@ interface Notification {
   link?: string;
 }
 
-export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
+export function Header({
+  sidebarOpen,
+  setSidebarOpen,
+  sidebarCollapsed,
+  setSidebarCollapsed,
+}: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
   const isProfilePage = pathname?.includes("/profile");
@@ -259,22 +262,23 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
       >
         <div className="flex items-center justify-between px-4 py-4 lg:px-6">
           <div className="flex items-center space-x-4">
-            <Button
-              variant="ghost"
-              size="icon"
+            {/* Mobile Menu Toggle */}
+            <Hamburger
+              isOpen={sidebarOpen}
+              isDarkMode={isDarkMode}
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className={`lg:hidden ${
-                isDarkMode
-                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                  : ""
-              }`}
-            >
-              {sidebarOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
-            </Button>
+              className="lg:hidden"
+              aria-label="Toggle mobile menu"
+            />
+
+            {/* Desktop Sidebar Toggle */}
+            <Hamburger
+              isOpen={!sidebarCollapsed}
+              isDarkMode={isDarkMode}
+              onClick={() => setSidebarCollapsed?.(!sidebarCollapsed)}
+              className="hidden lg:flex"
+              aria-label="Toggle sidebar"
+            />
             <h1
               className={`text-xl font-bold ${
                 isDarkMode ? "text-[#f5f5f5]" : "text-foreground"
@@ -308,15 +312,21 @@ export function Header({ sidebarOpen, setSidebarOpen }: HeaderProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`relative ${
+                  className={`relative h-10 w-10 rounded-lg transition-all duration-200 active:scale-[0.97] ${
                     isDarkMode
-                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                      : ""
+                      ? " text-neutral-400 hover:text-white hover:bg-neutral-800"
+                      : " text-neutral-800"
                   }`}
                 >
-                  <Bell className="h-5 w-5" />
+                  <Bell className="h-[18px] w-[18px]" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 h-5 w-5 bg-destructive rounded-full flex items-center justify-center text-xs text-white font-semibold">
+                    <span
+                      className={`absolute -top-0 -right-0 h-[15px] min-w-[15px] px-1 rounded-full flex items-center justify-center text-[10px] font-bold ring-2 ${
+                        isDarkMode
+                          ? "bg-gradient-to-b from-neutral-200 to-neutral-400 text-black ring-[#171717]"
+                          : "bg-gradient-to-b from-neutral-600 to-neutral-800 text-white ring-white"
+                      }`}
+                    >
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                   )}

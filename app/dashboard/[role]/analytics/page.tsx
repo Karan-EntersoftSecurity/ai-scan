@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef, useEffect, startTransition } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
@@ -37,7 +37,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import * as XLSX from "xlsx";
+// import * as XLSX from "xlsx"; // Uncomment when Excel export is needed
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import {
@@ -65,7 +65,6 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
   Line,
   LineChart,
 } from "recharts";
@@ -79,21 +78,15 @@ const COLORS = {
   info: "#3b82f6",
 };
 
-const PIE_COLORS = [
-  "#000000",
-  "#6b7280",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#3b82f6",
-];
-
 function AnalyticsPage() {
   const router = useRouter();
   const params = useParams();
   const role = params?.role as string;
   const isDarkMode = useDarkMode();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const [authStatus, setAuthStatus] = useState<
+    "loading" | "authenticated" | "redirecting"
+  >("loading");
   const [downloadDialogOpen, setDownloadDialogOpen] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState<"csv" | "excel" | "pdf">(
     "csv"
@@ -105,17 +98,28 @@ function AnalyticsPage() {
   const monthlyChartRef = useRef<HTMLDivElement>(null);
   const orgChartRef = useRef<HTMLDivElement>(null);
 
+  // Check authentication on client side only
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
     const userRole = localStorage.getItem("userRole");
 
-    if (auth !== "true" || !userRole || (userRole !== "superadmin" && userRole !== "client")) {
+    if (
+      auth !== "true" ||
+      !userRole ||
+      (userRole !== "superadmin" && userRole !== "client")
+    ) {
       router.push("/login");
-    } else if (userRole !== role) {
-      router.push(`/dashboard/${userRole}`);
-    } else {
-      setIsAuthenticated(true);
+      return;
     }
+
+    if (userRole !== role) {
+      router.push(`/dashboard/${userRole}`);
+      return;
+    }
+
+    startTransition(() => {
+      setAuthStatus("authenticated");
+    });
   }, [router, role]);
 
   const getMenuItems = () => {
@@ -214,53 +218,58 @@ function AnalyticsPage() {
   };
 
   // Sample data for analytics - use client-specific data if client, otherwise superadmin data
-  const vulnerabilityTrendData = role === "client" 
-    ? getClientVulnerabilityTrendData()
-    : [
-        { month: "Jan", open: 20, fixed: 15, closed: 10 },
-        { month: "Feb", open: 25, fixed: 18, closed: 12 },
-        { month: "Mar", open: 30, fixed: 22, closed: 15 },
-        { month: "Apr", open: 35, fixed: 28, closed: 18 },
-        { month: "May", open: 40, fixed: 32, closed: 22 },
-        { month: "Jun", open: 45, fixed: 35, closed: 25 },
-      ];
+  const vulnerabilityTrendData =
+    role === "client"
+      ? getClientVulnerabilityTrendData()
+      : [
+          { month: "Jan", open: 20, fixed: 15, closed: 10 },
+          { month: "Feb", open: 25, fixed: 18, closed: 12 },
+          { month: "Mar", open: 30, fixed: 22, closed: 15 },
+          { month: "Apr", open: 35, fixed: 28, closed: 18 },
+          { month: "May", open: 40, fixed: 32, closed: 22 },
+          { month: "Jun", open: 45, fixed: 35, closed: 25 },
+        ];
 
-  const severityDistribution = role === "client"
-    ? getClientSeverityDistribution()
-    : [
-        { name: "Critical", value: 15, color: COLORS.danger },
-        { name: "High", value: 25, color: COLORS.warning },
-        { name: "Medium", value: 35, color: COLORS.info },
-        { name: "Low", value: 25, color: COLORS.success },
-      ];
+  const severityDistribution =
+    role === "client"
+      ? getClientSeverityDistribution()
+      : [
+          { name: "Critical", value: 15, color: COLORS.danger },
+          { name: "High", value: 25, color: COLORS.warning },
+          { name: "Medium", value: 35, color: COLORS.info },
+          { name: "Low", value: 25, color: COLORS.success },
+        ];
 
-  const statusDistribution = role === "client"
-    ? getClientStatusDistribution()
-    : [
-        { name: "Open", value: 25, color: COLORS.warning },
-        { name: "In Progress", value: 15, color: COLORS.info },
-        { name: "Fixed", value: 10, color: COLORS.success },
-        { name: "Closed", value: 34, color: COLORS.secondary },
-      ];
+  const statusDistribution =
+    role === "client"
+      ? getClientStatusDistribution()
+      : [
+          { name: "Open", value: 25, color: COLORS.warning },
+          { name: "In Progress", value: 15, color: COLORS.info },
+          { name: "Fixed", value: 10, color: COLORS.success },
+          { name: "Closed", value: 34, color: COLORS.secondary },
+        ];
 
-  const projectsByStatus = role === "client"
-    ? getClientProjectsByStatus()
-    : [
-        { status: "Active", count: 4, color: COLORS.success },
-        { status: "Completed", count: 1, color: COLORS.secondary },
-        { status: "On Hold", count: 1, color: COLORS.warning },
-      ];
+  const projectsByStatus =
+    role === "client"
+      ? getClientProjectsByStatus()
+      : [
+          { status: "Active", count: 4, color: COLORS.success },
+          { status: "Completed", count: 1, color: COLORS.secondary },
+          { status: "On Hold", count: 1, color: COLORS.warning },
+        ];
 
-  const monthlyVulnerabilities = role === "client"
-    ? getClientMonthlyVulnerabilities()
-    : [
-        { month: "Jan", count: 20 },
-        { month: "Feb", count: 28 },
-        { month: "Mar", count: 32 },
-        { month: "Apr", count: 35 },
-        { month: "May", count: 38 },
-        { month: "Jun", count: 42 },
-      ];
+  const monthlyVulnerabilities =
+    role === "client"
+      ? getClientMonthlyVulnerabilities()
+      : [
+          { month: "Jan", count: 20 },
+          { month: "Feb", count: 28 },
+          { month: "Mar", count: 32 },
+          { month: "Apr", count: 35 },
+          { month: "May", count: 38 },
+          { month: "Jun", count: 42 },
+        ];
 
   const organisationStats = [
     { name: "Tech Solutions Inc.", projects: 2, vulnerabilities: 15 },
@@ -275,14 +284,6 @@ function AnalyticsPage() {
     { name: "Mike Johnson", vulnerabilities: 10, projects: 2 },
     { name: "Sarah Williams", vulnerabilities: 8, projects: 2 },
   ];
-
-  // Get current user email for client filtering
-  const getCurrentUserEmail = () => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("userEmail") || "";
-    }
-    return "";
-  };
 
   // Client-specific stats
   const getClientStats = () => {
@@ -883,7 +884,7 @@ function AnalyticsPage() {
     }
   };
 
-  if (!isAuthenticated) {
+  if (authStatus !== "authenticated") {
     return null;
   }
 
@@ -891,14 +892,14 @@ function AnalyticsPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList
-          className={isDarkMode ? "text-[#e5e5e5]" : ""}
-        >
+        <BreadcrumbList className={isDarkMode ? "text-[#e5e5e5]" : ""}>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link
                 href={`/dashboard/${role}`}
-                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                className={
+                  isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""
+                }
               >
                 Dashboard
               </Link>
@@ -906,9 +907,7 @@ function AnalyticsPage() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage
-              className={isDarkMode ? "text-[#f5f5f5]" : ""}
-            >
+            <BreadcrumbPage className={isDarkMode ? "text-[#f5f5f5]" : ""}>
               {role === "client" ? "Analysis" : "Analytics"}
             </BreadcrumbPage>
           </BreadcrumbItem>
@@ -926,7 +925,9 @@ function AnalyticsPage() {
               {role === "client" ? "Project Analysis" : "Analytics & Insights"}
             </h2>
             <p
-              className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+              className={
+                isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"
+              }
             >
               {role === "client"
                 ? "Analysis and insights for your projects and vulnerabilities"
@@ -947,7 +948,9 @@ function AnalyticsPage() {
               <Card
                 key={index}
                 className={`border-2 ${
-                  isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                    : ""
                 }`}
               >
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -1002,14 +1005,10 @@ function AnalyticsPage() {
             }`}
           >
             <CardHeader>
-              <CardTitle
-                className={isDarkMode ? "text-[#f5f5f5]" : ""}
-              >
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                 Vulnerability Trends
               </CardTitle>
-              <CardDescription
-                className={isDarkMode ? "text-[#a3a3a3]" : ""}
-              >
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                 Vulnerabilities over time by status
               </CardDescription>
             </CardHeader>
@@ -1021,7 +1020,7 @@ function AnalyticsPage() {
                   fixed: { label: "Fixed", color: COLORS.success },
                   closed: { label: "Closed", color: COLORS.secondary },
                 }}
-                className="h-[300px] w-full !aspect-auto"
+                className="h-[300px] w-full aspect-auto!"
               >
                 <AreaChart
                   data={vulnerabilityTrendData}
@@ -1068,14 +1067,10 @@ function AnalyticsPage() {
             }`}
           >
             <CardHeader>
-              <CardTitle
-                className={isDarkMode ? "text-[#f5f5f5]" : ""}
-              >
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                 Severity Distribution
               </CardTitle>
-              <CardDescription
-                className={isDarkMode ? "text-[#a3a3a3]" : ""}
-              >
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                 Distribution of vulnerabilities by severity level
               </CardDescription>
             </CardHeader>
@@ -1089,7 +1084,7 @@ function AnalyticsPage() {
                   }),
                   {}
                 )}
-                className="h-[300px] w-full !aspect-auto"
+                className="h-[300px] w-full aspect-auto!"
               >
                 <PieChart width={undefined} height={undefined}>
                   <Pie
@@ -1125,14 +1120,10 @@ function AnalyticsPage() {
             }`}
           >
             <CardHeader>
-              <CardTitle
-                className={isDarkMode ? "text-[#f5f5f5]" : ""}
-              >
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                 Status Distribution
               </CardTitle>
-              <CardDescription
-                className={isDarkMode ? "text-[#a3a3a3]" : ""}
-              >
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                 Current status of all vulnerabilities
               </CardDescription>
             </CardHeader>
@@ -1145,7 +1136,7 @@ function AnalyticsPage() {
                   }),
                   {}
                 )}
-                className="h-[300px] w-full !aspect-auto"
+                className="h-[300px] w-full aspect-auto!"
               >
                 <BarChart
                   data={statusDistribution}
@@ -1173,14 +1164,10 @@ function AnalyticsPage() {
             }`}
           >
             <CardHeader>
-              <CardTitle
-                className={isDarkMode ? "text-[#f5f5f5]" : ""}
-              >
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                 Monthly Vulnerabilities
               </CardTitle>
-              <CardDescription
-                className={isDarkMode ? "text-[#a3a3a3]" : ""}
-              >
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                 Total vulnerabilities discovered per month
               </CardDescription>
             </CardHeader>
@@ -1190,7 +1177,7 @@ function AnalyticsPage() {
                 config={{
                   count: { label: "Vulnerabilities", color: COLORS.danger },
                 }}
-                className="h-[300px] w-full !aspect-auto"
+                className="h-[300px] w-full aspect-auto!"
               >
                 <LineChart
                   data={monthlyVulnerabilities}
@@ -1223,14 +1210,10 @@ function AnalyticsPage() {
             }`}
           >
             <CardHeader>
-              <CardTitle
-                className={isDarkMode ? "text-[#f5f5f5]" : ""}
-              >
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                 Projects by Status
               </CardTitle>
-              <CardDescription
-                className={isDarkMode ? "text-[#a3a3a3]" : ""}
-              >
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                 Distribution of projects by their current status
               </CardDescription>
             </CardHeader>
@@ -1243,7 +1226,7 @@ function AnalyticsPage() {
                   }),
                   {}
                 )}
-                className="h-[300px] w-full !aspect-auto"
+                className="h-[300px] w-full aspect-auto!"
               >
                 <BarChart
                   data={projectsByStatus}
@@ -1272,14 +1255,10 @@ function AnalyticsPage() {
               }`}
             >
               <CardHeader>
-                <CardTitle
-                  className={isDarkMode ? "text-[#f5f5f5]" : ""}
-                >
+                <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                   Organisation Statistics
                 </CardTitle>
-                <CardDescription
-                  className={isDarkMode ? "text-[#a3a3a3]" : ""}
-                >
+                <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                   Projects and vulnerabilities per organisation
                 </CardDescription>
               </CardHeader>
@@ -1293,7 +1272,7 @@ function AnalyticsPage() {
                       color: COLORS.danger,
                     },
                   }}
-                  className="h-[300px] w-full !aspect-auto"
+                  className="h-[300px] w-full aspect-auto!"
                 >
                   <BarChart
                     data={organisationStats}
@@ -1326,14 +1305,10 @@ function AnalyticsPage() {
               }`}
             >
               <CardHeader>
-                <CardTitle
-                  className={isDarkMode ? "text-[#f5f5f5]" : ""}
-                >
+                <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                   Project Overview
                 </CardTitle>
-                <CardDescription
-                  className={isDarkMode ? "text-[#a3a3a3]" : ""}
-                >
+                <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                   Overview of your projects and their status
                 </CardDescription>
               </CardHeader>
@@ -1347,7 +1322,9 @@ function AnalyticsPage() {
                     >
                       <p
                         className={`text-sm ${
-                          isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                          isDarkMode
+                            ? "text-[#a3a3a3]"
+                            : "text-muted-foreground"
                         }`}
                       >
                         Total Projects
@@ -1367,7 +1344,9 @@ function AnalyticsPage() {
                     >
                       <p
                         className={`text-sm ${
-                          isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+                          isDarkMode
+                            ? "text-[#a3a3a3]"
+                            : "text-muted-foreground"
                         }`}
                       >
                         Active Projects
@@ -1393,11 +1372,14 @@ function AnalyticsPage() {
                       config={projectsByStatus.reduce(
                         (acc, item) => ({
                           ...acc,
-                          [item.status]: { label: item.status, color: item.color },
+                          [item.status]: {
+                            label: item.status,
+                            color: item.color,
+                          },
                         }),
                         {}
                       )}
-                      className="h-[200px] w-full !aspect-auto"
+                      className="h-[200px] w-full aspect-auto!"
                     >
                       <BarChart
                         data={projectsByStatus}
@@ -1430,14 +1412,10 @@ function AnalyticsPage() {
             }`}
           >
             <CardHeader>
-              <CardTitle
-                className={isDarkMode ? "text-[#f5f5f5]" : ""}
-              >
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
                 Top Contributors
               </CardTitle>
-              <CardDescription
-                className={isDarkMode ? "text-[#a3a3a3]" : ""}
-              >
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
                 Users with most vulnerabilities and projects
               </CardDescription>
             </CardHeader>
@@ -1538,14 +1516,10 @@ function AnalyticsPage() {
           }`}
         >
           <DialogHeader>
-            <DialogTitle
-              className={isDarkMode ? "text-[#f5f5f5]" : ""}
-            >
+            <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
               Download Report
             </DialogTitle>
-            <DialogDescription
-              className={isDarkMode ? "text-[#a3a3a3]" : ""}
-            >
+            <DialogDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
               Choose the format you want to download the analytics report in.
             </DialogDescription>
           </DialogHeader>
