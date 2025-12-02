@@ -141,8 +141,8 @@ export function Sidebar({
     if (
       item.label === "Projects" &&
       item.href?.includes("/projects") &&
-      (pathname?.includes("/projects/vulnerability") || 
-       pathname?.includes("/projects/checklist"))
+      (pathname?.includes("/projects/vulnerability") ||
+        pathname?.includes("/projects/checklist"))
     ) {
       return true;
     }
@@ -251,9 +251,7 @@ export function Sidebar({
             <Avatar className="h-10 w-10">
               <AvatarFallback
                 className={`text-sm ${
-                  isDarkMode
-                    ? "bg-[#262626] text-[#f5f5f5]"
-                    : "bg-neutral-100"
+                  isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : "bg-neutral-100"
                 }`}
               >
                 {getInitials(userName)}
