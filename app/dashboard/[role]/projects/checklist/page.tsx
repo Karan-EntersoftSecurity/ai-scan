@@ -50,8 +50,20 @@ import {
   CheckCircle,
   File,
   Building,
+  MoreVertical,
+  UserPlus,
+  ArrowRightLeft,
+  XCircle,
+  Calendar,
 } from "lucide-react";
 import Link from "next/link";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface TestCase {
   id: string;
@@ -83,6 +95,13 @@ interface TestCase {
   businessLogic?: "vulnerable" | "not vulnerable" | "not applicable";
   denialOfService?: "vulnerable" | "not vulnerable" | "not applicable";
   timeManipulation?: "vulnerable" | "not vulnerable" | "not applicable";
+  // Management fields
+  assignedTo?: string;
+  transferredTo?: string;
+  rejected?: boolean;
+  rejectionReason?: string;
+  extendedDate?: string;
+  originalDueDate?: string;
 }
 
 function ChecklistPage() {
@@ -849,6 +868,49 @@ function ChecklistPage() {
     TestCase[]
   >([]);
 
+  // State for bulk selection and update
+  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
+  const [bulkUpdateDialogOpen, setBulkUpdateDialogOpen] = useState(false);
+  const [bulkUpdateData, setBulkUpdateData] = useState<{
+    status: "not tested" | "applicable" | "not display NA";
+    passFail:
+      | "not vulnerable"
+      | "vulnerable"
+      | "Informational"
+      | "observational";
+  }>({
+    status: "applicable",
+    passFail: "not vulnerable",
+  });
+
+  // Check if user is admin (not client)
+  const isAdmin = role !== "client";
+
+  // State for management actions
+  const [managementDialogOpen, setManagementDialogOpen] = useState(false);
+  const [managementAction, setManagementAction] = useState<
+    "assign" | "transfer" | "reject" | "extend" | null
+  >(null);
+  const [managementTestCase, setManagementTestCase] = useState<{
+    testCase: TestCase;
+    category: string;
+  } | null>(null);
+  const [managementFormData, setManagementFormData] = useState({
+    assignTo: "",
+    transferTo: "",
+    rejectionReason: "",
+    extendedDate: "",
+  });
+
+  // Sample users list for assignment/transfer
+  const availableUsers = [
+    "John Doe",
+    "Alice Smith",
+    "Bob Johnson",
+    "Emma Wilson",
+    "Michael Brown",
+  ];
+
   useEffect(() => {
     const auth = localStorage.getItem("isAuthenticated");
     const userRole = localStorage.getItem("userRole");
@@ -1389,6 +1451,278 @@ function ChecklistPage() {
     }
   };
 
+  // Bulk selection handlers
+  const getItemKey = (category: string, id: string): string => {
+    return `${category}:${id}`;
+  };
+
+  const toggleItemSelection = (category: string, id: string) => {
+    const key = getItemKey(category, id);
+    setSelectedItems((prev) => {
+      const newSet = new Set(prev);
+      if (newSet.has(key)) {
+        newSet.delete(key);
+      } else {
+        newSet.add(key);
+      }
+      return newSet;
+    });
+  };
+
+  const toggleSelectAll = (category: string, items: TestCase[]) => {
+    const allSelected = items.every((item) =>
+      selectedItems.has(getItemKey(category, item.id))
+    );
+
+    setSelectedItems((prev) => {
+      const newSet = new Set(prev);
+      if (allSelected) {
+        // Deselect all items in this category
+        items.forEach((item) => {
+          newSet.delete(getItemKey(category, item.id));
+        });
+      } else {
+        // Select all items in this category
+        items.forEach((item) => {
+          newSet.add(getItemKey(category, item.id));
+        });
+      }
+      return newSet;
+    });
+  };
+
+  const isItemSelected = (category: string, id: string): boolean => {
+    return selectedItems.has(getItemKey(category, id));
+  };
+
+  const isAllSelected = (category: string, items: TestCase[]): boolean => {
+    if (items.length === 0) return false;
+    return items.every((item) =>
+      selectedItems.has(getItemKey(category, item.id))
+    );
+  };
+
+  // Bulk update handler
+  const handleBulkUpdate = () => {
+    if (selectedItems.size === 0) {
+      toast.error("Please select at least one item to update");
+      return;
+    }
+
+    // Update all selected items
+    selectedItems.forEach((key) => {
+      const [category, id] = key.split(":");
+
+      if (category === "owasp") {
+        setOwaspTestCases((prev) =>
+          prev.map((tc) =>
+            tc.id === id
+              ? {
+                  ...tc,
+                  status: bulkUpdateData.status,
+                  passFail: bulkUpdateData.passFail,
+                }
+              : tc
+          )
+        );
+      } else if (category === "wasc") {
+        setWascTestCases((prev) =>
+          prev.map((tc) =>
+            tc.id === id
+              ? {
+                  ...tc,
+                  status: bulkUpdateData.status,
+                  passFail: bulkUpdateData.passFail,
+                }
+              : tc
+          )
+        );
+      } else if (category === "mapt") {
+        setMaptTestCases((prev) =>
+          prev.map((tc) =>
+            tc.id === id
+              ? {
+                  ...tc,
+                  status: bulkUpdateData.status,
+                  passFail: bulkUpdateData.passFail,
+                }
+              : tc
+          )
+        );
+      } else if (category === "scr") {
+        setScrTestCases((prev) =>
+          prev.map((tc) =>
+            tc.id === id
+              ? {
+                  ...tc,
+                  status: bulkUpdateData.status,
+                  passFail: bulkUpdateData.passFail,
+                }
+              : tc
+          )
+        );
+      } else if (category === "wspt") {
+        setWsptTestCases((prev) =>
+          prev.map((tc) =>
+            tc.id === id
+              ? {
+                  ...tc,
+                  status: bulkUpdateData.status,
+                  passFail: bulkUpdateData.passFail,
+                }
+              : tc
+          )
+        );
+      } else if (category === "static-analysis") {
+        setStaticAnalysisTestCases((prev) =>
+          prev.map((tc) =>
+            tc.id === id
+              ? {
+                  ...tc,
+                  status: bulkUpdateData.status,
+                  passFail: bulkUpdateData.passFail,
+                }
+              : tc
+          )
+        );
+      } else if (category === "dynamic-analysis") {
+        setDynamicAnalysisTestCases((prev) =>
+          prev.map((tc) =>
+            tc.id === id
+              ? {
+                  ...tc,
+                  status: bulkUpdateData.status,
+                  passFail: bulkUpdateData.passFail,
+                }
+              : tc
+          )
+        );
+      }
+    });
+
+    toast.success(`Successfully updated ${selectedItems.size} item(s)!`);
+    setSelectedItems(new Set());
+    setBulkUpdateDialogOpen(false);
+    setBulkUpdateData({
+      status: "applicable",
+      passFail: "not vulnerable",
+    });
+  };
+
+  // Management action handlers
+  const handleManagementAction = (
+    action: "assign" | "transfer" | "reject" | "extend",
+    testCase: TestCase,
+    category: string
+  ) => {
+    setManagementAction(action);
+    setManagementTestCase({ testCase, category });
+    setManagementFormData({
+      assignTo: testCase.assignedTo || "",
+      transferTo: testCase.transferredTo || "",
+      rejectionReason: testCase.rejectionReason || "",
+      extendedDate: testCase.extendedDate || "",
+    });
+    setManagementDialogOpen(true);
+  };
+
+  const handleManagementSubmit = () => {
+    if (!managementTestCase) return;
+
+    const { testCase, category } = managementTestCase;
+    const updatedTestCase: TestCase = { ...testCase };
+
+    switch (managementAction) {
+      case "assign":
+        if (!managementFormData.assignTo) {
+          toast.error("Please select a user to assign");
+          return;
+        }
+        updatedTestCase.assignedTo = managementFormData.assignTo;
+        toast.success(`Checklist assigned to ${managementFormData.assignTo}`);
+        break;
+
+      case "transfer":
+        if (!managementFormData.transferTo) {
+          toast.error("Please select a user to transfer to");
+          return;
+        }
+        updatedTestCase.transferredTo = managementFormData.transferTo;
+        updatedTestCase.assignedTo = managementFormData.transferTo;
+        toast.success(
+          `Checklist transferred to ${managementFormData.transferTo}`
+        );
+        break;
+
+      case "reject":
+        if (!managementFormData.rejectionReason.trim()) {
+          toast.error("Please provide a rejection reason");
+          return;
+        }
+        updatedTestCase.rejected = true;
+        updatedTestCase.rejectionReason = managementFormData.rejectionReason;
+        toast.success("Checklist rejected");
+        break;
+
+      case "extend":
+        if (!managementFormData.extendedDate) {
+          toast.error("Please select an extended date");
+          return;
+        }
+        if (!updatedTestCase.originalDueDate) {
+          updatedTestCase.originalDueDate = new Date()
+            .toISOString()
+            .split("T")[0];
+        }
+        updatedTestCase.extendedDate = managementFormData.extendedDate;
+        toast.success(
+          `Checklist extended to ${managementFormData.extendedDate}`
+        );
+        break;
+    }
+
+    // Update the test case in the appropriate state
+    if (category === "owasp") {
+      setOwaspTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "wasc") {
+      setWascTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "mapt") {
+      setMaptTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "scr") {
+      setScrTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "wspt") {
+      setWsptTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "static-analysis") {
+      setStaticAnalysisTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "dynamic-analysis") {
+      setDynamicAnalysisTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    }
+
+    setManagementDialogOpen(false);
+    setManagementAction(null);
+    setManagementTestCase(null);
+    setManagementFormData({
+      assignTo: "",
+      transferTo: "",
+      rejectionReason: "",
+      extendedDate: "",
+    });
+  };
+
   if (!isAuthenticated) {
     return null;
   }
@@ -1508,38 +1842,49 @@ function ChecklistPage() {
               </div>
             </div>
           </div>
-          {(projectType === "WAPT" ||
-            projectType === "MAPT" ||
-            projectType === "SCR" ||
-            projectType === "WSPT" ||
-            projectType === "smart contract audit") &&
-            role !== "client" && (
+          <div className="flex items-center gap-2">
+            {isAdmin && selectedItems.size > 0 && (
               <Button
                 variant="dark"
-                onClick={() => {
-                  if (projectType === "WAPT") {
-                    handleAddClick(activeTab as "owasp" | "wasc");
-                  } else if (projectType === "MAPT") {
-                    handleAddClick("mapt");
-                  } else if (projectType === "SCR") {
-                    handleAddClick("scr");
-                  } else if (projectType === "WSPT") {
-                    handleAddClick("wspt");
-                  } else if (projectType === "smart contract audit") {
-                    handleAddClick(
-                      activeTab as "static-analysis" | "dynamic-analysis"
-                    );
-                  }
-                }}
+                onClick={() => setBulkUpdateDialogOpen(true)}
               >
-                <Plus className="mr-2 h-4 w-4" />
-                {projectType === "smart contract audit"
-                  ? activeTab === "static-analysis"
-                    ? "Upload Scanner Result"
-                    : "Add Manual Analysis"
-                  : "Add Checklist"}
+                <Edit className="mr-2 h-4 w-4" />
+                Bulk Update ({selectedItems.size})
               </Button>
             )}
+            {(projectType === "WAPT" ||
+              projectType === "MAPT" ||
+              projectType === "SCR" ||
+              projectType === "WSPT" ||
+              projectType === "smart contract audit") &&
+              role !== "client" && (
+                <Button
+                  variant="dark"
+                  onClick={() => {
+                    if (projectType === "WAPT") {
+                      handleAddClick(activeTab as "owasp" | "wasc");
+                    } else if (projectType === "MAPT") {
+                      handleAddClick("mapt");
+                    } else if (projectType === "SCR") {
+                      handleAddClick("scr");
+                    } else if (projectType === "WSPT") {
+                      handleAddClick("wspt");
+                    } else if (projectType === "smart contract audit") {
+                      handleAddClick(
+                        activeTab as "static-analysis" | "dynamic-analysis"
+                      );
+                    }
+                  }}
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  {projectType === "smart contract audit"
+                    ? activeTab === "static-analysis"
+                      ? "Upload Scanner Result"
+                      : "Add Manual Analysis"
+                    : "Add Checklist"}
+                </Button>
+              )}
+          </div>
         </div>
       </div>
 
@@ -1595,6 +1940,17 @@ function ChecklistPage() {
                         : "hover:bg-muted/50"
                     }
                   >
+                    {isAdmin && (
+                      <TableHead className="w-[50px]">
+                        <Checkbox
+                          checked={isAllSelected("owasp", owaspTestCases)}
+                          onCheckedChange={() =>
+                            toggleSelectAll("owasp", owaspTestCases)
+                          }
+                          aria-label="Select all"
+                        />
+                      </TableHead>
+                    )}
                     <TableHead
                       className={`w-[50px] ${
                         isDarkMode ? "text-[#f5f5f5]" : ""
@@ -1655,6 +2011,17 @@ function ChecklistPage() {
                           : "hover:bg-muted/50"
                       }
                     >
+                      {isAdmin && (
+                        <TableCell>
+                          <Checkbox
+                            checked={isItemSelected("owasp", testCase.id)}
+                            onCheckedChange={() =>
+                              toggleItemSelection("owasp", testCase.id)
+                            }
+                            aria-label={`Select ${testCase.name}`}
+                          />
+                        </TableCell>
+                      )}
                       <TableCell
                         className={`font-medium ${
                           isDarkMode ? "text-[#e5e5e5]" : ""
@@ -1704,18 +2071,128 @@ function ChecklistPage() {
                             {testCase.updatedBy}
                           </TableCell>
                           <TableCell>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleEditClick(testCase, "owasp")}
-                              className={
-                                isDarkMode
-                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                  : ""
-                              }
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  handleViewClick(testCase, "owasp")
+                                }
+                                className={
+                                  isDarkMode
+                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                    : ""
+                                }
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  handleEditClick(testCase, "owasp")
+                                }
+                                className={
+                                  isDarkMode
+                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                    : ""
+                                }
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className={
+                                      isDarkMode
+                                        ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                        : ""
+                                    }
+                                  >
+                                    <MoreVertical className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                  align="end"
+                                  className={
+                                    isDarkMode
+                                      ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                      : "bg-white"
+                                  }
+                                >
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleManagementAction(
+                                        "assign",
+                                        testCase,
+                                        "owasp"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                        : "hover:bg-neutral-100"
+                                    }
+                                  >
+                                    <UserPlus className="mr-2 h-4 w-4" />
+                                    Assign
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleManagementAction(
+                                        "transfer",
+                                        testCase,
+                                        "owasp"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                        : "hover:bg-neutral-100"
+                                    }
+                                  >
+                                    <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                    Transfer
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleManagementAction(
+                                        "reject",
+                                        testCase,
+                                        "owasp"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                        : "text-red-500 hover:bg-neutral-100"
+                                    }
+                                  >
+                                    <XCircle className="mr-2 h-4 w-4" />
+                                    Reject
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleManagementAction(
+                                        "extend",
+                                        testCase,
+                                        "owasp"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                        : "hover:bg-neutral-100"
+                                    }
+                                  >
+                                    <Calendar className="mr-2 h-4 w-4" />
+                                    Extend
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
                           </TableCell>
                         </>
                       )}
@@ -1744,6 +2221,17 @@ function ChecklistPage() {
                         : "hover:bg-muted/50"
                     }
                   >
+                    {isAdmin && (
+                      <TableHead className="w-[50px]">
+                        <Checkbox
+                          checked={isAllSelected("wasc", wascTestCases)}
+                          onCheckedChange={() =>
+                            toggleSelectAll("wasc", wascTestCases)
+                          }
+                          aria-label="Select all"
+                        />
+                      </TableHead>
+                    )}
                     <TableHead
                       className={`w-[50px] ${
                         isDarkMode ? "text-[#f5f5f5]" : ""
@@ -1804,6 +2292,17 @@ function ChecklistPage() {
                           : "hover:bg-muted/50"
                       }
                     >
+                      {isAdmin && (
+                        <TableCell>
+                          <Checkbox
+                            checked={isItemSelected("wasc", testCase.id)}
+                            onCheckedChange={() =>
+                              toggleItemSelection("wasc", testCase.id)
+                            }
+                            aria-label={`Select ${testCase.name}`}
+                          />
+                        </TableCell>
+                      )}
                       <TableCell
                         className={`font-medium ${
                           isDarkMode ? "text-[#e5e5e5]" : ""
@@ -1853,18 +2352,36 @@ function ChecklistPage() {
                             {testCase.updatedBy}
                           </TableCell>
                           <TableCell>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleEditClick(testCase, "wasc")}
-                              className={
-                                isDarkMode
-                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                  : ""
-                              }
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
+                            <div className="flex items-center gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  handleViewClick(testCase, "wasc")
+                                }
+                                className={
+                                  isDarkMode
+                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                    : ""
+                                }
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() =>
+                                  handleEditClick(testCase, "wasc")
+                                }
+                                className={
+                                  isDarkMode
+                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                    : ""
+                                }
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </TableCell>
                         </>
                       )}
@@ -1892,6 +2409,17 @@ function ChecklistPage() {
                     : "hover:bg-muted/50"
                 }
               >
+                {isAdmin && (
+                  <TableHead className="w-[50px]">
+                    <Checkbox
+                      checked={isAllSelected("mapt", maptTestCases)}
+                      onCheckedChange={() =>
+                        toggleSelectAll("mapt", maptTestCases)
+                      }
+                      aria-label="Select all"
+                    />
+                  </TableHead>
+                )}
                 <TableHead
                   className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                 >
@@ -1948,6 +2476,17 @@ function ChecklistPage() {
                       : "hover:bg-muted/50"
                   }
                 >
+                  {isAdmin && (
+                    <TableCell>
+                      <Checkbox
+                        checked={isItemSelected("mapt", testCase.id)}
+                        onCheckedChange={() =>
+                          toggleItemSelection("mapt", testCase.id)
+                        }
+                        aria-label={`Select ${testCase.name}`}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell
                     className={`font-medium ${
                       isDarkMode ? "text-[#e5e5e5]" : ""
@@ -1995,18 +2534,32 @@ function ChecklistPage() {
                         {testCase.updatedBy}
                       </TableCell>
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEditClick(testCase, "mapt")}
-                          className={
-                            isDarkMode
-                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                              : ""
-                          }
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleViewClick(testCase, "mapt")}
+                            className={
+                              isDarkMode
+                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                : ""
+                            }
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEditClick(testCase, "mapt")}
+                            className={
+                              isDarkMode
+                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                : ""
+                            }
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </>
                   )}
@@ -2032,6 +2585,17 @@ function ChecklistPage() {
                     : "hover:bg-muted/50"
                 }
               >
+                {isAdmin && (
+                  <TableHead className="w-[50px]">
+                    <Checkbox
+                      checked={isAllSelected("scr", scrTestCases)}
+                      onCheckedChange={() =>
+                        toggleSelectAll("scr", scrTestCases)
+                      }
+                      aria-label="Select all"
+                    />
+                  </TableHead>
+                )}
                 <TableHead
                   className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                 >
@@ -2088,6 +2652,17 @@ function ChecklistPage() {
                       : "hover:bg-muted/50"
                   }
                 >
+                  {isAdmin && (
+                    <TableCell>
+                      <Checkbox
+                        checked={isItemSelected("scr", testCase.id)}
+                        onCheckedChange={() =>
+                          toggleItemSelection("scr", testCase.id)
+                        }
+                        aria-label={`Select ${testCase.name}`}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell
                     className={`font-medium ${
                       isDarkMode ? "text-[#e5e5e5]" : ""
@@ -2135,18 +2710,32 @@ function ChecklistPage() {
                         {testCase.updatedBy}
                       </TableCell>
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEditClick(testCase, "scr")}
-                          className={
-                            isDarkMode
-                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                              : ""
-                          }
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleViewClick(testCase, "scr")}
+                            className={
+                              isDarkMode
+                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                : ""
+                            }
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEditClick(testCase, "scr")}
+                            className={
+                              isDarkMode
+                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                : ""
+                            }
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </>
                   )}
@@ -2172,6 +2761,17 @@ function ChecklistPage() {
                     : "hover:bg-muted/50"
                 }
               >
+                {isAdmin && (
+                  <TableHead className="w-[50px]">
+                    <Checkbox
+                      checked={isAllSelected("wspt", wsptTestCases)}
+                      onCheckedChange={() =>
+                        toggleSelectAll("wspt", wsptTestCases)
+                      }
+                      aria-label="Select all"
+                    />
+                  </TableHead>
+                )}
                 <TableHead
                   className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                 >
@@ -2228,6 +2828,17 @@ function ChecklistPage() {
                       : "hover:bg-muted/50"
                   }
                 >
+                  {isAdmin && (
+                    <TableCell>
+                      <Checkbox
+                        checked={isItemSelected("wspt", testCase.id)}
+                        onCheckedChange={() =>
+                          toggleItemSelection("wspt", testCase.id)
+                        }
+                        aria-label={`Select ${testCase.name}`}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell
                     className={`font-medium ${
                       isDarkMode ? "text-[#e5e5e5]" : ""
@@ -2275,18 +2886,32 @@ function ChecklistPage() {
                         {testCase.updatedBy}
                       </TableCell>
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEditClick(testCase, "wspt")}
-                          className={
-                            isDarkMode
-                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                              : ""
-                          }
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleViewClick(testCase, "wspt")}
+                            className={
+                              isDarkMode
+                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                : ""
+                            }
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEditClick(testCase, "wspt")}
+                            className={
+                              isDarkMode
+                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                : ""
+                            }
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                     </>
                   )}
@@ -2346,6 +2971,23 @@ function ChecklistPage() {
                         : "hover:bg-muted/50"
                     }
                   >
+                    {isAdmin && (
+                      <TableHead className="w-[50px]">
+                        <Checkbox
+                          checked={isAllSelected(
+                            "static-analysis",
+                            staticAnalysisTestCases
+                          )}
+                          onCheckedChange={() =>
+                            toggleSelectAll(
+                              "static-analysis",
+                              staticAnalysisTestCases
+                            )
+                          }
+                          aria-label="Select all"
+                        />
+                      </TableHead>
+                    )}
                     <TableHead
                       className={`w-[50px] ${
                         isDarkMode ? "text-[#f5f5f5]" : ""
@@ -2421,6 +3063,25 @@ function ChecklistPage() {
                             : "hover:bg-muted/50"
                         }
                       >
+                        {isAdmin && (
+                          <TableCell>
+                            <Checkbox
+                              checked={isItemSelected(
+                                "static-analysis",
+                                testCase.id
+                              )}
+                              onCheckedChange={() =>
+                                toggleItemSelection(
+                                  "static-analysis",
+                                  testCase.id
+                                )
+                              }
+                              aria-label={`Select ${
+                                testCase.toolName || testCase.name
+                              }`}
+                            />
+                          </TableCell>
+                        )}
                         <TableCell
                           className={`font-medium ${
                             isDarkMode ? "text-[#e5e5e5]" : ""
@@ -2478,20 +3139,36 @@ function ChecklistPage() {
                               {testCase.updatedBy}
                             </TableCell>
                             <TableCell>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                  handleEditClick(testCase, "static-analysis")
-                                }
-                                className={
-                                  isDarkMode
-                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                    : ""
-                                }
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleViewClick(testCase, "static-analysis")
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
+                                  }
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleEditClick(testCase, "static-analysis")
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
+                                  }
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </TableCell>
                           </>
                         )}
@@ -2521,6 +3198,23 @@ function ChecklistPage() {
                         : "hover:bg-muted/50"
                     }
                   >
+                    {isAdmin && (
+                      <TableHead className="w-[50px]">
+                        <Checkbox
+                          checked={isAllSelected(
+                            "dynamic-analysis",
+                            dynamicAnalysisTestCases
+                          )}
+                          onCheckedChange={() =>
+                            toggleSelectAll(
+                              "dynamic-analysis",
+                              dynamicAnalysisTestCases
+                            )
+                          }
+                          aria-label="Select all"
+                        />
+                      </TableHead>
+                    )}
                     <TableHead
                       className={`w-[50px] ${
                         isDarkMode ? "text-[#f5f5f5]" : ""
@@ -2596,6 +3290,25 @@ function ChecklistPage() {
                             : "hover:bg-muted/50"
                         }
                       >
+                        {isAdmin && (
+                          <TableCell>
+                            <Checkbox
+                              checked={isItemSelected(
+                                "dynamic-analysis",
+                                testCase.id
+                              )}
+                              onCheckedChange={() =>
+                                toggleItemSelection(
+                                  "dynamic-analysis",
+                                  testCase.id
+                                )
+                              }
+                              aria-label={`Select ${
+                                testCase.functionName || testCase.name
+                              }`}
+                            />
+                          </TableCell>
+                        )}
                         <TableCell
                           className={`font-medium ${
                             isDarkMode ? "text-[#e5e5e5]" : ""
@@ -2653,20 +3366,42 @@ function ChecklistPage() {
                               {testCase.updatedBy}
                             </TableCell>
                             <TableCell>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                  handleEditClick(testCase, "dynamic-analysis")
-                                }
-                                className={
-                                  isDarkMode
-                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                    : ""
-                                }
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleViewClick(
+                                      testCase,
+                                      "dynamic-analysis"
+                                    )
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
+                                  }
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleEditClick(
+                                      testCase,
+                                      "dynamic-analysis"
+                                    )
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
+                                  }
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                              </div>
                             </TableCell>
                           </>
                         )}
@@ -4030,6 +4765,314 @@ function ChecklistPage() {
               </form>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Bulk Update Dialog */}
+      <Dialog
+        open={bulkUpdateDialogOpen}
+        onOpenChange={setBulkUpdateDialogOpen}
+      >
+        <DialogContent
+          className={`max-w-md ${
+            isDarkMode
+              ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+              : "bg-white"
+          }`}
+        >
+          <DialogHeader>
+            <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+              Bulk Update Checklist Items
+            </DialogTitle>
+            <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+              Update status and pass/fail for {selectedItems.size} selected
+              item(s)
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="grid gap-2">
+              <Label
+                htmlFor="bulk-status"
+                className={isDarkMode ? "text-[#e5e5e5]" : ""}
+              >
+                Status *
+              </Label>
+              <select
+                id="bulk-status"
+                className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                    : "border-input bg-background"
+                }`}
+                value={bulkUpdateData.status}
+                onChange={(e) =>
+                  setBulkUpdateData({
+                    ...bulkUpdateData,
+                    status: e.target.value as
+                      | "not tested"
+                      | "applicable"
+                      | "not display NA",
+                  })
+                }
+                required
+              >
+                <option value="not tested">Not Tested</option>
+                <option value="applicable">Applicable</option>
+                <option value="not display NA">Not Display NA</option>
+              </select>
+            </div>
+            <div className="grid gap-2">
+              <Label
+                htmlFor="bulk-passFail"
+                className={isDarkMode ? "text-[#e5e5e5]" : ""}
+              >
+                Pass/Fail *
+              </Label>
+              <select
+                id="bulk-passFail"
+                className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                    : "border-input bg-background"
+                }`}
+                value={bulkUpdateData.passFail}
+                onChange={(e) =>
+                  setBulkUpdateData({
+                    ...bulkUpdateData,
+                    passFail: e.target.value as
+                      | "not vulnerable"
+                      | "vulnerable"
+                      | "Informational"
+                      | "observational",
+                  })
+                }
+                required
+              >
+                <option value="not vulnerable">Not Vulnerable</option>
+                <option value="vulnerable">Vulnerable</option>
+                <option value="Informational">Informational</option>
+                <option value="observational">Observational</option>
+              </select>
+            </div>
+          </div>
+          <DialogFooter
+            className={`shrink-0 border-t pt-4 mt-4 flex justify-end gap-2 ${
+              isDarkMode ? "border-[#262626] bg-[#171717]" : "bg-[#f5f5f5]"
+            }`}
+          >
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setBulkUpdateDialogOpen(false)}
+              className={
+                isDarkMode
+                  ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                  : ""
+              }
+            >
+              Cancel
+            </Button>
+            <Button type="button" variant="dark" onClick={handleBulkUpdate}>
+              Update {selectedItems.size} Item(s)
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Management Action Dialog */}
+      <Dialog
+        open={managementDialogOpen}
+        onOpenChange={setManagementDialogOpen}
+      >
+        <DialogContent
+          className={`max-w-md ${
+            isDarkMode
+              ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+              : "bg-white"
+          }`}
+        >
+          <DialogHeader>
+            <DialogTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+              {managementAction === "assign" && "Assign Checklist"}
+              {managementAction === "transfer" && "Transfer Checklist"}
+              {managementAction === "reject" && "Reject Checklist"}
+              {managementAction === "extend" && "Extend Checklist"}
+            </DialogTitle>
+            <DialogDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+              {managementAction === "assign" &&
+                "Assign this checklist to a team member"}
+              {managementAction === "transfer" &&
+                "Transfer this checklist to another team member"}
+              {managementAction === "reject" &&
+                "Reject this checklist with a reason"}
+              {managementAction === "extend" &&
+                "Extend the deadline for this checklist"}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {managementAction === "assign" && (
+              <div className="grid gap-2">
+                <Label
+                  htmlFor="assignTo"
+                  className={isDarkMode ? "text-[#e5e5e5]" : ""}
+                >
+                  Assign To *
+                </Label>
+                <select
+                  id="assignTo"
+                  className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isDarkMode
+                      ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                      : "border-input bg-background"
+                  }`}
+                  value={managementFormData.assignTo}
+                  onChange={(e) =>
+                    setManagementFormData({
+                      ...managementFormData,
+                      assignTo: e.target.value,
+                    })
+                  }
+                  required
+                >
+                  <option value="">Select a user</option>
+                  {availableUsers.map((user) => (
+                    <option key={user} value={user}>
+                      {user}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {managementAction === "transfer" && (
+              <div className="grid gap-2">
+                <Label
+                  htmlFor="transferTo"
+                  className={isDarkMode ? "text-[#e5e5e5]" : ""}
+                >
+                  Transfer To *
+                </Label>
+                <select
+                  id="transferTo"
+                  className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isDarkMode
+                      ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                      : "border-input bg-background"
+                  }`}
+                  value={managementFormData.transferTo}
+                  onChange={(e) =>
+                    setManagementFormData({
+                      ...managementFormData,
+                      transferTo: e.target.value,
+                    })
+                  }
+                  required
+                >
+                  <option value="">Select a user</option>
+                  {availableUsers.map((user) => (
+                    <option key={user} value={user}>
+                      {user}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {managementAction === "reject" && (
+              <div className="grid gap-2">
+                <Label
+                  htmlFor="rejectionReason"
+                  className={isDarkMode ? "text-[#e5e5e5]" : ""}
+                >
+                  Rejection Reason *
+                </Label>
+                <textarea
+                  id="rejectionReason"
+                  className={`flex min-h-[100px] w-full rounded-md border px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    isDarkMode
+                      ? "bg-[#171717] border-[#262626] text-[#e5e5e5] placeholder:text-[#737373]"
+                      : "border-input bg-background"
+                  }`}
+                  placeholder="Enter rejection reason..."
+                  value={managementFormData.rejectionReason}
+                  onChange={(e) =>
+                    setManagementFormData({
+                      ...managementFormData,
+                      rejectionReason: e.target.value,
+                    })
+                  }
+                  required
+                />
+              </div>
+            )}
+
+            {managementAction === "extend" && (
+              <div className="grid gap-2">
+                <Label
+                  htmlFor="extendedDate"
+                  className={isDarkMode ? "text-[#e5e5e5]" : ""}
+                >
+                  Extended Date *
+                </Label>
+                <Input
+                  id="extendedDate"
+                  type="date"
+                  className={
+                    isDarkMode
+                      ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                      : ""
+                  }
+                  value={managementFormData.extendedDate}
+                  onChange={(e) =>
+                    setManagementFormData({
+                      ...managementFormData,
+                      extendedDate: e.target.value,
+                    })
+                  }
+                  required
+                  min={new Date().toISOString().split("T")[0]}
+                />
+              </div>
+            )}
+          </div>
+          <DialogFooter
+            className={`shrink-0 border-t pt-4 mt-4 flex justify-end gap-2 ${
+              isDarkMode ? "border-[#262626] bg-[#171717]" : "bg-[#f5f5f5]"
+            }`}
+          >
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setManagementDialogOpen(false);
+                setManagementAction(null);
+                setManagementTestCase(null);
+                setManagementFormData({
+                  assignTo: "",
+                  transferTo: "",
+                  rejectionReason: "",
+                  extendedDate: "",
+                });
+              }}
+              className={
+                isDarkMode
+                  ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]"
+                  : ""
+              }
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="dark"
+              onClick={handleManagementSubmit}
+            >
+              {managementAction === "assign" && "Assign"}
+              {managementAction === "transfer" && "Transfer"}
+              {managementAction === "reject" && "Reject"}
+              {managementAction === "extend" && "Extend"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </DashboardLayout>

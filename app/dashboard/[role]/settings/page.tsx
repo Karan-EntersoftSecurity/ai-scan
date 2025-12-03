@@ -95,7 +95,7 @@ function SettingsPage() {
     role === "client"
       ? {
           // Client-specific settings
-          companyName: "",
+          companyName: "Acme Corporation",
           contactEmail: getCurrentUserEmail(),
           contactPhone: "",
           address: "",
@@ -172,7 +172,7 @@ function SettingsPage() {
     } else if (role === "client") {
       // Initialize client settings with email from localStorage
       setGeneralSettings({
-        companyName: "",
+        companyName: "Acme Corporation",
         contactEmail: getCurrentUserEmail(),
         contactPhone: "",
         address: "",
@@ -357,7 +357,7 @@ function SettingsPage() {
               }
             >
               <Globe className="h-4 w-4 mr-2" />
-              General
+              {role === "client" ? "Organisational" : "General"}
             </TabsTrigger>
             <TabsTrigger
               value="security"
@@ -397,11 +397,11 @@ function SettingsPage() {
           {/* General Settings */}
           <TabsContent value="general" className="space-y-6">
             {role === "client" ? (
-              // Client General Settings
+              // Client Organisational Settings
               <Card className={`border-2 ${cardClass}`}>
                 <CardHeader>
                   <CardTitle className={cardTitleClass}>
-                    General Settings
+                    Organisational Settings
                   </CardTitle>
                   <CardDescription className={cardDescClass}>
                     Manage your company information and preferences
@@ -415,15 +415,13 @@ function SettingsPage() {
                     <Input
                       id="companyName"
                       value={generalSettings.companyName}
-                      onChange={(e) =>
-                        setGeneralSettings({
-                          ...generalSettings,
-                          companyName: e.target.value,
-                        })
-                      }
-                      placeholder="Enter your company name"
+                      disabled
+                      placeholder="Company name (cannot be changed)"
                       className={inputClass}
                     />
+                    <p className={`text-sm ${mutedTextClass}`}>
+                      Company name is set by your administrator and cannot be modified
+                    </p>
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="contactEmail" className={labelClass}>
@@ -516,7 +514,7 @@ function SettingsPage() {
                   <Separator />
                   <Button variant="dark" onClick={handleSaveGeneral}>
                     <Save className="mr-2 h-4 w-4" />
-                    Save General Settings
+                    Save Organisational Settings
                   </Button>
                 </CardContent>
               </Card>
