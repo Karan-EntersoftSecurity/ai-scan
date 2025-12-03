@@ -23,18 +23,28 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
 
-  // Load dark mode preference from localStorage and sync
+  // Load sidebar collapsed state and dark mode preference from localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
+      // Load dark mode
       const savedTheme = localStorage.getItem("darkMode");
       if (savedTheme === "true") {
         setIsDarkMode(true);
+      }
+
+      // Load sidebar collapsed state
+      const savedCollapsed = localStorage.getItem("sidebarCollapsed");
+      if (savedCollapsed === "true") {
+        setSidebarCollapsed(true);
       }
 
       // Listen for storage changes and custom events
       const handleStorageChange = (e: StorageEvent) => {
         if (e.key === "darkMode") {
           setIsDarkMode(e.newValue === "true");
+        }
+        if (e.key === "sidebarCollapsed") {
+          setSidebarCollapsed(e.newValue === "true");
         }
       };
 
@@ -52,6 +62,13 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
       };
     }
   }, []);
+
+  // Save sidebar collapsed state to localStorage
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("sidebarCollapsed", sidebarCollapsed.toString());
+    }
+  }, [sidebarCollapsed]);
 
   // On desktop, sidebar should be open by default but can be collapsed
   // On mobile, sidebar should be closed by default
@@ -73,7 +90,7 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
 
   return (
     <div
-      className={`min-h-screen transition-colors ${
+      className={`min-h-screen transition-colors overflow-x-hidden ${
         isDarkMode ? "bg-[#0a0a0a]" : "bg-background"
       }`}
     >
@@ -83,7 +100,7 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
         sidebarCollapsed={sidebarCollapsed}
         setSidebarCollapsed={setSidebarCollapsed}
       />
-      <div className="flex pt-[73px]">
+      <div className="flex pt-[73px] overflow-x-hidden">
         <Sidebar 
           menuItems={menuItems} 
           sidebarOpen={sidebarOpen}

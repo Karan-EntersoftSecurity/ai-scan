@@ -274,7 +274,18 @@ function ProfilePage() {
     : "bg-white";
 
   if (!isAuthenticated) {
-    return null;
+    return (
+      <DashboardLayout menuItems={menuItems}>
+        <div className="flex items-center justify-center h-[calc(100vh-150px)]">
+          <div className="flex flex-col items-center gap-4">
+            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
+              isDarkMode ? "border-[#f5f5f5]" : "border-black"
+            }`} />
+            <p className={isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"}>Loading...</p>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
   }
 
   return (
@@ -290,75 +301,95 @@ function ProfilePage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile Card */}
-        <Card className={`lg:col-span-1 border-2 ${cardClass}`}>
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <Avatar className="h-32 w-32">
+        <Card className={`lg:col-span-1 border ${isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-white border-neutral-200"}`}>
+          <CardContent className="pt-8 pb-6">
+            {/* Avatar Section */}
+            <div className="flex flex-col items-center mb-6">
+              <div className="relative mb-4">
+                <Avatar className={`h-28 w-28 ring-4 ring-offset-4 ${isDarkMode ? "ring-neutral-700 ring-offset-[#171717]" : "ring-neutral-100 ring-offset-white"}`}>
                   <AvatarImage
                     src={profileData.avatar}
                     alt={profileData.name}
                   />
-                  <AvatarFallback className={`text-2xl ${isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : ""}`}>
+                  <AvatarFallback className={`text-3xl font-semibold ${isDarkMode ? "bg-neutral-800 text-neutral-200" : "bg-neutral-100 text-neutral-700"}`}>
                     {getInitials(profileData.name)}
                   </AvatarFallback>
                 </Avatar>
                 <Button
                   size="icon"
-                  variant="secondary"
-                  className={`absolute bottom-0 right-0 rounded-full h-10 w-10 ${isDarkMode ? "bg-[#262626] hover:bg-[#404040] text-[#e5e5e5]" : ""}`}
+                  className={`absolute -bottom-1 -right-1 rounded-full h-9 w-9 shadow-md ${isDarkMode ? "bg-neutral-700 hover:bg-neutral-600 text-neutral-200 border border-neutral-600" : "bg-white hover:bg-neutral-50 text-neutral-700 border border-neutral-200"}`}
                   onClick={() => toast.info("Avatar upload coming soon")}
                 >
                   <Camera className="h-4 w-4" />
                 </Button>
               </div>
-            </div>
-            <CardTitle className={`text-xl ${cardTitleClass}`}>{profileData.name}</CardTitle>
-            <div className="mt-2 flex justify-center">
-              <Badge
-                variant={
-                  profileData.status === "active" ? "default" : "secondary"
-                }
-              >
+              
+              {/* Name & Role */}
+              <h3 className={`text-xl font-bold mb-1 ${isDarkMode ? "text-neutral-100" : "text-neutral-900"}`}>
+                {profileData.name}
+              </h3>
+              <span className={`text-sm font-medium px-3 py-1 rounded-full ${isDarkMode ? "bg-neutral-800 text-neutral-300" : "bg-neutral-100 text-neutral-600"}`}>
                 {profileData.role}
-              </Badge>
+              </span>
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center space-x-2 text-sm">
-                <Mail className={`h-4 w-4 ${mutedTextClass}`} />
-                <span className={mutedTextClass}>
+
+            {/* Divider */}
+            <div className={`border-t mb-5 ${isDarkMode ? "border-neutral-800" : "border-neutral-100"}`} />
+
+            {/* Contact Info */}
+            <div className="space-y-4 px-2">
+              <div className="flex items-center gap-3">
+                <div className={`flex items-center justify-center h-9 w-9 rounded-lg ${isDarkMode ? "bg-neutral-800" : "bg-neutral-100"}`}>
+                  <Mail className={`h-4 w-4 ${isDarkMode ? "text-neutral-400" : "text-neutral-500"}`} />
+                </div>
+                <span className={`text-sm truncate ${isDarkMode ? "text-neutral-300" : "text-neutral-600"}`}>
                   {profileData.email}
                 </span>
               </div>
-              <div className="flex items-center space-x-2 text-sm">
-                <Phone className={`h-4 w-4 ${mutedTextClass}`} />
-                <span className={mutedTextClass}>
+              
+              <div className="flex items-center gap-3">
+                <div className={`flex items-center justify-center h-9 w-9 rounded-lg ${isDarkMode ? "bg-neutral-800" : "bg-neutral-100"}`}>
+                  <Phone className={`h-4 w-4 ${isDarkMode ? "text-neutral-400" : "text-neutral-500"}`} />
+                </div>
+                <span className={`text-sm ${isDarkMode ? "text-neutral-300" : "text-neutral-600"}`}>
                   {profileData.phone}
                 </span>
               </div>
-              <div className="flex items-center space-x-2 text-sm">
-                <Calendar className={`h-4 w-4 ${mutedTextClass}`} />
-                <span className={mutedTextClass}>
+              
+              <div className="flex items-center gap-3">
+                <div className={`flex items-center justify-center h-9 w-9 rounded-lg ${isDarkMode ? "bg-neutral-800" : "bg-neutral-100"}`}>
+                  <Calendar className={`h-4 w-4 ${isDarkMode ? "text-neutral-400" : "text-neutral-500"}`} />
+                </div>
+                <span className={`text-sm ${isDarkMode ? "text-neutral-300" : "text-neutral-600"}`}>
                   Joined {new Date(profileData.joinedDate).toLocaleDateString()}
                 </span>
               </div>
-              <Separator className={isDarkMode ? "bg-[#262626]" : ""} />
-              <div className="flex items-center space-x-2 text-sm">
-                <Shield className={`h-4 w-4 ${mutedTextClass}`} />
-                <span className={mutedTextClass}>
-                  Status:{" "}
-                  <Badge
-                    variant={
-                      profileData.status === "active"
-                        ? "default"
-                        : "destructive"
-                    }
-                    className="ml-2"
-                  >
-                    {profileData.status}
-                  </Badge>
+            </div>
+
+            {/* Divider */}
+            <div className={`border-t my-5 ${isDarkMode ? "border-neutral-800" : "border-neutral-100"}`} />
+
+            {/* Status */}
+            <div className="px-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className={`flex items-center justify-center h-9 w-9 rounded-lg ${isDarkMode ? "bg-neutral-800" : "bg-neutral-100"}`}>
+                    <Shield className={`h-4 w-4 ${isDarkMode ? "text-neutral-400" : "text-neutral-500"}`} />
+                  </div>
+                  <span className={`text-sm font-medium ${isDarkMode ? "text-neutral-300" : "text-neutral-600"}`}>
+                    Status
+                  </span>
+                </div>
+                <span className={`text-sm font-medium px-3 py-1 rounded-full ${
+                  profileData.status === "active"
+                    ? isDarkMode
+                      ? "bg-emerald-500/20 text-emerald-400"
+                      : "bg-emerald-50 text-emerald-700"
+                    : isDarkMode
+                    ? "bg-neutral-700 text-neutral-400"
+                    : "bg-neutral-100 text-neutral-500"
+                }`}>
+                  {profileData.status}
                 </span>
               </div>
             </div>

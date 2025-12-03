@@ -28,8 +28,34 @@ import {
   Eye,
 } from "lucide-react";
 import { Project } from "./types";
-import { getStatusBadgeVariant, getPriorityBadgeVariant } from "./utils";
+import { getStatusBadgeVariant } from "./utils";
 import { useDarkMode } from "@/hooks/use-dark-mode";
+
+// Color helpers for priority badges
+const getPriorityColor = (priority: string, isDarkMode: boolean) => {
+  switch (priority) {
+    case "critical":
+      return isDarkMode
+        ? "bg-red-500/20 text-red-400 border-red-500/30"
+        : "bg-red-50 text-red-700 border-red-200";
+    case "high":
+      return isDarkMode
+        ? "bg-orange-500/20 text-orange-400 border-orange-500/30"
+        : "bg-orange-50 text-orange-700 border-orange-200";
+    case "medium":
+      return isDarkMode
+        ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
+        : "bg-yellow-50 text-yellow-700 border-yellow-200";
+    case "low":
+      return isDarkMode
+        ? "bg-sky-500/20 text-sky-400 border-sky-500/30"
+        : "bg-sky-50 text-sky-700 border-sky-200";
+    default:
+      return isDarkMode
+        ? "bg-neutral-500/20 text-neutral-400 border-neutral-500/30"
+        : "bg-neutral-100 text-neutral-600 border-neutral-300";
+  }
+};
 
 interface ProjectCardProps {
   project: Project;
@@ -163,18 +189,21 @@ export function ProjectCard({
           </DropdownMenu>
         </div>
         <div className="flex items-center gap-2 mt-4 flex-wrap">
-          <Badge
-            variant={getStatusBadgeVariant(project.status)}
-            className="text-xs font-medium px-2 py-0.5"
-          >
-            {project.status}
-          </Badge>
-          <Badge
-            variant={getPriorityBadgeVariant(project.priority)}
-            className="text-xs font-medium px-2 py-0.5"
+
+        <Badge
+            variant="outline"
+            className={`text-xs font-medium px-2.5 py-0.5 border ${getPriorityColor(project.priority, isDarkMode)}`}
           >
             {project.priority}
           </Badge>
+
+          <Badge
+            variant={getStatusBadgeVariant(project.status)}
+            className="text-xs font-medium px-2.5 py-0.5"
+          >
+            {project.status}
+          </Badge>
+         
           {project.projectType && (
             <Badge
               variant="outline"

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Menu, X } from "lucide-react";
 
 interface HamburgerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   isOpen: boolean;
@@ -14,52 +15,19 @@ const Hamburger = React.forwardRef<HTMLButtonElement, HamburgerProps>(
       <button
         ref={ref}
         className={cn(
-          "group relative h-10 w-10 rounded-lg transition-all duration-200 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.97]",
+          "h-9 w-9 rounded-md flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
           isDarkMode
-            ? "bg-gradient-to-b from-[#252525] to-[#1a1a1a] border border-[#333333] hover:border-[#444444]  focus-visible:ring-[#525252] focus-visible:ring-offset-[#171717]"
-            : "bg-gradient-to-b from-white to-neutral-50 border border-neutral-200 hover:border-neutral-300  focus-visible:ring-neutral-400 focus-visible:ring-offset-white",
+            ? "text-[#a3a3a3] hover:text-[#f5f5f5] hover:bg-[#262626] focus-visible:ring-[#525252] focus-visible:ring-offset-[#171717]"
+            : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 focus-visible:ring-neutral-400 focus-visible:ring-offset-white",
           className
         )}
         {...props}
       >
-        <div className="relative flex flex-col justify-center items-center w-[16px] h-[12px]">
-          {/* Top line */}
-          <span
-            className={cn(
-              "absolute h-[2px] rounded-full transition-all duration-300 ease-[cubic-bezier(0.68,-0.6,0.32,1.6)] origin-center",
-              isDarkMode
-                ? "bg-[#9ca3af] group-hover:bg-white"
-                : "bg-neutral-500 group-hover:bg-neutral-800",
-              isOpen
-                ? "w-[16px] top-1/2 -translate-y-1/2 rotate-45"
-                : "w-[16px] top-0"
-            )}
-          />
-          {/* Middle line */}
-          <span
-            className={cn(
-              "absolute h-[2px] top-1/2 -translate-y-1/2 rounded-full transition-all duration-200 origin-center",
-              isDarkMode
-                ? "bg-[#9ca3af] group-hover:bg-white"
-                : "bg-neutral-500 group-hover:bg-neutral-800",
-              isOpen
-                ? "w-0 opacity-0 scale-x-0"
-                : "w-[12px] opacity-100 scale-x-100"
-            )}
-          />
-          {/* Bottom line */}
-          <span
-            className={cn(
-              "absolute h-[2px] rounded-full transition-all duration-300 ease-[cubic-bezier(0.68,-0.6,0.32,1.6)] origin-center",
-              isDarkMode
-                ? "bg-[#9ca3af] group-hover:bg-white"
-                : "bg-neutral-500 group-hover:bg-neutral-800",
-              isOpen
-                ? "w-[16px] top-1/2 -translate-y-1/2 -rotate-45"
-                : "w-[8px] bottom-0"
-            )}
-          />
-        </div>
+        {isOpen ? (
+          <X className="h-5 w-5" strokeWidth={2} />
+        ) : (
+          <Menu className="h-5 w-5" strokeWidth={2} />
+        )}
       </button>
     );
   }

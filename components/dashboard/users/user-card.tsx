@@ -40,7 +40,7 @@ interface UserCardProps {
 
 export function UserCard({ user, onEdit, onDelete, onView }: UserCardProps) {
   const isDarkMode = useDarkMode();
-  
+
   return (
     <Card
       className={`flex flex-col ${
@@ -68,16 +68,19 @@ export function UserCard({ user, onEdit, onDelete, onView }: UserCardProps) {
                 {user.name}
               </CardTitle>
               <CardDescription
-                className={`mt-1 ${
-                  isDarkMode ? "text-[#737373]" : ""
-                }`}
+                className={`mt-1 ${isDarkMode ? "text-[#737373]" : ""}`}
               >
                 ID: {user.id}
               </CardDescription>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant={getStatusBadgeVariant(user.status)}>
+            <Badge
+              variant={getStatusBadgeVariant(user.status)}
+              className={`capitalize border ${
+                isDarkMode ? "border-[#404040]" : "border-neutral-300"
+              }`}
+            >
               {user.status}
             </Badge>
             <DropdownMenu>
@@ -96,7 +99,11 @@ export function UserCard({ user, onEdit, onDelete, onView }: UserCardProps) {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className={isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-neutral-300"}
+                className={
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626]"
+                    : "bg-neutral-300"
+                }
               >
                 <DropdownMenuItem
                   className={
@@ -224,4 +231,3 @@ export function UserCard({ user, onEdit, onDelete, onView }: UserCardProps) {
     </Card>
   );
 }
-

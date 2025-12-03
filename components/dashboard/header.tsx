@@ -312,7 +312,7 @@ export function Header({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`relative h-10 w-10 rounded-lg transition-all duration-200 active:scale-[0.97] ${
+                  className={`relative h-10 w-10 rounded-lg transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                     isDarkMode
                       ? " text-neutral-400 hover:text-white hover:bg-neutral-800"
                       : " text-neutral-800"
@@ -473,9 +473,9 @@ export function Header({
             <Button
               variant="ghost"
               size="icon"
-              className={`relative ${
+              className={`relative cursor-pointer ${
                 isDarkMode
-                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5] "
                   : ""
               }`}
               title={
@@ -496,7 +496,7 @@ export function Header({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className={`relative ${
+                  className={`relative cursor-pointer ${
                     isDarkMode
                       ? `text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5] ${
                           isProfilePage ? "bg-[#262626]" : ""

@@ -1724,7 +1724,18 @@ function ChecklistPage() {
   };
 
   if (!isAuthenticated) {
-    return null;
+    return (
+      <DashboardLayout menuItems={menuItems}>
+        <div className="flex items-center justify-center h-[calc(100vh-150px)]">
+          <div className="flex flex-col items-center gap-4">
+            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
+              isDarkMode ? "border-[#f5f5f5]" : "border-black"
+            }`} />
+            <p className={isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"}>Loading...</p>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
   }
 
   return (

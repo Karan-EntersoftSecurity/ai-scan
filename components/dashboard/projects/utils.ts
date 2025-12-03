@@ -1,7 +1,7 @@
 export const getStatusBadgeVariant = (status: string) => {
   switch (status) {
     case "active":
-      return "default";
+      return "outline";
     case "inactive":
       return "secondary";
     case "completed":

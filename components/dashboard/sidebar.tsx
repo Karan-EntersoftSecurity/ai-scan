@@ -176,7 +176,7 @@ export function Sidebar({
       <nav
         className={`${
           sidebarCollapsed ? "p-2" : "p-4"
-        } space-y-2 flex-1 overflow-y-auto`}
+        } space-y-2 flex-1 overflow-y-auto overflow-x-hidden`}
       >
         {menuItems.map((item, index) => {
           const Icon = item.icon;
