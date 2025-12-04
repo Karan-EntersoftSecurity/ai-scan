@@ -99,3 +99,18 @@ export interface Organisation {
   name: string;
 }
 
+export type TestcaseStatus = "pass" | "critical" | "high" | "medium" | "low" | "informational" | "na" | "";
+
+export interface OWASPTestcasesFormData {
+  brokenAccessControl: TestcaseStatus;
+  cryptographicFailures: TestcaseStatus;
+  injection: TestcaseStatus;
+  insecureDesign: TestcaseStatus;
+  securityMisconfiguration: TestcaseStatus;
+  vulnerableComponents: TestcaseStatus;
+  authFailures: TestcaseStatus;
+  dataIntegrityFailures: TestcaseStatus;
+  loggingFailures: TestcaseStatus;
+  ssrf: TestcaseStatus;
+}
+

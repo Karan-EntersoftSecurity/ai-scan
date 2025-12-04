@@ -16,5 +16,6 @@ export * from "./project-details-dialog";
 export * from "./project-form-dialog";
 export * from "./client-form-dialog";
 export * from "./project-summary-dialog";
+export * from "./owasp-testcases-dialog";
 export * from "./mention-input";
 

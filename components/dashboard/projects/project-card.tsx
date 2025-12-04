@@ -76,9 +76,28 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const isDarkMode = useDarkMode();
 
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Don't navigate if clicking on the dropdown menu or its trigger
+    const target = e.target as HTMLElement;
+    if (
+      target.closest('[role="menu"]') ||
+      target.closest('[data-radix-popper-content-wrapper]') ||
+      target.closest('button[data-state]')
+    ) {
+      return;
+    }
+    // Navigate to vulnerabilities page for this project
+    window.location.href = `/dashboard/${
+      role || "superadmin"
+    }/projects/vulnerability?projectId=${project.id}${
+      organisationId ? `&organisationId=${organisationId}` : ""
+    }`;
+  };
+
   return (
     <Card
-      className={`flex flex-col hover:shadow-xl transition-all duration-300 border ${
+      onClick={handleCardClick}
+      className={`flex flex-col hover:shadow-xl transition-all duration-300 border cursor-pointer ${
         isDarkMode
           ? "bg-[#171717] border-[#262626] text-[#e5e5e5] hover:border-[#404040]"
           : "bg-white border-gray-200 hover:border-gray-300 shadow-sm"
@@ -99,24 +118,15 @@ export function ProjectCard({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <Link
-                href={`/dashboard/${
-                  role || "superadmin"
-                }/projects/vulnerability?projectId=${project.id}${
-                  organisationId ? `&organisationId=${organisationId}` : ""
+              <CardTitle
+                className={`text-xl font-bold mb-1 transition-colors ${
+                  isDarkMode
+                    ? "text-[#f5f5f5]"
+                    : "text-gray-900"
                 }`}
-                className="block"
               >
-                <CardTitle
-                  className={`text-xl font-bold mb-1 hover:underline transition-colors ${
-                    isDarkMode
-                      ? "text-[#f5f5f5] hover:text-white"
-                      : "text-gray-900 hover:text-gray-700"
-                  }`}
-                >
-                  {project.name}
-                </CardTitle>
-              </Link>
+                {project.name}
+              </CardTitle>
               <CardDescription
                 className={`text-sm mt-0 ${
                   isDarkMode ? "text-[#737373]" : "text-gray-500"

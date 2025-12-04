@@ -135,18 +135,28 @@ function ProfilePage() {
         label: "Dashboard",
         href: `/dashboard/${role}`,
       },
-      {
+    ];
+
+    // Add Users menu item only if not tester
+    if (role !== "tester") {
+      baseItems.push({
         icon: Users,
         label: "Users",
         href: `/dashboard/${role}/users`,
-      },
-    ];
+      });
+    }
 
     if (role === "client") {
       baseItems.push({
         icon: FileText,
         label: "Projects",
         href: `/dashboard/${role}/projects`,
+      });
+    } else if (role === "tester") {
+      baseItems.push({
+        icon: FileText,
+        label: "Tests",
+        href: `/dashboard/${role}/tests`,
       });
     } else {
       baseItems.push({
@@ -156,18 +166,20 @@ function ProfilePage() {
       });
     }
 
-    baseItems.push(
-      {
+    // Add Analytics menu item only if not tester
+    if (role !== "tester") {
+      baseItems.push({
         icon: BarChart3,
         label: "Analytics",
         href: `/dashboard/${role}/analytics`,
-      },
-      {
-        icon: Settings,
-        label: "Settings",
-        href: `/dashboard/${role}/settings`,
-      }
-    );
+      });
+    }
+
+    baseItems.push({
+      icon: Settings,
+      label: "Settings",
+      href: `/dashboard/${role}/settings`,
+    });
 
     return baseItems;
   };

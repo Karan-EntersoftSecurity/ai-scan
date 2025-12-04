@@ -90,7 +90,7 @@ function SettingsPage() {
     return "";
   };
 
-  // General Settings - Different for client vs superadmin
+  // General Settings - Different for client vs superadmin vs tester
   const [generalSettings, setGeneralSettings] = useState<any>(
     role === "client"
       ? {
@@ -99,6 +99,13 @@ function SettingsPage() {
           contactEmail: getCurrentUserEmail(),
           contactPhone: "",
           address: "",
+          timezone: "UTC",
+        }
+      : role === "tester"
+      ? {
+          // Tester-specific settings
+          contactEmail: getCurrentUserEmail(),
+          contactPhone: "",
           timezone: "UTC",
         }
       : {
@@ -143,7 +150,9 @@ function SettingsPage() {
     if (
       auth !== "true" ||
       !userRole ||
-      (userRole !== "superadmin" && userRole !== "client")
+      (userRole !== "superadmin" &&
+        userRole !== "client" &&
+        userRole !== "tester")
     ) {
       router.push("/login");
     } else if (userRole !== role) {
@@ -162,7 +171,11 @@ function SettingsPage() {
 
   const loadSettings = () => {
     const savedGeneral = localStorage.getItem(
-      role === "client" ? "clientGeneralSettings" : "generalSettings"
+      role === "client"
+        ? "clientGeneralSettings"
+        : role === "tester"
+        ? "testerGeneralSettings"
+        : "generalSettings"
     );
     const savedNotifications = localStorage.getItem("notificationSettings");
     const savedAppearance = localStorage.getItem("appearanceSettings");
@@ -200,14 +213,24 @@ function SettingsPage() {
         label: "Dashboard",
         href: `/dashboard/${role}`,
       },
-      {
+    ];
+
+    // Add Users menu item only if not tester
+    if (role !== "tester") {
+      baseItems.push({
         icon: Users,
         label: "Users",
         href: `/dashboard/${role}/users`,
-      },
-    ];
+      });
+    }
 
     if (role === "client") {
+      baseItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else if (role === "tester") {
       baseItems.push({
         icon: FileText,
         label: "Projects",
@@ -221,18 +244,20 @@ function SettingsPage() {
       });
     }
 
-    baseItems.push(
-      {
+    // Add Analytics menu item only if not tester
+    if (role !== "tester") {
+      baseItems.push({
         icon: BarChart3,
         label: "Analytics",
         href: `/dashboard/${role}/analytics`,
-      },
-      {
-        icon: Settings,
-        label: "Settings",
-        href: `/dashboard/${role}/settings`,
-      }
-    );
+      });
+    }
+
+    baseItems.push({
+      icon: Settings,
+      label: "Settings",
+      href: `/dashboard/${role}/settings`,
+    });
 
     return baseItems;
   };
@@ -241,7 +266,11 @@ function SettingsPage() {
 
   const handleSaveGeneral = () => {
     const settingsKey =
-      role === "client" ? "clientGeneralSettings" : "generalSettings";
+      role === "client"
+        ? "clientGeneralSettings"
+        : role === "tester"
+        ? "testerGeneralSettings"
+        : "generalSettings";
     localStorage.setItem(settingsKey, JSON.stringify(generalSettings));
     toast.success("General settings saved successfully!");
   };
@@ -300,10 +329,18 @@ function SettingsPage() {
       <DashboardLayout menuItems={menuItems}>
         <div className="flex items-center justify-center h-[calc(100vh-150px)]">
           <div className="flex flex-col items-center gap-4">
-            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
-              isDarkMode ? "border-[#f5f5f5]" : "border-black"
-            }`} />
-            <p className={isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"}>Loading...</p>
+            <div
+              className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
+                isDarkMode ? "border-[#f5f5f5]" : "border-black"
+              }`}
+            />
+            <p
+              className={
+                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              }
+            >
+              Loading...
+            </p>
           </div>
         </div>
       </DashboardLayout>
@@ -431,7 +468,8 @@ function SettingsPage() {
                       className={inputClass}
                     />
                     <p className={`text-sm ${mutedTextClass}`}>
-                      Company name is set by your administrator and cannot be modified
+                      Company name is set by your administrator and cannot be
+                      modified
                     </p>
                   </div>
                   <div className="grid gap-2">
@@ -526,6 +564,95 @@ function SettingsPage() {
                   <Button variant="dark" onClick={handleSaveGeneral}>
                     <Save className="mr-2 h-4 w-4" />
                     Save Organisational Settings
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : role === "tester" ? (
+              // Tester Settings
+              <Card className={`border-2 ${cardClass}`}>
+                <CardHeader>
+                  <CardTitle className={cardTitleClass}>
+                    Profile Settings
+                  </CardTitle>
+                  <CardDescription className={cardDescClass}>
+                    Manage your profile information and preferences
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="contactEmail" className={labelClass}>
+                      Contact Email
+                    </Label>
+                    <Input
+                      id="contactEmail"
+                      type="email"
+                      value={generalSettings.contactEmail}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          contactEmail: e.target.value,
+                        })
+                      }
+                      placeholder="Enter your contact email"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="contactPhone" className={labelClass}>
+                      Contact Phone
+                    </Label>
+                    <Input
+                      id="contactPhone"
+                      type="tel"
+                      value={generalSettings.contactPhone}
+                      onChange={(e) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          contactPhone: e.target.value,
+                        })
+                      }
+                      placeholder="Enter your contact phone"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="timezone" className={labelClass}>
+                      Timezone
+                    </Label>
+                    <Select
+                      value={generalSettings.timezone}
+                      onValueChange={(value) =>
+                        setGeneralSettings({
+                          ...generalSettings,
+                          timezone: value,
+                        })
+                      }
+                    >
+                      <SelectTrigger
+                        id="timezone"
+                        className={selectTriggerClass}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className={selectContentClass}>
+                        <SelectItem value="UTC">UTC</SelectItem>
+                        <SelectItem value="America/New_York">
+                          EST (UTC-5)
+                        </SelectItem>
+                        <SelectItem value="America/Los_Angeles">
+                          PST (UTC-8)
+                        </SelectItem>
+                        <SelectItem value="Europe/London">
+                          GMT (UTC+0)
+                        </SelectItem>
+                        <SelectItem value="Asia/Dubai">GST (UTC+4)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Separator />
+                  <Button variant="dark" onClick={handleSaveGeneral}>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save Profile Settings
                   </Button>
                 </CardContent>
               </Card>

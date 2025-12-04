@@ -922,7 +922,9 @@ function ChecklistPage() {
     if (
       auth !== "true" ||
       !userRole ||
-      (userRole !== "superadmin" && userRole !== "client")
+      (userRole !== "superadmin" &&
+        userRole !== "client" &&
+        userRole !== "tester")
     ) {
       router.push("/login");
     } else if (userRole !== role) {
@@ -939,18 +941,28 @@ function ChecklistPage() {
         label: "Dashboard",
         href: `/dashboard/${role}`,
       },
-      {
+    ];
+
+    // Add Users menu item only if not tester
+    if (role !== "tester") {
+      baseItems.push({
         icon: Users,
         label: "Users",
         href: `/dashboard/${role}/users`,
-      },
-    ];
+      });
+    }
 
     if (role === "client") {
       baseItems.push({
         icon: FileText,
         label: "Projects",
         href: `/dashboard/${role}/projects`,
+      });
+    } else if (role === "tester") {
+      baseItems.push({
+        icon: FileText,
+        label: "Tests",
+        href: `/dashboard/${role}/tests`,
       });
     } else {
       baseItems.push({
@@ -960,18 +972,20 @@ function ChecklistPage() {
       });
     }
 
-    baseItems.push(
-      {
+    // Add Analytics menu item only if not tester
+    if (role !== "tester") {
+      baseItems.push({
         icon: BarChart3,
         label: "Analytics",
         href: `/dashboard/${role}/analytics`,
-      },
-      {
-        icon: Settings,
-        label: "Settings",
-        href: `/dashboard/${role}/settings`,
-      }
-    );
+      });
+    }
+
+    baseItems.push({
+      icon: Settings,
+      label: "Settings",
+      href: `/dashboard/${role}/settings`,
+    });
 
     return baseItems;
   };
@@ -1613,12 +1627,73 @@ function ChecklistPage() {
     });
   };
 
+  // Handler for marking as tested/not tested
+  const handleMarkAsTested = (
+    testCase: TestCase,
+    category:
+      | "owasp"
+      | "wasc"
+      | "mapt"
+      | "scr"
+      | "wspt"
+      | "static-analysis"
+      | "dynamic-analysis"
+  ) => {
+    const updatedTestCase: TestCase = {
+      ...testCase,
+      status: testCase.status === "not tested" ? "applicable" : "not tested",
+    };
+
+    // Update the test case in the appropriate state
+    if (category === "owasp") {
+      setOwaspTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "wasc") {
+      setWascTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "mapt") {
+      setMaptTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "scr") {
+      setScrTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "wspt") {
+      setWsptTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "static-analysis") {
+      setStaticAnalysisTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    } else if (category === "dynamic-analysis") {
+      setDynamicAnalysisTestCases((prev) =>
+        prev.map((tc) => (tc.id === testCase.id ? updatedTestCase : tc))
+      );
+    }
+
+    toast.success(
+      updatedTestCase.status === "applicable"
+        ? "Marked as tested"
+        : "Marked as not tested"
+    );
+  };
+
   // Management action handlers
   const handleManagementAction = (
     action: "assign" | "transfer" | "reject" | "extend",
     testCase: TestCase,
     category: string
   ) => {
+    // Testers can only assign, not transfer, reject, or extend
+    if (role === "tester" && action !== "assign") {
+      toast.error("You don't have permission to perform this action");
+      return;
+    }
+
     setManagementAction(action);
     setManagementTestCase({ testCase, category });
     setManagementFormData({
@@ -1730,7 +1805,14 @@ function ChecklistPage() {
   // Render grid view with professional cards
   const renderGridView = (
     testCases: TestCase[],
-    category: "owasp" | "wasc" | "mapt" | "scr" | "wspt" | "static-analysis" | "dynamic-analysis"
+    category:
+      | "owasp"
+      | "wasc"
+      | "mapt"
+      | "scr"
+      | "wspt"
+      | "static-analysis"
+      | "dynamic-analysis"
   ) => {
     const getStatusColor = (status: string) => {
       if (isDarkMode) {
@@ -1781,6 +1863,27 @@ function ChecklistPage() {
                       >
                         #{index + 1}
                       </span>
+                      {testCase.status === "applicable" ? (
+                        <div
+                          className={`flex items-center justify-center w-5 h-5 rounded-full ${
+                            isDarkMode
+                              ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                              : "bg-gray-100 text-gray-600 border border-gray-300"
+                          }`}
+                        >
+                          <CheckCircle className="h-3 w-3" />
+                        </div>
+                      ) : testCase.status === "not tested" ? (
+                        <div
+                          className={`flex items-center justify-center w-5 h-5 rounded-full ${
+                            isDarkMode
+                              ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                              : "bg-gray-100 text-gray-600 border border-gray-300"
+                          }`}
+                        >
+                          <XCircle className="h-3 w-3" />
+                        </div>
+                      ) : null}
                     </div>
                     <h3
                       className={`font-semibold text-base leading-tight ${
@@ -1921,45 +2024,78 @@ function ChecklistPage() {
                           <UserPlus className="mr-2 h-4 w-4" />
                           Assign
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() =>
-                            handleManagementAction("transfer", testCase, category)
-                          }
-                          className={
-                            isDarkMode
-                              ? "hover:bg-[#262626] focus:bg-[#262626]"
-                              : "hover:bg-neutral-100"
-                          }
-                        >
-                          <ArrowRightLeft className="mr-2 h-4 w-4" />
-                          Transfer
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() =>
-                            handleManagementAction("reject", testCase, category)
-                          }
-                          className={
-                            isDarkMode
-                              ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
-                              : "text-red-500 hover:bg-neutral-100"
-                          }
-                        >
-                          <XCircle className="mr-2 h-4 w-4" />
-                          Reject
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() =>
-                            handleManagementAction("extend", testCase, category)
-                          }
-                          className={
-                            isDarkMode
-                              ? "hover:bg-[#262626] focus:bg-[#262626]"
-                              : "hover:bg-neutral-100"
-                          }
-                        >
-                          <Calendar className="mr-2 h-4 w-4" />
-                          Extend
-                        </DropdownMenuItem>
+                        {role === "tester" && (
+                          <DropdownMenuItem
+                            onClick={() =>
+                              handleMarkAsTested(testCase, category)
+                            }
+                            className={
+                              isDarkMode
+                                ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                : "hover:bg-neutral-100"
+                            }
+                          >
+                            <CheckCircle className="mr-2 h-4 w-4" />
+                            {testCase.status === "not tested"
+                              ? "Mark as Tested"
+                              : "Mark as Not Tested"}
+                          </DropdownMenuItem>
+                        )}
+                        {role !== "tester" && (
+                          <>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                handleManagementAction(
+                                  "transfer",
+                                  testCase,
+                                  category
+                                )
+                              }
+                              className={
+                                isDarkMode
+                                  ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                  : "hover:bg-neutral-100"
+                              }
+                            >
+                              <ArrowRightLeft className="mr-2 h-4 w-4" />
+                              Transfer
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                handleManagementAction(
+                                  "reject",
+                                  testCase,
+                                  category
+                                )
+                              }
+                              className={
+                                isDarkMode
+                                  ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                  : "text-red-500 hover:bg-neutral-100"
+                              }
+                            >
+                              <XCircle className="mr-2 h-4 w-4" />
+                              Reject
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                handleManagementAction(
+                                  "extend",
+                                  testCase,
+                                  category
+                                )
+                              }
+                              className={
+                                isDarkMode
+                                  ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                  : "hover:bg-neutral-100"
+                              }
+                            >
+                              <Calendar className="mr-2 h-4 w-4" />
+                              Extend
+                            </DropdownMenuItem>
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </>
@@ -1977,10 +2113,18 @@ function ChecklistPage() {
       <DashboardLayout menuItems={menuItems}>
         <div className="flex items-center justify-center h-[calc(100vh-150px)]">
           <div className="flex flex-col items-center gap-4">
-            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
-              isDarkMode ? "border-[#f5f5f5]" : "border-black"
-            }`} />
-            <p className={isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"}>Loading...</p>
+            <div
+              className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
+                isDarkMode ? "border-[#f5f5f5]" : "border-black"
+              }`}
+            />
+            <p
+              className={
+                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              }
+            >
+              Loading...
+            </p>
           </div>
         </div>
       </DashboardLayout>
@@ -2226,79 +2370,8 @@ function ChecklistPage() {
                 }`}
               >
                 <Table>
-                <TableHeader>
-                  <TableRow
-                    className={
-                      isDarkMode
-                        ? "border-[#262626] hover:bg-[#262626]"
-                        : "hover:bg-muted/50"
-                    }
-                  >
-                    {isAdmin && (
-                      <TableHead className="w-[50px]">
-                        <Checkbox
-                          checked={isAllSelected("owasp", owaspTestCases)}
-                          onCheckedChange={() =>
-                            toggleSelectAll("owasp", owaspTestCases)
-                          }
-                          aria-label="Select all"
-                        />
-                      </TableHead>
-                    )}
-                    <TableHead
-                      className={`w-[50px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      #
-                    </TableHead>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Test Case Name
-                    </TableHead>
-                    {role === "client" ? (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Status
-                        </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Action
-                        </TableHead>
-                      </>
-                    ) : (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Created By
-                        </TableHead>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Updated By
-                        </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Actions
-                        </TableHead>
-                      </>
-                    )}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {owaspTestCases.map((testCase, index) => (
+                  <TableHeader>
                     <TableRow
-                      key={testCase.id}
                       className={
                         isDarkMode
                           ? "border-[#262626] hover:bg-[#262626]"
@@ -2306,66 +2379,134 @@ function ChecklistPage() {
                       }
                     >
                       {isAdmin && (
-                        <TableCell>
+                        <TableHead className="w-[50px]">
                           <Checkbox
-                            checked={isItemSelected("owasp", testCase.id)}
+                            checked={isAllSelected("owasp", owaspTestCases)}
                             onCheckedChange={() =>
-                              toggleItemSelection("owasp", testCase.id)
+                              toggleSelectAll("owasp", owaspTestCases)
                             }
-                            aria-label={`Select ${testCase.name}`}
+                            aria-label="Select all"
                           />
-                        </TableCell>
+                        </TableHead>
                       )}
-                      <TableCell
-                        className={`font-medium ${
-                          isDarkMode ? "text-[#e5e5e5]" : ""
+                      <TableHead
+                        className={`w-[50px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
                         }`}
                       >
-                        {index + 1}
-                      </TableCell>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        #
+                      </TableHead>
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.name}
-                      </TableCell>
+                        Test Case Name
+                      </TableHead>
                       {role === "client" ? (
                         <>
-                          <TableCell
-                            className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                           >
-                            <span className="capitalize">
-                              {testCase.status}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleViewClick(testCase, "owasp")}
-                              className={
-                                isDarkMode
-                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                  : ""
-                              }
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </TableCell>
+                            Status
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Action
+                          </TableHead>
                         </>
                       ) : (
                         <>
-                          <TableCell
-                            className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                           >
-                            {testCase.createdBy}
-                          </TableCell>
-                          <TableCell
-                            className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            Created By
+                          </TableHead>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                           >
-                            {testCase.updatedBy}
-                          </TableCell>
+                            Updated By
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Actions
+                          </TableHead>
+                        </>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {owaspTestCases.map((testCase, index) => (
+                      <TableRow
+                        key={testCase.id}
+                        className={
+                          isDarkMode
+                            ? "border-[#262626] hover:bg-[#262626]"
+                            : "hover:bg-muted/50"
+                        }
+                      >
+                        {isAdmin && (
                           <TableCell>
-                            <div className="flex items-center gap-1">
+                            <Checkbox
+                              checked={isItemSelected("owasp", testCase.id)}
+                              onCheckedChange={() =>
+                                toggleItemSelection("owasp", testCase.id)
+                              }
+                              aria-label={`Select ${testCase.name}`}
+                            />
+                          </TableCell>
+                        )}
+                        <TableCell
+                          className={`font-medium ${
+                            isDarkMode ? "text-[#e5e5e5]" : ""
+                          }`}
+                        >
+                          {index + 1}
+                        </TableCell>
+                            <TableCell
+                              className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {testCase.status === "applicable" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <CheckCircle className="h-3 w-3" />
+                                  </div>
+                                ) : testCase.status === "not tested" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <XCircle className="h-3 w-3" />
+                                  </div>
+                                ) : null}
+                                <span>{testCase.name}</span>
+                              </div>
+                            </TableCell>
+                        {role === "client" ? (
+                          <>
+                            <TableCell
+                              className={`${
+                                isDarkMode ? "text-[#e5e5e5]" : ""
+                              }`}
+                            >
+                              <span className="capitalize">
+                                {testCase.status}
+                              </span>
+                            </TableCell>
+                            <TableCell>
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -2380,121 +2521,176 @@ function ChecklistPage() {
                               >
                                 <Eye className="h-4 w-4" />
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                  handleEditClick(testCase, "owasp")
-                                }
-                                className={
-                                  isDarkMode
-                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                    : ""
-                                }
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className={
-                                      isDarkMode
-                                        ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                        : ""
-                                    }
-                                  >
-                                    <MoreVertical className="h-4 w-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                  align="end"
+                            </TableCell>
+                          </>
+                        ) : (
+                          <>
+                            <TableCell
+                              className={`${
+                                isDarkMode ? "text-[#e5e5e5]" : ""
+                              }`}
+                            >
+                              {testCase.createdBy}
+                            </TableCell>
+                            <TableCell
+                              className={`${
+                                isDarkMode ? "text-[#e5e5e5]" : ""
+                              }`}
+                            >
+                              {testCase.updatedBy}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleViewClick(testCase, "owasp")
+                                  }
                                   className={
                                     isDarkMode
-                                      ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                                      : "bg-white"
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
                                   }
                                 >
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleManagementAction(
-                                        "assign",
-                                        testCase,
-                                        "owasp"
-                                      )
-                                    }
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleEditClick(testCase, "owasp")
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
+                                  }
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className={
+                                        isDarkMode
+                                          ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                          : ""
+                                      }
+                                    >
+                                      <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
                                     className={
                                       isDarkMode
-                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                        : "hover:bg-neutral-100"
+                                        ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                        : "bg-white"
                                     }
                                   >
-                                    <UserPlus className="mr-2 h-4 w-4" />
-                                    Assign
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleManagementAction(
-                                        "transfer",
-                                        testCase,
-                                        "owasp"
-                                      )
-                                    }
-                                    className={
-                                      isDarkMode
-                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                        : "hover:bg-neutral-100"
-                                    }
-                                  >
-                                    <ArrowRightLeft className="mr-2 h-4 w-4" />
-                                    Transfer
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleManagementAction(
-                                        "reject",
-                                        testCase,
-                                        "owasp"
-                                      )
-                                    }
-                                    className={
-                                      isDarkMode
-                                        ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
-                                        : "text-red-500 hover:bg-neutral-100"
-                                    }
-                                  >
-                                    <XCircle className="mr-2 h-4 w-4" />
-                                    Reject
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleManagementAction(
-                                        "extend",
-                                        testCase,
-                                        "owasp"
-                                      )
-                                    }
-                                    className={
-                                      isDarkMode
-                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                        : "hover:bg-neutral-100"
-                                    }
-                                  >
-                                    <Calendar className="mr-2 h-4 w-4" />
-                                    Extend
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
-                          </TableCell>
-                        </>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "assign",
+                                          testCase,
+                                          "owasp"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                          : "hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <UserPlus className="mr-2 h-4 w-4" />
+                                      Assign
+                                    </DropdownMenuItem>
+                                    {role === "tester" && (
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleMarkAsTested(testCase, "owasp")
+                                        }
+                                        className={
+                                          isDarkMode
+                                            ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                            : "hover:bg-neutral-100"
+                                        }
+                                      >
+                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        {testCase.status === "not tested"
+                                          ? "Mark as Tested"
+                                          : "Mark as Not Tested"}
+                                      </DropdownMenuItem>
+                                    )}
+                                    {role !== "tester" && (
+                                      <>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "transfer",
+                                              testCase,
+                                              "owasp"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                          Transfer
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "reject",
+                                              testCase,
+                                              "owasp"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                              : "text-red-500 hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <XCircle className="mr-2 h-4 w-4" />
+                                          Reject
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "extend",
+                                              testCase,
+                                              "owasp"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <Calendar className="mr-2 h-4 w-4" />
+                                          Extend
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </div>
+                            </TableCell>
+                          </>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </TabsContent>
 
@@ -2511,79 +2707,8 @@ function ChecklistPage() {
                 }`}
               >
                 <Table>
-                <TableHeader>
-                  <TableRow
-                    className={
-                      isDarkMode
-                        ? "border-[#262626] hover:bg-[#262626]"
-                        : "hover:bg-muted/50"
-                    }
-                  >
-                    {isAdmin && (
-                      <TableHead className="w-[50px]">
-                        <Checkbox
-                          checked={isAllSelected("wasc", wascTestCases)}
-                          onCheckedChange={() =>
-                            toggleSelectAll("wasc", wascTestCases)
-                          }
-                          aria-label="Select all"
-                        />
-                      </TableHead>
-                    )}
-                    <TableHead
-                      className={`w-[50px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      #
-                    </TableHead>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Test Case Name
-                    </TableHead>
-                    {role === "client" ? (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Status
-                        </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Action
-                        </TableHead>
-                      </>
-                    ) : (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Created By
-                        </TableHead>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Updated By
-                        </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Actions
-                        </TableHead>
-                      </>
-                    )}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {wascTestCases.map((testCase, index) => (
+                  <TableHeader>
                     <TableRow
-                      key={testCase.id}
                       className={
                         isDarkMode
                           ? "border-[#262626] hover:bg-[#262626]"
@@ -2591,66 +2716,134 @@ function ChecklistPage() {
                       }
                     >
                       {isAdmin && (
-                        <TableCell>
+                        <TableHead className="w-[50px]">
                           <Checkbox
-                            checked={isItemSelected("wasc", testCase.id)}
+                            checked={isAllSelected("wasc", wascTestCases)}
                             onCheckedChange={() =>
-                              toggleItemSelection("wasc", testCase.id)
+                              toggleSelectAll("wasc", wascTestCases)
                             }
-                            aria-label={`Select ${testCase.name}`}
+                            aria-label="Select all"
                           />
-                        </TableCell>
+                        </TableHead>
                       )}
-                      <TableCell
-                        className={`font-medium ${
-                          isDarkMode ? "text-[#e5e5e5]" : ""
+                      <TableHead
+                        className={`w-[50px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
                         }`}
                       >
-                        {index + 1}
-                      </TableCell>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        #
+                      </TableHead>
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.name}
-                      </TableCell>
+                        Test Case Name
+                      </TableHead>
                       {role === "client" ? (
                         <>
-                          <TableCell
-                            className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                           >
-                            <span className="capitalize">
-                              {testCase.status}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleViewClick(testCase, "wasc")}
-                              className={
-                                isDarkMode
-                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                  : ""
-                              }
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </TableCell>
+                            Status
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Action
+                          </TableHead>
                         </>
                       ) : (
                         <>
-                          <TableCell
-                            className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                           >
-                            {testCase.createdBy}
-                          </TableCell>
-                          <TableCell
-                            className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            Created By
+                          </TableHead>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                           >
-                            {testCase.updatedBy}
-                          </TableCell>
+                            Updated By
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Actions
+                          </TableHead>
+                        </>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {wascTestCases.map((testCase, index) => (
+                      <TableRow
+                        key={testCase.id}
+                        className={
+                          isDarkMode
+                            ? "border-[#262626] hover:bg-[#262626]"
+                            : "hover:bg-muted/50"
+                        }
+                      >
+                        {isAdmin && (
                           <TableCell>
-                            <div className="flex items-center gap-1">
+                            <Checkbox
+                              checked={isItemSelected("wasc", testCase.id)}
+                              onCheckedChange={() =>
+                                toggleItemSelection("wasc", testCase.id)
+                              }
+                              aria-label={`Select ${testCase.name}`}
+                            />
+                          </TableCell>
+                        )}
+                        <TableCell
+                          className={`font-medium ${
+                            isDarkMode ? "text-[#e5e5e5]" : ""
+                          }`}
+                        >
+                          {index + 1}
+                        </TableCell>
+                            <TableCell
+                              className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {testCase.status === "applicable" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <CheckCircle className="h-3 w-3" />
+                                  </div>
+                                ) : testCase.status === "not tested" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <XCircle className="h-3 w-3" />
+                                  </div>
+                                ) : null}
+                                <span>{testCase.name}</span>
+                              </div>
+                            </TableCell>
+                        {role === "client" ? (
+                          <>
+                            <TableCell
+                              className={`${
+                                isDarkMode ? "text-[#e5e5e5]" : ""
+                              }`}
+                            >
+                              <span className="capitalize">
+                                {testCase.status}
+                              </span>
+                            </TableCell>
+                            <TableCell>
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -2665,29 +2858,63 @@ function ChecklistPage() {
                               >
                                 <Eye className="h-4 w-4" />
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                  handleEditClick(testCase, "wasc")
-                                }
-                                className={
-                                  isDarkMode
-                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                    : ""
-                                }
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                            </TableCell>
+                          </>
+                        ) : (
+                          <>
+                            <TableCell
+                              className={`${
+                                isDarkMode ? "text-[#e5e5e5]" : ""
+                              }`}
+                            >
+                              {testCase.createdBy}
+                            </TableCell>
+                            <TableCell
+                              className={`${
+                                isDarkMode ? "text-[#e5e5e5]" : ""
+                              }`}
+                            >
+                              {testCase.updatedBy}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleViewClick(testCase, "wasc")
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
+                                  }
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() =>
+                                    handleEditClick(testCase, "wasc")
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : ""
+                                  }
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </TabsContent>
         </Tabs>
@@ -2703,75 +2930,8 @@ function ChecklistPage() {
             }`}
           >
             <Table>
-            <TableHeader>
-              <TableRow
-                className={
-                  isDarkMode
-                    ? "border-[#262626] hover:bg-[#262626]"
-                    : "hover:bg-muted/50"
-                }
-              >
-                {isAdmin && (
-                  <TableHead className="w-[50px]">
-                    <Checkbox
-                      checked={isAllSelected("mapt", maptTestCases)}
-                      onCheckedChange={() =>
-                        toggleSelectAll("mapt", maptTestCases)
-                      }
-                      aria-label="Select all"
-                    />
-                  </TableHead>
-                )}
-                <TableHead
-                  className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                >
-                  #
-                </TableHead>
-                <TableHead className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}>
-                  Test Case Name
-                </TableHead>
-                {role === "client" ? (
-                  <>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Status
-                    </TableHead>
-                    <TableHead
-                      className={`w-[100px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      Action
-                    </TableHead>
-                  </>
-                ) : (
-                  <>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Created By
-                    </TableHead>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Updated By
-                    </TableHead>
-                    <TableHead
-                      className={`w-[100px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      Actions
-                    </TableHead>
-                  </>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {maptTestCases.map((testCase, index) => (
+              <TableHeader>
                 <TableRow
-                  key={testCase.id}
                   className={
                     isDarkMode
                       ? "border-[#262626] hover:bg-[#262626]"
@@ -2779,64 +2939,128 @@ function ChecklistPage() {
                   }
                 >
                   {isAdmin && (
-                    <TableCell>
+                    <TableHead className="w-[50px]">
                       <Checkbox
-                        checked={isItemSelected("mapt", testCase.id)}
+                        checked={isAllSelected("mapt", maptTestCases)}
                         onCheckedChange={() =>
-                          toggleItemSelection("mapt", testCase.id)
+                          toggleSelectAll("mapt", maptTestCases)
                         }
-                        aria-label={`Select ${testCase.name}`}
+                        aria-label="Select all"
                       />
-                    </TableCell>
+                    </TableHead>
                   )}
-                  <TableCell
-                    className={`font-medium ${
-                      isDarkMode ? "text-[#e5e5e5]" : ""
-                    }`}
+                  <TableHead
+                    className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                   >
-                    {index + 1}
-                  </TableCell>
-                  <TableCell
-                    className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                    #
+                  </TableHead>
+                  <TableHead
+                    className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                   >
-                    {testCase.name}
-                  </TableCell>
+                    Test Case Name
+                  </TableHead>
                   {role === "client" ? (
                     <>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        <span className="capitalize">{testCase.status}</span>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleViewClick(testCase, "mapt")}
-                          className={
-                            isDarkMode
-                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                              : ""
-                          }
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+                        Status
+                      </TableHead>
+                      <TableHead
+                        className={`w-[100px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
+                        }`}
+                      >
+                        Action
+                      </TableHead>
                     </>
                   ) : (
                     <>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.createdBy}
-                      </TableCell>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        Created By
+                      </TableHead>
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.updatedBy}
-                      </TableCell>
+                        Updated By
+                      </TableHead>
+                      <TableHead
+                        className={`w-[100px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
+                        }`}
+                      >
+                        Actions
+                      </TableHead>
+                    </>
+                  )}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {maptTestCases.map((testCase, index) => (
+                  <TableRow
+                    key={testCase.id}
+                    className={
+                      isDarkMode
+                        ? "border-[#262626] hover:bg-[#262626]"
+                        : "hover:bg-muted/50"
+                    }
+                  >
+                    {isAdmin && (
                       <TableCell>
-                        <div className="flex items-center gap-1">
+                        <Checkbox
+                          checked={isItemSelected("mapt", testCase.id)}
+                          onCheckedChange={() =>
+                            toggleItemSelection("mapt", testCase.id)
+                          }
+                          aria-label={`Select ${testCase.name}`}
+                        />
+                      </TableCell>
+                    )}
+                    <TableCell
+                      className={`font-medium ${
+                        isDarkMode ? "text-[#e5e5e5]" : ""
+                      }`}
+                    >
+                      {index + 1}
+                    </TableCell>
+                            <TableCell
+                              className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {testCase.status === "applicable" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <CheckCircle className="h-3 w-3" />
+                                  </div>
+                                ) : testCase.status === "not tested" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <XCircle className="h-3 w-3" />
+                                  </div>
+                                ) : null}
+                                <span>{testCase.name}</span>
+                              </div>
+                            </TableCell>
+                    {role === "client" ? (
+                      <>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          <span className="capitalize">{testCase.status}</span>
+                        </TableCell>
+                        <TableCell>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -2849,27 +3073,168 @@ function ChecklistPage() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEditClick(testCase, "mapt")}
-                            className={
-                              isDarkMode
-                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                : ""
-                            }
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          {testCase.createdBy}
+                        </TableCell>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          {testCase.updatedBy}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleViewClick(testCase, "mapt")}
+                              className={
+                                isDarkMode
+                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                  : "hover:bg-gray-100"
+                              }
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditClick(testCase, "mapt")}
+                              className={
+                                isDarkMode
+                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                  : "hover:bg-gray-100"
+                              }
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className={`h-8 w-8 ${
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : "hover:bg-gray-100"
+                                  }`}
+                                >
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className={
+                                  isDarkMode
+                                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                    : "bg-white"
+                                }
+                              >
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleManagementAction(
+                                      "assign",
+                                      testCase,
+                                      "mapt"
+                                    )
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                      : "hover:bg-neutral-100"
+                                  }
+                                >
+                                  <UserPlus className="mr-2 h-4 w-4" />
+                                  Assign
+                                </DropdownMenuItem>
+                                {role === "tester" && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleMarkAsTested(testCase, "mapt")
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                        : "hover:bg-neutral-100"
+                                    }
+                                  >
+                                    <CheckCircle className="mr-2 h-4 w-4" />
+                                    {testCase.status === "not tested"
+                                      ? "Mark as Tested"
+                                      : "Mark as Not Tested"}
+                                  </DropdownMenuItem>
+                                )}
+                                {role !== "tester" && (
+                                  <>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "transfer",
+                                          testCase,
+                                          "mapt"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                          : "hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                      Transfer
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "reject",
+                                          testCase,
+                                          "mapt"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                          : "text-red-500 hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <XCircle className="mr-2 h-4 w-4" />
+                                      Reject
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "extend",
+                                          testCase,
+                                          "mapt"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                          : "hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <Calendar className="mr-2 h-4 w-4" />
+                                      Extend
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </TableCell>
+                      </>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )
       ) : projectType === "SCR" ? (
         viewMode === "grid" ? (
@@ -2883,75 +3248,8 @@ function ChecklistPage() {
             }`}
           >
             <Table>
-            <TableHeader>
-              <TableRow
-                className={
-                  isDarkMode
-                    ? "border-[#262626] hover:bg-[#262626]"
-                    : "hover:bg-muted/50"
-                }
-              >
-                {isAdmin && (
-                  <TableHead className="w-[50px]">
-                    <Checkbox
-                      checked={isAllSelected("scr", scrTestCases)}
-                      onCheckedChange={() =>
-                        toggleSelectAll("scr", scrTestCases)
-                      }
-                      aria-label="Select all"
-                    />
-                  </TableHead>
-                )}
-                <TableHead
-                  className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                >
-                  #
-                </TableHead>
-                <TableHead className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}>
-                  Test Case Name
-                </TableHead>
-                {role === "client" ? (
-                  <>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Status
-                    </TableHead>
-                    <TableHead
-                      className={`w-[100px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      Action
-                    </TableHead>
-                  </>
-                ) : (
-                  <>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Created By
-                    </TableHead>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Updated By
-                    </TableHead>
-                    <TableHead
-                      className={`w-[100px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      Actions
-                    </TableHead>
-                  </>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {scrTestCases.map((testCase, index) => (
+              <TableHeader>
                 <TableRow
-                  key={testCase.id}
                   className={
                     isDarkMode
                       ? "border-[#262626] hover:bg-[#262626]"
@@ -2959,64 +3257,128 @@ function ChecklistPage() {
                   }
                 >
                   {isAdmin && (
-                    <TableCell>
+                    <TableHead className="w-[50px]">
                       <Checkbox
-                        checked={isItemSelected("scr", testCase.id)}
+                        checked={isAllSelected("scr", scrTestCases)}
                         onCheckedChange={() =>
-                          toggleItemSelection("scr", testCase.id)
+                          toggleSelectAll("scr", scrTestCases)
                         }
-                        aria-label={`Select ${testCase.name}`}
+                        aria-label="Select all"
                       />
-                    </TableCell>
+                    </TableHead>
                   )}
-                  <TableCell
-                    className={`font-medium ${
-                      isDarkMode ? "text-[#e5e5e5]" : ""
-                    }`}
+                  <TableHead
+                    className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                   >
-                    {index + 1}
-                  </TableCell>
-                  <TableCell
-                    className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                    #
+                  </TableHead>
+                  <TableHead
+                    className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                   >
-                    {testCase.name}
-                  </TableCell>
+                    Test Case Name
+                  </TableHead>
                   {role === "client" ? (
                     <>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        <span className="capitalize">{testCase.status}</span>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleViewClick(testCase, "scr")}
-                          className={
-                            isDarkMode
-                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                              : ""
-                          }
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+                        Status
+                      </TableHead>
+                      <TableHead
+                        className={`w-[100px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
+                        }`}
+                      >
+                        Action
+                      </TableHead>
                     </>
                   ) : (
                     <>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.createdBy}
-                      </TableCell>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        Created By
+                      </TableHead>
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.updatedBy}
-                      </TableCell>
+                        Updated By
+                      </TableHead>
+                      <TableHead
+                        className={`w-[100px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
+                        }`}
+                      >
+                        Actions
+                      </TableHead>
+                    </>
+                  )}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {scrTestCases.map((testCase, index) => (
+                  <TableRow
+                    key={testCase.id}
+                    className={
+                      isDarkMode
+                        ? "border-[#262626] hover:bg-[#262626]"
+                        : "hover:bg-muted/50"
+                    }
+                  >
+                    {isAdmin && (
                       <TableCell>
-                        <div className="flex items-center gap-1">
+                        <Checkbox
+                          checked={isItemSelected("scr", testCase.id)}
+                          onCheckedChange={() =>
+                            toggleItemSelection("scr", testCase.id)
+                          }
+                          aria-label={`Select ${testCase.name}`}
+                        />
+                      </TableCell>
+                    )}
+                    <TableCell
+                      className={`font-medium ${
+                        isDarkMode ? "text-[#e5e5e5]" : ""
+                      }`}
+                    >
+                      {index + 1}
+                    </TableCell>
+                            <TableCell
+                              className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {testCase.status === "applicable" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <CheckCircle className="h-3 w-3" />
+                                  </div>
+                                ) : testCase.status === "not tested" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <XCircle className="h-3 w-3" />
+                                  </div>
+                                ) : null}
+                                <span>{testCase.name}</span>
+                              </div>
+                            </TableCell>
+                    {role === "client" ? (
+                      <>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          <span className="capitalize">{testCase.status}</span>
+                        </TableCell>
+                        <TableCell>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -3029,27 +3391,168 @@ function ChecklistPage() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEditClick(testCase, "scr")}
-                            className={
-                              isDarkMode
-                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                : ""
-                            }
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          {testCase.createdBy}
+                        </TableCell>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          {testCase.updatedBy}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleViewClick(testCase, "scr")}
+                              className={
+                                isDarkMode
+                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                  : "hover:bg-gray-100"
+                              }
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditClick(testCase, "scr")}
+                              className={
+                                isDarkMode
+                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                  : "hover:bg-gray-100"
+                              }
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className={`h-8 w-8 ${
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : "hover:bg-gray-100"
+                                  }`}
+                                >
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className={
+                                  isDarkMode
+                                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                    : "bg-white"
+                                }
+                              >
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleManagementAction(
+                                      "assign",
+                                      testCase,
+                                      "scr"
+                                    )
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                      : "hover:bg-neutral-100"
+                                  }
+                                >
+                                  <UserPlus className="mr-2 h-4 w-4" />
+                                  Assign
+                                </DropdownMenuItem>
+                                {role === "tester" && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleMarkAsTested(testCase, "scr")
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                        : "hover:bg-neutral-100"
+                                    }
+                                  >
+                                    <CheckCircle className="mr-2 h-4 w-4" />
+                                    {testCase.status === "not tested"
+                                      ? "Mark as Tested"
+                                      : "Mark as Not Tested"}
+                                  </DropdownMenuItem>
+                                )}
+                                {role !== "tester" && (
+                                  <>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "transfer",
+                                          testCase,
+                                          "scr"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                          : "hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                      Transfer
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "reject",
+                                          testCase,
+                                          "scr"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                          : "text-red-500 hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <XCircle className="mr-2 h-4 w-4" />
+                                      Reject
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "extend",
+                                          testCase,
+                                          "scr"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                          : "hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <Calendar className="mr-2 h-4 w-4" />
+                                      Extend
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </TableCell>
+                      </>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )
       ) : projectType === "WSPT" ? (
         viewMode === "grid" ? (
@@ -3063,75 +3566,8 @@ function ChecklistPage() {
             }`}
           >
             <Table>
-            <TableHeader>
-              <TableRow
-                className={
-                  isDarkMode
-                    ? "border-[#262626] hover:bg-[#262626]"
-                    : "hover:bg-muted/50"
-                }
-              >
-                {isAdmin && (
-                  <TableHead className="w-[50px]">
-                    <Checkbox
-                      checked={isAllSelected("wspt", wsptTestCases)}
-                      onCheckedChange={() =>
-                        toggleSelectAll("wspt", wsptTestCases)
-                      }
-                      aria-label="Select all"
-                    />
-                  </TableHead>
-                )}
-                <TableHead
-                  className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                >
-                  #
-                </TableHead>
-                <TableHead className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}>
-                  Test Case Name
-                </TableHead>
-                {role === "client" ? (
-                  <>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Status
-                    </TableHead>
-                    <TableHead
-                      className={`w-[100px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      Action
-                    </TableHead>
-                  </>
-                ) : (
-                  <>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Created By
-                    </TableHead>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Updated By
-                    </TableHead>
-                    <TableHead
-                      className={`w-[100px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      Actions
-                    </TableHead>
-                  </>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {wsptTestCases.map((testCase, index) => (
+              <TableHeader>
                 <TableRow
-                  key={testCase.id}
                   className={
                     isDarkMode
                       ? "border-[#262626] hover:bg-[#262626]"
@@ -3139,64 +3575,128 @@ function ChecklistPage() {
                   }
                 >
                   {isAdmin && (
-                    <TableCell>
+                    <TableHead className="w-[50px]">
                       <Checkbox
-                        checked={isItemSelected("wspt", testCase.id)}
+                        checked={isAllSelected("wspt", wsptTestCases)}
                         onCheckedChange={() =>
-                          toggleItemSelection("wspt", testCase.id)
+                          toggleSelectAll("wspt", wsptTestCases)
                         }
-                        aria-label={`Select ${testCase.name}`}
+                        aria-label="Select all"
                       />
-                    </TableCell>
+                    </TableHead>
                   )}
-                  <TableCell
-                    className={`font-medium ${
-                      isDarkMode ? "text-[#e5e5e5]" : ""
-                    }`}
+                  <TableHead
+                    className={`w-[50px] ${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                   >
-                    {index + 1}
-                  </TableCell>
-                  <TableCell
-                    className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                    #
+                  </TableHead>
+                  <TableHead
+                    className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                   >
-                    {testCase.name}
-                  </TableCell>
+                    Test Case Name
+                  </TableHead>
                   {role === "client" ? (
                     <>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        <span className="capitalize">{testCase.status}</span>
-                      </TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleViewClick(testCase, "wspt")}
-                          className={
-                            isDarkMode
-                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                              : ""
-                          }
-                        >
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </TableCell>
+                        Status
+                      </TableHead>
+                      <TableHead
+                        className={`w-[100px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
+                        }`}
+                      >
+                        Action
+                      </TableHead>
                     </>
                   ) : (
                     <>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.createdBy}
-                      </TableCell>
-                      <TableCell
-                        className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        Created By
+                      </TableHead>
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {testCase.updatedBy}
-                      </TableCell>
+                        Updated By
+                      </TableHead>
+                      <TableHead
+                        className={`w-[100px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
+                        }`}
+                      >
+                        Actions
+                      </TableHead>
+                    </>
+                  )}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {wsptTestCases.map((testCase, index) => (
+                  <TableRow
+                    key={testCase.id}
+                    className={
+                      isDarkMode
+                        ? "border-[#262626] hover:bg-[#262626]"
+                        : "hover:bg-muted/50"
+                    }
+                  >
+                    {isAdmin && (
                       <TableCell>
-                        <div className="flex items-center gap-1">
+                        <Checkbox
+                          checked={isItemSelected("wspt", testCase.id)}
+                          onCheckedChange={() =>
+                            toggleItemSelection("wspt", testCase.id)
+                          }
+                          aria-label={`Select ${testCase.name}`}
+                        />
+                      </TableCell>
+                    )}
+                    <TableCell
+                      className={`font-medium ${
+                        isDarkMode ? "text-[#e5e5e5]" : ""
+                      }`}
+                    >
+                      {index + 1}
+                    </TableCell>
+                            <TableCell
+                              className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {testCase.status === "applicable" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <CheckCircle className="h-3 w-3" />
+                                  </div>
+                                ) : testCase.status === "not tested" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <XCircle className="h-3 w-3" />
+                                  </div>
+                                ) : null}
+                                <span>{testCase.name}</span>
+                              </div>
+                            </TableCell>
+                    {role === "client" ? (
+                      <>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          <span className="capitalize">{testCase.status}</span>
+                        </TableCell>
+                        <TableCell>
                           <Button
                             variant="ghost"
                             size="icon"
@@ -3209,27 +3709,168 @@ function ChecklistPage() {
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleEditClick(testCase, "wspt")}
-                            className={
-                              isDarkMode
-                                ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                : ""
-                            }
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                        </TableCell>
+                      </>
+                    ) : (
+                      <>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          {testCase.createdBy}
+                        </TableCell>
+                        <TableCell
+                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                        >
+                          {testCase.updatedBy}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleViewClick(testCase, "wspt")}
+                              className={
+                                isDarkMode
+                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                  : "hover:bg-gray-100"
+                              }
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditClick(testCase, "wspt")}
+                              className={
+                                isDarkMode
+                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                  : "hover:bg-gray-100"
+                              }
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className={`h-8 w-8 ${
+                                    isDarkMode
+                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                      : "hover:bg-gray-100"
+                                  }`}
+                                >
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className={
+                                  isDarkMode
+                                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                    : "bg-white"
+                                }
+                              >
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    handleManagementAction(
+                                      "assign",
+                                      testCase,
+                                      "wspt"
+                                    )
+                                  }
+                                  className={
+                                    isDarkMode
+                                      ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                      : "hover:bg-neutral-100"
+                                  }
+                                >
+                                  <UserPlus className="mr-2 h-4 w-4" />
+                                  Assign
+                                </DropdownMenuItem>
+                                {role === "tester" && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleMarkAsTested(testCase, "wspt")
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                        : "hover:bg-neutral-100"
+                                    }
+                                  >
+                                    <CheckCircle className="mr-2 h-4 w-4" />
+                                    {testCase.status === "not tested"
+                                      ? "Mark as Tested"
+                                      : "Mark as Not Tested"}
+                                  </DropdownMenuItem>
+                                )}
+                                {role !== "tester" && (
+                                  <>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "transfer",
+                                          testCase,
+                                          "wspt"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                          : "hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                      Transfer
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "reject",
+                                          testCase,
+                                          "wspt"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                          : "text-red-500 hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <XCircle className="mr-2 h-4 w-4" />
+                                      Reject
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        handleManagementAction(
+                                          "extend",
+                                          testCase,
+                                          "wspt"
+                                        )
+                                      }
+                                      className={
+                                        isDarkMode
+                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                          : "hover:bg-neutral-100"
+                                      }
+                                    >
+                                      <Calendar className="mr-2 h-4 w-4" />
+                                      Extend
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </TableCell>
+                      </>
+                    )}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )
       ) : projectType === "smart contract audit" ? (
         <Tabs
@@ -3277,183 +3918,172 @@ function ChecklistPage() {
                 }`}
               >
                 <Table>
-                <TableHeader>
-                  <TableRow
-                    className={
-                      isDarkMode
-                        ? "border-[#262626] hover:bg-[#262626]"
-                        : "hover:bg-muted/50"
-                    }
-                  >
-                    {isAdmin && (
-                      <TableHead className="w-[50px]">
-                        <Checkbox
-                          checked={isAllSelected(
-                            "static-analysis",
-                            staticAnalysisTestCases
-                          )}
-                          onCheckedChange={() =>
-                            toggleSelectAll(
+                  <TableHeader>
+                    <TableRow
+                      className={
+                        isDarkMode
+                          ? "border-[#262626] hover:bg-[#262626]"
+                          : "hover:bg-muted/50"
+                      }
+                    >
+                      {isAdmin && (
+                        <TableHead className="w-[50px]">
+                          <Checkbox
+                            checked={isAllSelected(
                               "static-analysis",
                               staticAnalysisTestCases
-                            )
-                          }
-                          aria-label="Select all"
-                        />
-                      </TableHead>
-                    )}
-                    <TableHead
-                      className={`w-[50px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      #
-                    </TableHead>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Tool Name
-                    </TableHead>
-                    {role === "client" ? (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Status
+                            )}
+                            onCheckedChange={() =>
+                              toggleSelectAll(
+                                "static-analysis",
+                                staticAnalysisTestCases
+                              )
+                            }
+                            aria-label="Select all"
+                          />
                         </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Action
-                        </TableHead>
-                      </>
-                    ) : (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Created By
-                        </TableHead>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Updated By
-                        </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Actions
-                        </TableHead>
-                      </>
-                    )}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {staticAnalysisTestCases.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={role === "client" ? 4 : 5}
-                        className={`text-center py-8 ${
-                          isDarkMode
-                            ? "text-[#737373]"
-                            : "text-muted-foreground"
+                      )}
+                      <TableHead
+                        className={`w-[50px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
                         }`}
                       >
-                        No scanner results yet. Click "Upload Scanner Result" to
-                        add one.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    staticAnalysisTestCases.map((testCase, index) => (
-                      <TableRow
-                        key={testCase.id}
-                        className={
-                          isDarkMode
-                            ? "border-[#262626] hover:bg-[#262626]"
-                            : "hover:bg-muted/50"
-                        }
+                        #
+                      </TableHead>
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {isAdmin && (
-                          <TableCell>
-                            <Checkbox
-                              checked={isItemSelected(
-                                "static-analysis",
-                                testCase.id
-                              )}
-                              onCheckedChange={() =>
-                                toggleItemSelection(
-                                  "static-analysis",
-                                  testCase.id
-                                )
-                              }
-                              aria-label={`Select ${
-                                testCase.toolName || testCase.name
-                              }`}
-                            />
-                          </TableCell>
-                        )}
+                        Tool Name
+                      </TableHead>
+                      {role === "client" ? (
+                        <>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
+                          >
+                            Status
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Action
+                          </TableHead>
+                        </>
+                      ) : (
+                        <>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
+                          >
+                            Created By
+                          </TableHead>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
+                          >
+                            Updated By
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Actions
+                          </TableHead>
+                        </>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {staticAnalysisTestCases.length === 0 ? (
+                      <TableRow>
                         <TableCell
-                          className={`font-medium ${
-                            isDarkMode ? "text-[#e5e5e5]" : ""
+                          colSpan={role === "client" ? 4 : 5}
+                          className={`text-center py-8 ${
+                            isDarkMode
+                              ? "text-[#737373]"
+                              : "text-muted-foreground"
                           }`}
                         >
-                          {index + 1}
+                          No scanner results yet. Click "Upload Scanner Result"
+                          to add one.
                         </TableCell>
-                        <TableCell
-                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      </TableRow>
+                    ) : (
+                      staticAnalysisTestCases.map((testCase, index) => (
+                        <TableRow
+                          key={testCase.id}
+                          className={
+                            isDarkMode
+                              ? "border-[#262626] hover:bg-[#262626]"
+                              : "hover:bg-muted/50"
+                          }
                         >
-                          {testCase.toolName || testCase.name}
-                        </TableCell>
-                        {role === "client" ? (
-                          <>
-                            <TableCell
-                              className={`${
-                                isDarkMode ? "text-[#e5e5e5]" : ""
-                              }`}
-                            >
-                              <span className="capitalize">
-                                {testCase.status}
-                              </span>
-                            </TableCell>
+                          {isAdmin && (
                             <TableCell>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                  handleViewClick(testCase, "static-analysis")
+                              <Checkbox
+                                checked={isItemSelected(
+                                  "static-analysis",
+                                  testCase.id
+                                )}
+                                onCheckedChange={() =>
+                                  toggleItemSelection(
+                                    "static-analysis",
+                                    testCase.id
+                                  )
                                 }
-                                className={
-                                  isDarkMode
-                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                    : ""
-                                }
+                                aria-label={`Select ${
+                                  testCase.toolName || testCase.name
+                                }`}
+                              />
+                            </TableCell>
+                          )}
+                          <TableCell
+                            className={`font-medium ${
+                              isDarkMode ? "text-[#e5e5e5]" : ""
+                            }`}
+                          >
+                            {index + 1}
+                          </TableCell>
+                            <TableCell
+                              className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {testCase.status === "applicable" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <CheckCircle className="h-3 w-3" />
+                                  </div>
+                                ) : testCase.status === "not tested" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <XCircle className="h-3 w-3" />
+                                  </div>
+                                ) : null}
+                                <span>{testCase.toolName || testCase.name}</span>
+                              </div>
+                            </TableCell>
+                          {role === "client" ? (
+                            <>
+                              <TableCell
+                                className={`${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
                               >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                            </TableCell>
-                          </>
-                        ) : (
-                          <>
-                            <TableCell
-                              className={`${
-                                isDarkMode ? "text-[#e5e5e5]" : ""
-                              }`}
-                            >
-                              {testCase.createdBy}
-                            </TableCell>
-                            <TableCell
-                              className={`${
-                                isDarkMode ? "text-[#e5e5e5]" : ""
-                              }`}
-                            >
-                              {testCase.updatedBy}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-1">
+                                <span className="capitalize">
+                                  {testCase.status}
+                                </span>
+                              </TableCell>
+                              <TableCell>
                                 <Button
                                   variant="ghost"
                                   size="icon"
@@ -3468,223 +4098,368 @@ function ChecklistPage() {
                                 >
                                   <Eye className="h-4 w-4" />
                                 </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() =>
-                                    handleEditClick(testCase, "static-analysis")
-                                  }
-                                  className={
-                                    isDarkMode
-                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                      : ""
-                                  }
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </>
-                        )}
-                      </TableRow>
-                    ))
-                  )}
-            </TableBody>
-          </Table>
-        </div>
-        )}
-      </TabsContent>
-
-      {/* Dynamic Analysis Tab Content */}
-      <TabsContent value="dynamic-analysis" className="mt-0">
-        {viewMode === "grid" ? (
-          renderGridView(dynamicAnalysisTestCases, "dynamic-analysis")
-        ) : (
-          <div
-            className={`rounded-lg border ${
-              isDarkMode
-                ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                : "bg-white"
-            }`}
-          >
-            <Table>
-                <TableHeader>
-                  <TableRow
-                    className={
-                      isDarkMode
-                        ? "border-[#262626] hover:bg-[#262626]"
-                        : "hover:bg-muted/50"
-                    }
-                  >
-                    {isAdmin && (
-                      <TableHead className="w-[50px]">
-                        <Checkbox
-                          checked={isAllSelected(
-                            "dynamic-analysis",
-                            dynamicAnalysisTestCases
+                              </TableCell>
+                            </>
+                          ) : (
+                            <>
+                              <TableCell
+                                className={`${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
+                              >
+                                {testCase.createdBy}
+                              </TableCell>
+                              <TableCell
+                                className={`${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
+                              >
+                                {testCase.updatedBy}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex items-center gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                      handleViewClick(
+                                        testCase,
+                                        "static-analysis"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                        : "hover:bg-gray-100"
+                                    }
+                                  >
+                                    <Eye className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                      handleEditClick(
+                                        testCase,
+                                        "static-analysis"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                        : "hover:bg-gray-100"
+                                    }
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className={`h-8 w-8 ${
+                                          isDarkMode
+                                            ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                            : "hover:bg-gray-100"
+                                        }`}
+                                      >
+                                        <MoreVertical className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                      align="end"
+                                      className={
+                                        isDarkMode
+                                          ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                          : "bg-white"
+                                      }
+                                    >
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleManagementAction(
+                                            "assign",
+                                            testCase,
+                                            "static-analysis"
+                                          )
+                                        }
+                                        className={
+                                          isDarkMode
+                                            ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                            : "hover:bg-neutral-100"
+                                        }
+                                      >
+                                        <UserPlus className="mr-2 h-4 w-4" />
+                                        Assign
+                                      </DropdownMenuItem>
+                                      {role === "tester" && (
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleMarkAsTested(
+                                              testCase,
+                                              "static-analysis"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <CheckCircle className="mr-2 h-4 w-4" />
+                                          {testCase.status === "not tested"
+                                            ? "Mark as Tested"
+                                            : "Mark as Not Tested"}
+                                        </DropdownMenuItem>
+                                      )}
+                                      {role !== "tester" && (
+                                        <>
+                                          <DropdownMenuItem
+                                            onClick={() =>
+                                              handleManagementAction(
+                                                "transfer",
+                                                testCase,
+                                                "static-analysis"
+                                              )
+                                            }
+                                            className={
+                                              isDarkMode
+                                                ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                                : "hover:bg-neutral-100"
+                                            }
+                                          >
+                                            <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                            Transfer
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            onClick={() =>
+                                              handleManagementAction(
+                                                "reject",
+                                                testCase,
+                                                "static-analysis"
+                                              )
+                                            }
+                                            className={
+                                              isDarkMode
+                                                ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                                : "text-red-500 hover:bg-neutral-100"
+                                            }
+                                          >
+                                            <XCircle className="mr-2 h-4 w-4" />
+                                            Reject
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            onClick={() =>
+                                              handleManagementAction(
+                                                "extend",
+                                                testCase,
+                                                "static-analysis"
+                                              )
+                                            }
+                                            className={
+                                              isDarkMode
+                                                ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                                : "hover:bg-neutral-100"
+                                            }
+                                          >
+                                            <Calendar className="mr-2 h-4 w-4" />
+                                            Extend
+                                          </DropdownMenuItem>
+                                        </>
+                                      )}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </div>
+                              </TableCell>
+                            </>
                           )}
-                          onCheckedChange={() =>
-                            toggleSelectAll(
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Dynamic Analysis Tab Content */}
+          <TabsContent value="dynamic-analysis" className="mt-0">
+            {viewMode === "grid" ? (
+              renderGridView(dynamicAnalysisTestCases, "dynamic-analysis")
+            ) : (
+              <div
+                className={`rounded-lg border ${
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                    : "bg-white"
+                }`}
+              >
+                <Table>
+                  <TableHeader>
+                    <TableRow
+                      className={
+                        isDarkMode
+                          ? "border-[#262626] hover:bg-[#262626]"
+                          : "hover:bg-muted/50"
+                      }
+                    >
+                      {isAdmin && (
+                        <TableHead className="w-[50px]">
+                          <Checkbox
+                            checked={isAllSelected(
                               "dynamic-analysis",
                               dynamicAnalysisTestCases
-                            )
-                          }
-                          aria-label="Select all"
-                        />
-                      </TableHead>
-                    )}
-                    <TableHead
-                      className={`w-[50px] ${
-                        isDarkMode ? "text-[#f5f5f5]" : ""
-                      }`}
-                    >
-                      #
-                    </TableHead>
-                    <TableHead
-                      className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                    >
-                      Function Name
-                    </TableHead>
-                    {role === "client" ? (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Status
+                            )}
+                            onCheckedChange={() =>
+                              toggleSelectAll(
+                                "dynamic-analysis",
+                                dynamicAnalysisTestCases
+                              )
+                            }
+                            aria-label="Select all"
+                          />
                         </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Action
-                        </TableHead>
-                      </>
-                    ) : (
-                      <>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Created By
-                        </TableHead>
-                        <TableHead
-                          className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
-                        >
-                          Updated By
-                        </TableHead>
-                        <TableHead
-                          className={`w-[100px] ${
-                            isDarkMode ? "text-[#f5f5f5]" : ""
-                          }`}
-                        >
-                          Actions
-                        </TableHead>
-                      </>
-                    )}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {dynamicAnalysisTestCases.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={role === "client" ? 4 : 5}
-                        className={`text-center py-8 ${
-                          isDarkMode
-                            ? "text-[#737373]"
-                            : "text-muted-foreground"
+                      )}
+                      <TableHead
+                        className={`w-[50px] ${
+                          isDarkMode ? "text-[#f5f5f5]" : ""
                         }`}
                       >
-                        No manual analysis yet. Click "Add Manual Analysis" to
-                        add one.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    dynamicAnalysisTestCases.map((testCase, index) => (
-                      <TableRow
-                        key={testCase.id}
-                        className={
-                          isDarkMode
-                            ? "border-[#262626] hover:bg-[#262626]"
-                            : "hover:bg-muted/50"
-                        }
+                        #
+                      </TableHead>
+                      <TableHead
+                        className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
                       >
-                        {isAdmin && (
-                          <TableCell>
-                            <Checkbox
-                              checked={isItemSelected(
-                                "dynamic-analysis",
-                                testCase.id
-                              )}
-                              onCheckedChange={() =>
-                                toggleItemSelection(
-                                  "dynamic-analysis",
-                                  testCase.id
-                                )
-                              }
-                              aria-label={`Select ${
-                                testCase.functionName || testCase.name
-                              }`}
-                            />
-                          </TableCell>
-                        )}
+                        Function Name
+                      </TableHead>
+                      {role === "client" ? (
+                        <>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
+                          >
+                            Status
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Action
+                          </TableHead>
+                        </>
+                      ) : (
+                        <>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
+                          >
+                            Created By
+                          </TableHead>
+                          <TableHead
+                            className={`${isDarkMode ? "text-[#f5f5f5]" : ""}`}
+                          >
+                            Updated By
+                          </TableHead>
+                          <TableHead
+                            className={`w-[100px] ${
+                              isDarkMode ? "text-[#f5f5f5]" : ""
+                            }`}
+                          >
+                            Actions
+                          </TableHead>
+                        </>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {dynamicAnalysisTestCases.length === 0 ? (
+                      <TableRow>
                         <TableCell
-                          className={`font-medium ${
-                            isDarkMode ? "text-[#e5e5e5]" : ""
+                          colSpan={role === "client" ? 4 : 5}
+                          className={`text-center py-8 ${
+                            isDarkMode
+                              ? "text-[#737373]"
+                              : "text-muted-foreground"
                           }`}
                         >
-                          {index + 1}
+                          No manual analysis yet. Click "Add Manual Analysis" to
+                          add one.
                         </TableCell>
-                        <TableCell
-                          className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                      </TableRow>
+                    ) : (
+                      dynamicAnalysisTestCases.map((testCase, index) => (
+                        <TableRow
+                          key={testCase.id}
+                          className={
+                            isDarkMode
+                              ? "border-[#262626] hover:bg-[#262626]"
+                              : "hover:bg-muted/50"
+                          }
                         >
-                          {testCase.functionName || testCase.name}
-                        </TableCell>
-                        {role === "client" ? (
-                          <>
-                            <TableCell
-                              className={`${
-                                isDarkMode ? "text-[#e5e5e5]" : ""
-                              }`}
-                            >
-                              <span className="capitalize">
-                                {testCase.status}
-                              </span>
-                            </TableCell>
+                          {isAdmin && (
                             <TableCell>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() =>
-                                  handleViewClick(testCase, "dynamic-analysis")
+                              <Checkbox
+                                checked={isItemSelected(
+                                  "dynamic-analysis",
+                                  testCase.id
+                                )}
+                                onCheckedChange={() =>
+                                  toggleItemSelection(
+                                    "dynamic-analysis",
+                                    testCase.id
+                                  )
                                 }
-                                className={
-                                  isDarkMode
-                                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                    : ""
-                                }
+                                aria-label={`Select ${
+                                  testCase.functionName || testCase.name
+                                }`}
+                              />
+                            </TableCell>
+                          )}
+                          <TableCell
+                            className={`font-medium ${
+                              isDarkMode ? "text-[#e5e5e5]" : ""
+                            }`}
+                          >
+                            {index + 1}
+                          </TableCell>
+                            <TableCell
+                              className={`${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {testCase.status === "applicable" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <CheckCircle className="h-3 w-3" />
+                                  </div>
+                                ) : testCase.status === "not tested" ? (
+                                  <div
+                                    className={`flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
+                                      isDarkMode
+                                        ? "bg-[#262626] text-[#e5e5e5] border border-[#404040]"
+                                        : "bg-gray-100 text-gray-600 border border-gray-300"
+                                    }`}
+                                  >
+                                    <XCircle className="h-3 w-3" />
+                                  </div>
+                                ) : null}
+                                <span>{testCase.functionName || testCase.name}</span>
+                              </div>
+                            </TableCell>
+                          {role === "client" ? (
+                            <>
+                              <TableCell
+                                className={`${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
                               >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                            </TableCell>
-                          </>
-                        ) : (
-                          <>
-                            <TableCell
-                              className={`${
-                                isDarkMode ? "text-[#e5e5e5]" : ""
-                              }`}
-                            >
-                              {testCase.createdBy}
-                            </TableCell>
-                            <TableCell
-                              className={`${
-                                isDarkMode ? "text-[#e5e5e5]" : ""
-                              }`}
-                            >
-                              {testCase.updatedBy}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-1">
+                                <span className="capitalize">
+                                  {testCase.status}
+                                </span>
+                              </TableCell>
+                              <TableCell>
                                 <Button
                                   variant="ghost"
                                   size="icon"
@@ -3702,35 +4477,188 @@ function ChecklistPage() {
                                 >
                                   <Eye className="h-4 w-4" />
                                 </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() =>
-                                    handleEditClick(
-                                      testCase,
-                                      "dynamic-analysis"
-                                    )
-                                  }
-                                  className={
-                                    isDarkMode
-                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                      : ""
-                                  }
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </>
-                        )}
-                      </TableRow>
-                    ))
-                  )}
-            </TableBody>
-          </Table>
-        </div>
-        )}
-      </TabsContent>
+                              </TableCell>
+                            </>
+                          ) : (
+                            <>
+                              <TableCell
+                                className={`${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
+                              >
+                                {testCase.createdBy}
+                              </TableCell>
+                              <TableCell
+                                className={`${
+                                  isDarkMode ? "text-[#e5e5e5]" : ""
+                                }`}
+                              >
+                                {testCase.updatedBy}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex items-center gap-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                      handleViewClick(
+                                        testCase,
+                                        "dynamic-analysis"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                        : ""
+                                    }
+                                  >
+                                    <Eye className="h-4 w-4" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                      handleEditClick(
+                                        testCase,
+                                        "dynamic-analysis"
+                                      )
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                        : "hover:bg-gray-100"
+                                    }
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className={`h-8 w-8 ${
+                                          isDarkMode
+                                            ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                            : "hover:bg-gray-100"
+                                        }`}
+                                      >
+                                        <MoreVertical className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                      align="end"
+                                      className={
+                                        isDarkMode
+                                          ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                          : "bg-white"
+                                      }
+                                    >
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleManagementAction(
+                                            "assign",
+                                            testCase,
+                                            "dynamic-analysis"
+                                          )
+                                        }
+                                        className={
+                                          isDarkMode
+                                            ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                            : "hover:bg-neutral-100"
+                                        }
+                                      >
+                                        <UserPlus className="mr-2 h-4 w-4" />
+                                        Assign
+                                      </DropdownMenuItem>
+                                      {role === "tester" && (
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleMarkAsTested(
+                                              testCase,
+                                              "dynamic-analysis"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <CheckCircle className="mr-2 h-4 w-4" />
+                                          {testCase.status === "not tested"
+                                            ? "Mark as Tested"
+                                            : "Mark as Not Tested"}
+                                        </DropdownMenuItem>
+                                      )}
+                                      {role !== "tester" && (
+                                        <>
+                                          <DropdownMenuItem
+                                            onClick={() =>
+                                              handleManagementAction(
+                                                "transfer",
+                                                testCase,
+                                                "dynamic-analysis"
+                                              )
+                                            }
+                                            className={
+                                              isDarkMode
+                                                ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                                : "hover:bg-neutral-100"
+                                            }
+                                          >
+                                            <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                            Transfer
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            onClick={() =>
+                                              handleManagementAction(
+                                                "reject",
+                                                testCase,
+                                                "dynamic-analysis"
+                                              )
+                                            }
+                                            className={
+                                              isDarkMode
+                                                ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                                : "text-red-500 hover:bg-neutral-100"
+                                            }
+                                          >
+                                            <XCircle className="mr-2 h-4 w-4" />
+                                            Reject
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            onClick={() =>
+                                              handleManagementAction(
+                                                "extend",
+                                                testCase,
+                                                "dynamic-analysis"
+                                              )
+                                            }
+                                            className={
+                                              isDarkMode
+                                                ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                                : "hover:bg-neutral-100"
+                                            }
+                                          >
+                                            <Calendar className="mr-2 h-4 w-4" />
+                                            Extend
+                                          </DropdownMenuItem>
+                                        </>
+                                      )}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </div>
+                              </TableCell>
+                            </>
+                          )}
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       ) : (
         <Card

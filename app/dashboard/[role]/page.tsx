@@ -36,6 +36,7 @@ import {
   Shield,
   FolderOpen,
   FileText,
+  ClipboardList,
 } from "lucide-react";
 import {
   Area,
@@ -100,6 +101,38 @@ function DashboardPage() {
           icon: Shield,
         },
       ];
+    } else if (role === "tester") {
+      // Tester stats
+      return [
+        {
+          title: "Assigned Tests",
+          value: "18",
+          change: "+3%",
+          changeType: "increase" as const,
+          icon: FileText,
+        },
+        {
+          title: "Completed Tests",
+          value: "12",
+          change: "+5%",
+          changeType: "increase" as const,
+          icon: CheckCircle,
+        },
+        {
+          title: "Pending Tests",
+          value: "6",
+          change: "-2%",
+          changeType: "decrease" as const,
+          icon: Clock,
+        },
+        {
+          title: "Issues Found",
+          value: "45",
+          change: "+8%",
+          changeType: "increase" as const,
+          icon: AlertTriangle,
+        },
+      ];
     } else {
       // Superadmin stats
       return [
@@ -145,15 +178,25 @@ function DashboardPage() {
         label: "Dashboard",
         href: `/dashboard/${role}`,
       },
-      {
+    ];
+
+    // Add Users menu item only if not tester
+    if (role !== "tester") {
+      baseMenuItems.push({
         icon: Users,
         label: "Users",
         href: `/dashboard/${role}/users`,
-      },
-    ];
+      });
+    }
 
     // Add role-specific menu item
     if (role === "client") {
+      baseMenuItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else if (role === "tester") {
       baseMenuItems.push({
         icon: FileText,
         label: "Projects",
@@ -167,19 +210,21 @@ function DashboardPage() {
       });
     }
 
-    // Add common menu items
-    baseMenuItems.push(
-      {
+    // Add Analytics menu item only if not tester
+    if (role !== "tester") {
+      baseMenuItems.push({
         icon: BarChart3,
         label: "Analytics",
         href: `/dashboard/${role}/analytics`,
-      },
-      {
-        icon: Settings,
-        label: "Settings",
-        href: `/dashboard/${role}/settings`,
-      }
-    );
+      });
+    }
+
+    // Add Settings menu item
+    baseMenuItems.push({
+      icon: Settings,
+      label: "Settings",
+      href: `/dashboard/${role}/settings`,
+    });
 
     return baseMenuItems;
   };
@@ -284,6 +329,7 @@ function DashboardPage() {
     const roleMapping: { [key: string]: string } = {
       superadmin: "Admin Dashboard",
       client: "Client Dashboard",
+      tester: "Tester Dashboard",
     };
     return roleMapping[role] || "Dashboard";
   };
@@ -619,14 +665,25 @@ function DashboardPage() {
                 <Users className="h-6 w-6 mb-2" />
                 Manage Users
               </Button>
-              <Button
-                variant="outline"
-                className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push(`/dashboard/${role}/organisation`)}
-              >
-                <Building2 className="h-6 w-6 mb-2" />
-                Create Organisation
-              </Button>
+              {role === "tester" ? (
+                <Button
+                  variant="outline"
+                  className="h-20 flex-col cursor-pointer"
+                  onClick={() => router.push(`/dashboard/${role}/tests`)}
+                >
+                  <FileText className="h-6 w-6 mb-2" />
+                  View Tests
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="h-20 flex-col cursor-pointer"
+                  onClick={() => router.push(`/dashboard/${role}/organisation`)}
+                >
+                  <Building2 className="h-6 w-6 mb-2" />
+                  Create Organisation
+                </Button>
+              )}
               <Button
                 variant="outline"
                 className="h-20 flex-col cursor-pointer"

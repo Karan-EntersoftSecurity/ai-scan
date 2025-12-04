@@ -66,6 +66,9 @@ function UsersPage() {
 
     if (auth !== "true" || storedRole !== role) {
       router.push("/login");
+    } else if (role === "tester") {
+      // Block testers from accessing users page
+      router.push(`/dashboard/${role}`);
     } else {
       setIsAuthenticated(true);
       // Store user email for filtering
@@ -189,15 +192,25 @@ function UsersPage() {
         label: "Dashboard",
         href: `/dashboard/${role}`,
       },
-      {
+    ];
+
+    // Add Users menu item only if not tester
+    if (role !== "tester") {
+      baseMenuItems.push({
         icon: Users,
         label: "Users",
         href: `/dashboard/${role}/users`,
-      },
-    ];
+      });
+    }
 
     // Add role-specific menu item
     if (role === "client") {
+      baseMenuItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else if (role === "tester") {
       baseMenuItems.push({
         icon: FileText,
         label: "Projects",
@@ -211,19 +224,21 @@ function UsersPage() {
       });
     }
 
-    // Add common menu items
-    baseMenuItems.push(
-      {
+    // Add Analytics menu item only if not tester
+    if (role !== "tester") {
+      baseMenuItems.push({
         icon: BarChart3,
         label: "Analytics",
         href: `/dashboard/${role}/analytics`,
-      },
-      {
-        icon: Settings,
-        label: "Settings",
-        href: `/dashboard/${role}/settings`,
-      }
-    );
+      });
+    }
+
+    // Add Settings menu item
+    baseMenuItems.push({
+      icon: Settings,
+      label: "Settings",
+      href: `/dashboard/${role}/settings`,
+    });
 
     return baseMenuItems;
   };

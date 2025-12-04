@@ -143,33 +143,49 @@ function OrganisationPage() {
     },
   ]);
 
-  const menuItems = [
-    {
-      icon: LayoutDashboard,
-      label: "Dashboard",
-      href: `/dashboard/${role}`,
-    },
-    {
-      icon: Users,
-      label: "Users",
-      href: `/dashboard/${role}/users`,
-    },
-    {
+  const getMenuItems = () => {
+    const menuItems = [
+      {
+        icon: LayoutDashboard,
+        label: "Dashboard",
+        href: `/dashboard/${role}`,
+      },
+    ];
+
+    // Add Users menu item only if not tester
+    if (role !== "tester") {
+      menuItems.push({
+        icon: Users,
+        label: "Users",
+        href: `/dashboard/${role}/users`,
+      });
+    }
+
+    menuItems.push({
       icon: Building2,
       label: "Organisation",
       href: `/dashboard/${role}/organisation`,
-    },
-    {
-      icon: BarChart3,
-      label: "Analytics",
-      href: `/dashboard/${role}/analytics`,
-    },
-    {
+    });
+
+    // Add Analytics menu item only if not tester
+    if (role !== "tester") {
+      menuItems.push({
+        icon: BarChart3,
+        label: "Analytics",
+        href: `/dashboard/${role}/analytics`,
+      });
+    }
+
+    menuItems.push({
       icon: Settings,
       label: "Settings",
       href: `/dashboard/${role}/settings`,
-    },
-  ];
+    });
+
+    return menuItems;
+  };
+
+  const menuItems = getMenuItems();
 
   const filteredOrganisations = organisations.filter((org) => {
     const matchesSearch =
@@ -335,10 +351,18 @@ function OrganisationPage() {
       <DashboardLayout menuItems={menuItems}>
         <div className="flex items-center justify-center h-[calc(100vh-150px)]">
           <div className="flex flex-col items-center gap-4">
-            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
-              isDarkMode ? "border-[#f5f5f5]" : "border-black"
-            }`} />
-            <p className={isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"}>Loading...</p>
+            <div
+              className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
+                isDarkMode ? "border-[#f5f5f5]" : "border-black"
+              }`}
+            />
+            <p
+              className={
+                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              }
+            >
+              Loading...
+            </p>
           </div>
         </div>
       </DashboardLayout>
@@ -349,14 +373,14 @@ function OrganisationPage() {
     <DashboardLayout menuItems={menuItems}>
       {/* Breadcrumb */}
       <Breadcrumb className="mb-4">
-        <BreadcrumbList
-          className={isDarkMode ? "text-[#e5e5e5]" : ""}
-        >
+        <BreadcrumbList className={isDarkMode ? "text-[#e5e5e5]" : ""}>
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link
                 href={`/dashboard/${role}`}
-                className={isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""}
+                className={
+                  isDarkMode ? "text-[#e5e5e5] hover:text-[#f5f5f5]" : ""
+                }
               >
                 Dashboard
               </Link>
@@ -364,9 +388,7 @@ function OrganisationPage() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage
-              className={isDarkMode ? "text-[#f5f5f5]" : ""}
-            >
+            <BreadcrumbPage className={isDarkMode ? "text-[#f5f5f5]" : ""}>
               Organisation
             </BreadcrumbPage>
           </BreadcrumbItem>
@@ -390,10 +412,10 @@ function OrganisationPage() {
       {viewMode === "cards" ? (
         <OrganisationsCardView
           organisations={paginatedOrganisations}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              itemsPerPage={itemsPerPage}
-              totalItems={filteredOrganisations.length}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          itemsPerPage={itemsPerPage}
+          totalItems={filteredOrganisations.length}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
           onEdit={handleEdit}
@@ -402,16 +424,16 @@ function OrganisationPage() {
       ) : (
         <OrganisationsTableView
           organisations={paginatedOrganisations}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                itemsPerPage={itemsPerPage}
-                totalItems={filteredOrganisations.length}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          itemsPerPage={itemsPerPage}
+          totalItems={filteredOrganisations.length}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
           onEdit={handleEdit}
           onDelete={handleDeleteClick}
-              />
-            )}
+        />
+      )}
 
       {/* Add/Edit Organisation Dialog */}
       <OrganisationFormDialog

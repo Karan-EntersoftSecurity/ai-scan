@@ -50,6 +50,9 @@ export default function LoginPage() {
     } else if (email === "client@client.com" && password === "Client@1234") {
       userRole = "client";
       redirectPath = "/dashboard/client";
+    } else if (email === "tester@tester.com" && password === "Tester@1234") {
+      userRole = "tester";
+      redirectPath = "/dashboard/tester";
     } else {
       setError("Invalid email or password");
       setIsLoading(false);
@@ -95,6 +98,9 @@ export default function LoginPage() {
     } else if (email === "client@client.com" && password === "Client@1234") {
       userRole = "client";
       redirectPath = "/dashboard/client";
+    } else if (email === "tester@tester.com" && password === "Tester@1234") {
+      userRole = "tester";
+      redirectPath = "/dashboard/tester";
     }
 
     // Store login state (in a real app, you'd use proper auth)
@@ -295,6 +301,15 @@ export default function LoginPage() {
                 </p>
                 <p>
                   <span className="font-medium">Password:</span> Client@1234
+                </p>
+              </div>
+              <div className="pt-2 border-t border-border">
+                <p className="font-semibold mb-1">Tester:</p>
+                <p>
+                  <span className="font-medium">Email:</span> tester@tester.com
+                </p>
+                <p>
+                  <span className="font-medium">Password:</span> Tester@1234
                 </p>
               </div>
             </div>

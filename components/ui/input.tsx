@@ -22,6 +22,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {...props}
         value={controlledValue}
         onChange={onChange}
+        suppressHydrationWarning
       />
     )
   }

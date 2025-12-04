@@ -416,14 +416,24 @@ function ProjectsPage() {
         label: "Dashboard",
         href: `/dashboard/${role}`,
       },
-      {
+    ];
+
+    // Add Users menu item only if not tester
+    if (role !== "tester") {
+      baseMenuItems.push({
         icon: Users,
         label: "Users",
         href: `/dashboard/${role}/users`,
-      },
-    ];
+      });
+    }
 
     if (role === "client") {
+      baseMenuItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+    } else if (role === "tester") {
       baseMenuItems.push({
         icon: FileText,
         label: "Projects",
@@ -437,18 +447,20 @@ function ProjectsPage() {
       });
     }
 
-    baseMenuItems.push(
-      {
+    // Add Analytics menu item only if not tester
+    if (role !== "tester") {
+      baseMenuItems.push({
         icon: BarChart3,
         label: "Analytics",
         href: `/dashboard/${role}/analytics`,
-      },
-      {
-        icon: Settings,
-        label: "Settings",
-        href: `/dashboard/${role}/settings`,
-      }
-    );
+      });
+    }
+
+    baseMenuItems.push({
+      icon: Settings,
+      label: "Settings",
+      href: `/dashboard/${role}/settings`,
+    });
 
     return baseMenuItems;
   };
@@ -515,8 +527,8 @@ function ProjectsPage() {
   };
 
   const handleEdit = (project: Project) => {
-    // Clients cannot edit projects
-    if (role === "client") {
+    // Clients and testers cannot edit projects
+    if (role === "client" || role === "tester") {
       toast.error("You don't have permission to edit projects");
       return;
     }
@@ -545,8 +557,8 @@ function ProjectsPage() {
   };
 
   const handleDeleteClick = (project: Project) => {
-    // Clients cannot delete projects
-    if (role === "client") {
+    // Clients and testers cannot delete projects
+    if (role === "client" || role === "tester") {
       toast.error("You don't have permission to delete projects");
       return;
     }
@@ -724,8 +736,8 @@ function ProjectsPage() {
   };
 
   const handleAddProject = () => {
-    // Clients cannot add projects
-    if (role === "client") {
+    // Clients and testers cannot add projects
+    if (role === "client" || role === "tester") {
       toast.error("You don't have permission to create projects");
       return;
     }
@@ -941,9 +953,9 @@ function ProjectsPage() {
       <ProjectsHeader
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        onAddProject={role !== "client" ? handleAddProject : undefined}
+        onAddProject={role !== "client" && role !== "tester" ? handleAddProject : undefined}
         onAddClient={
-          organisationId && role !== "client" ? handleAddClient : undefined
+          organisationId && role !== "client" && role !== "tester" ? handleAddClient : undefined
         }
         onAddDeveloper={role === "client" ? handleAddDeveloper : undefined}
         organisationId={organisationId}
@@ -971,8 +983,8 @@ function ProjectsPage() {
           organisationId={organisationId}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
-          onEdit={role !== "client" ? handleEdit : undefined}
-          onDelete={role !== "client" ? handleDeleteClick : undefined}
+          onEdit={role !== "client" && role !== "tester" ? handleEdit : undefined}
+          onDelete={role !== "client" && role !== "tester" ? handleDeleteClick : undefined}
           onView={handleViewDetails}
           role={role}
         />
@@ -986,15 +998,15 @@ function ProjectsPage() {
           organisationId={organisationId}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
-          onEdit={role !== "client" ? handleEdit : undefined}
-          onDelete={role !== "client" ? handleDeleteClick : undefined}
+          onEdit={role !== "client" && role !== "tester" ? handleEdit : undefined}
+          onDelete={role !== "client" && role !== "tester" ? handleDeleteClick : undefined}
           onView={handleViewDetails}
           role={role}
         />
       )}
 
       {/* Add/Edit Project Dialog - Only for superadmin */}
-      {role !== "client" && (
+      {role !== "client" && role !== "tester" && (
         <ProjectFormDialog
           open={dialogOpen}
           onOpenChange={handleDialogClose}
@@ -1017,7 +1029,7 @@ function ProjectsPage() {
       />
 
       {/* Delete Confirmation Dialog - Only for superadmin */}
-      {role !== "client" && (
+      {role !== "client" && role !== "tester" && (
         <DeleteProjectDialog
           open={deleteDialogOpen}
           onOpenChange={setDeleteDialogOpen}
@@ -1027,7 +1039,7 @@ function ProjectsPage() {
       )}
 
       {/* Add Client Dialog - Only for superadmin */}
-      {role !== "client" && (
+      {role !== "client" && role !== "tester" && (
         <ClientFormDialog
           open={clientDialogOpen}
           onOpenChange={setClientDialogOpen}
