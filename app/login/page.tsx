@@ -15,7 +15,13 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Mail, Lock, LogIn, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -23,6 +29,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showOTP, setShowOTP] = useState(false);
+  const [otp, setOtp] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,6 +54,47 @@ export default function LoginPage() {
       setError("Invalid email or password");
       setIsLoading(false);
       return;
+    }
+
+    // Show OTP input instead of redirecting immediately
+    setIsLoading(false);
+    setShowOTP(true);
+    toast.info("testing otp", {
+      description: "Your OTP code is: 112233",
+    });
+  };
+
+  const handleOTPSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    // Validate OTP - must be exactly "112233"
+    const correctOTP = "112233";
+
+    if (otp.length !== 6) {
+      setError("Please enter a valid 6-digit OTP");
+      return;
+    }
+
+    if (otp !== correctOTP) {
+      setError("Invalid OTP. Please enter the correct OTP code.");
+      return;
+    }
+
+    // OTP is correct, proceed with login
+    // Determine user role based on email
+    let userRole = "";
+    let redirectPath = "";
+
+    if (
+      email === "superadmin@superadmin.com" &&
+      password === "Superadmin@1234"
+    ) {
+      userRole = "superadmin";
+      redirectPath = "/dashboard/superadmin";
+    } else if (email === "client@client.com" && password === "Client@1234") {
+      userRole = "client";
+      redirectPath = "/dashboard/client";
     }
 
     // Store login state (in a real app, you'd use proper auth)
@@ -73,84 +122,145 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <div className="flex items-center gap-2 p-3 text-sm text-destructive bg-destructive/10 rounded-md border border-destructive/20">
-                <AlertCircle className="h-4 w-4" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="remember"
-                  className="h-4 w-4 rounded border-input"
-                />
-                <Label
-                  htmlFor="remember"
-                  className="font-normal cursor-pointer"
-                >
-                  Remember me
-                </Label>
-              </div>
-              <Link
-                href="#"
-                className="text-primary hover:underline font-medium"
-              >
-                Forgot password?
-              </Link>
-            </div>
-
-            <Button
-              type="submit"
-              variant={"dark"}
-              className="w-full cursor-pointer"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                "Signing in..."
-              ) : (
-                <>
-                  <LogIn className="mr-2 h-4 w-4" />
-                  Sign In
-                </>
+          {!showOTP ? (
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {error && (
+                <div className="flex items-center gap-2 p-3 text-sm text-destructive bg-destructive/10 rounded-md border border-destructive/20">
+                  <AlertCircle className="h-4 w-4" />
+                  <span>{error}</span>
+                </div>
               )}
-            </Button>
-          </form>
+
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10"
+                    required
+                    disabled={showOTP}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10"
+                    required
+                    disabled={showOTP}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="remember"
+                    className="h-4 w-4 rounded border-input"
+                    disabled={showOTP}
+                  />
+                  <Label
+                    htmlFor="remember"
+                    className="font-normal cursor-pointer"
+                  >
+                    Remember me
+                  </Label>
+                </div>
+                <Link
+                  href="#"
+                  className="text-primary hover:underline font-medium"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+
+              <Button
+                type="submit"
+                variant={"dark"}
+                className="w-full cursor-pointer"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  "Signing in..."
+                ) : (
+                  <>
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Sign In
+                  </>
+                )}
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleOTPSubmit} className="space-y-5">
+              {error && (
+                <div className="flex items-center gap-2 p-3 text-sm text-destructive bg-destructive/10 rounded-md border border-destructive/20">
+                  <AlertCircle className="h-4 w-4" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="otp" className="text-center block">
+                  Enter OTP Code
+                </Label>
+                <div className="flex justify-center">
+                  <InputOTP
+                    maxLength={6}
+                    value={otp}
+                    onChange={(value) => setOtp(value)}
+                  >
+                    <InputOTPGroup>
+                      <InputOTPSlot index={0} />
+                      <InputOTPSlot index={1} />
+                      <InputOTPSlot index={2} />
+                      <InputOTPSlot index={3} />
+                      <InputOTPSlot index={4} />
+                      <InputOTPSlot index={5} />
+                    </InputOTPGroup>
+                  </InputOTP>
+                </div>
+                <p className="text-xs text-center text-muted-foreground">
+                  Please enter the 6-digit OTP code sent to your email
+                </p>
+              </div>
+
+              <Button
+                type="submit"
+                variant={"dark"}
+                className="w-full cursor-pointer"
+                disabled={otp.length !== 6}
+              >
+                Verify OTP
+              </Button>
+
+              <Button
+                type="button"
+                variant={"outline"}
+                className="w-full cursor-pointer"
+                onClick={() => {
+                  setShowOTP(false);
+                  setOtp("");
+                  setError("");
+                }}
+              >
+                Back to Login
+              </Button>
+            </form>
+          )}
         </CardContent>
         <Separator />
         <CardFooter className="flex flex-col space-y-4">

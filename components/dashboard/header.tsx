@@ -570,7 +570,7 @@ export function Header({
                   >
                     <Button
                       variant="ghost"
-                      className={`w-full justify-start ${
+                      className={`w-full justify-start  cursor-pointer hover:bg- ${
                         isDarkMode ? "text-[#e5e5e5] hover:bg-[#262626]" : ""
                       }`}
                       size="sm"
@@ -581,7 +581,7 @@ export function Header({
                   </Link>
                   <Button
                     variant="ghost"
-                    className={`w-full justify-start ${
+                    className={`w-full justify-start cursor-pointer ${
                       isDarkMode ? "text-[#e5e5e5] hover:bg-[#262626]" : ""
                     }`}
                     size="sm"
@@ -596,7 +596,7 @@ export function Header({
                   />
                   <Button
                     variant="ghost"
-                    className={`w-full justify-start text-destructive hover:text-destructive ${
+                    className={`w-full cursor-pointer justify-start text-destructive hover:text-destructive ${
                       isDarkMode ? "hover:bg-[#262626]" : ""
                     }`}
                     size="sm"

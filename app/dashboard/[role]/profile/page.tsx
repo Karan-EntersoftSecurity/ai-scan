@@ -381,7 +381,7 @@ function ProfilePage() {
                   </span>
                 </div>
                 <span className={`text-sm font-medium px-3 py-1 rounded-full ${
-                  profileData.status === "active"
+                      profileData.status === "active"
                     ? isDarkMode
                       ? "bg-emerald-500/20 text-emerald-400"
                       : "bg-emerald-50 text-emerald-700"
@@ -389,7 +389,7 @@ function ProfilePage() {
                     ? "bg-neutral-700 text-neutral-400"
                     : "bg-neutral-100 text-neutral-500"
                 }`}>
-                  {profileData.status}
+                    {profileData.status}
                 </span>
               </div>
             </div>

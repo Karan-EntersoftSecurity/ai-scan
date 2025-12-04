@@ -40,3 +40,16 @@
 
   /* Header and sidebar backgrounds are now handled by components */
 }
+
+@keyframes caret-blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  51%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-caret-blink {
+  animation: caret-blink 1s infinite;
+}
