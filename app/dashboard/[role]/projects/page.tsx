@@ -27,7 +27,6 @@ import {
   ViewMode,
   ProjectFormData,
   ClientFormData,
-  SummaryFormData,
   Organisation,
   ProjectsHeader,
   ProjectsFilters,
@@ -37,10 +36,8 @@ import {
   ProjectDetailsDialog,
   ProjectFormDialog,
   ClientFormDialog,
-  ProjectSummaryDialog,
 } from "@/components/dashboard/projects";
 import { UserFormDialog, User } from "@/components/dashboard/users";
-import { generateProjectSummaryPDF } from "@/components/dashboard/projects/pdf-generator";
 
 function ProjectsPage() {
   const router = useRouter();
@@ -69,36 +66,6 @@ function ProjectsPage() {
     phone: "",
     role: "Client",
     status: "active",
-  });
-  const [summaryDialogOpen, setSummaryDialogOpen] = useState(false);
-  const [summaryFormData, setSummaryFormData] = useState<SummaryFormData>({
-    vulnerabilitiesInSummary: "hide",
-    showAllIssues: "hide",
-    secureOrUnsecure: "unsecure-red",
-    companyName: "",
-    vulnerabilitySerialNumber: "",
-    reviewedBy: "",
-    projectStartDate: "",
-    commentsDetails: "",
-    firstPageTitle: "",
-    releaseBy: "",
-    projectEndDate: "",
-    releaseNumber: "",
-    author: "",
-    projectReportDate: "",
-    executiveSummary: "",
-    testMethodAndTools: "",
-    testedForScenariosDescription: "",
-    testCase1: "",
-    testCase2: "",
-    testCase3: "",
-    testCase4: "",
-    testCase5: "",
-    testCase6: "",
-    testCase7: "",
-    testCase8: "",
-    testCase9: "",
-    testCase10: "",
   });
   const [developerDialogOpen, setDeveloperDialogOpen] = useState(false);
   const [developerFormData, setDeveloperFormData] = useState({
@@ -851,38 +818,6 @@ function ProjectsPage() {
     setClientDialogOpen(false);
   };
 
-  const handleProjectSummary = () => {
-    setSummaryFormData({
-      vulnerabilitiesInSummary: "hide",
-      showAllIssues: "hide",
-      secureOrUnsecure: "unsecure-red",
-      companyName: "",
-      vulnerabilitySerialNumber: "",
-      reviewedBy: "",
-      projectStartDate: "",
-      commentsDetails: "",
-      firstPageTitle: "",
-      releaseBy: "",
-      projectEndDate: "",
-      releaseNumber: "",
-      author: "",
-      projectReportDate: "",
-      executiveSummary: "",
-      testMethodAndTools: "",
-      testedForScenariosDescription: "",
-      testCase1: "",
-      testCase2: "",
-      testCase3: "",
-      testCase4: "",
-      testCase5: "",
-      testCase6: "",
-      testCase7: "",
-      testCase8: "",
-      testCase9: "",
-      testCase10: "",
-    });
-    setSummaryDialogOpen(true);
-  };
 
   const handleAddDeveloper = () => {
     setDeveloperFormData({
@@ -944,44 +879,6 @@ function ProjectsPage() {
     }
   };
 
-  const handleSummarySave = () => {
-    // Save project summary data to localStorage without downloading PDF
-    // Save it for all projects so clients can access it from any project's vulnerability page
-    const summaryKey = "projectSummary_latest";
-    localStorage.setItem(summaryKey, JSON.stringify(summaryFormData));
-
-    // Also save it for each project in the list so clients can access it
-    projects.forEach((project) => {
-      const projectSummaryKey = `projectSummary_${project.id}`;
-      localStorage.setItem(projectSummaryKey, JSON.stringify(summaryFormData));
-    });
-
-    toast.success("Project summary saved successfully!", {
-      description:
-        "The project summary has been saved and can be downloaded later.",
-    });
-  };
-
-  const handleSummaryDownload = () => {
-    // For admin: Save project summary data to localStorage and download PDF
-    // Save it for all projects so clients can access it from any project's vulnerability page
-    // In a real app, you'd have a project selector in the summary dialog to associate with specific projects
-    generateProjectSummaryPDF(summaryFormData);
-
-    // Save summary data for all projects (clients will access it by their projectId)
-    // Save with a general key that clients can access
-    const summaryKey = "projectSummary_latest";
-    localStorage.setItem(summaryKey, JSON.stringify(summaryFormData));
-
-    // Also save it for each project in the list so clients can access it
-    projects.forEach((project) => {
-      const projectSummaryKey = `projectSummary_${project.id}`;
-      localStorage.setItem(projectSummaryKey, JSON.stringify(summaryFormData));
-    });
-
-    setSummaryDialogOpen(false);
-    toast.success("Project summary PDF downloaded and saved successfully!");
-  };
 
   if (!isAuthenticated) {
     return (
@@ -1048,7 +945,6 @@ function ProjectsPage() {
         onAddClient={
           organisationId && role !== "client" ? handleAddClient : undefined
         }
-        onProjectSummary={role !== "client" ? handleProjectSummary : undefined}
         onAddDeveloper={role === "client" ? handleAddDeveloper : undefined}
         organisationId={organisationId}
         organisationName={getOrganisationName() || undefined}
@@ -1140,16 +1036,6 @@ function ProjectsPage() {
           onSubmit={handleClientSubmit}
         />
       )}
-
-      {/* Project Summary Dialog */}
-      <ProjectSummaryDialog
-        open={summaryDialogOpen}
-        onOpenChange={setSummaryDialogOpen}
-        formData={summaryFormData}
-        onFormDataChange={setSummaryFormData}
-        onDownload={handleSummaryDownload}
-        onSave={handleSummarySave}
-      />
 
       {/* Add Developer Dialog - Only for clients */}
       {role === "client" && (

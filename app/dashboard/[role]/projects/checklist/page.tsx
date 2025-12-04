@@ -13,6 +13,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
@@ -55,6 +56,8 @@ import {
   ArrowRightLeft,
   XCircle,
   Calendar,
+  Table2,
+  LayoutGrid,
 } from "lucide-react";
 import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -117,6 +120,7 @@ function ChecklistPage() {
   const [activeTab, setActiveTab] = useState("owasp");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isViewMode, setIsViewMode] = useState(false);
+  const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingCategory, setEditingCategory] = useState<
     | "owasp"
@@ -1723,6 +1727,251 @@ function ChecklistPage() {
     });
   };
 
+  // Render grid view with professional cards
+  const renderGridView = (
+    testCases: TestCase[],
+    category: "owasp" | "wasc" | "mapt" | "scr" | "wspt" | "static-analysis" | "dynamic-analysis"
+  ) => {
+    const getStatusColor = (status: string) => {
+      if (isDarkMode) {
+        return "bg-[#262626] text-[#e5e5e5]";
+      }
+      return "bg-gray-100 text-gray-700";
+    };
+
+    const getPassFailColor = (passFail: string) => {
+      if (isDarkMode) {
+        return "bg-[#262626] text-[#e5e5e5]";
+      }
+      return "bg-gray-100 text-gray-700";
+    };
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {testCases.map((testCase, index) => (
+          <Card
+            key={testCase.id}
+            className={`${
+              isDarkMode
+                ? "bg-[#171717] border-[#262626] text-[#e5e5e5] hover:border-[#404040] transition-colors"
+                : "bg-white border-gray-200 hover:border-gray-300 transition-colors shadow-sm hover:shadow-md"
+            }`}
+          >
+            <CardContent className="p-5">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  {isAdmin && (
+                    <Checkbox
+                      checked={isItemSelected(category, testCase.id)}
+                      onCheckedChange={() =>
+                        toggleItemSelection(category, testCase.id)
+                      }
+                      aria-label={`Select ${testCase.name}`}
+                      className="mt-1 shrink-0"
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span
+                        className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                          isDarkMode
+                            ? "bg-[#262626] text-[#a3a3a3]"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        #{index + 1}
+                      </span>
+                    </div>
+                    <h3
+                      className={`font-semibold text-base leading-tight ${
+                        isDarkMode ? "text-[#f5f5f5]" : "text-gray-900"
+                      }`}
+                    >
+                      {testCase.name}
+                    </h3>
+                  </div>
+                </div>
+              </div>
+
+              {testCase.description && (
+                <p
+                  className={`text-sm mb-3 line-clamp-2 ${
+                    isDarkMode ? "text-[#a3a3a3]" : "text-gray-600"
+                  }`}
+                >
+                  {testCase.description}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2 mb-3">
+                <Badge
+                  className={`text-xs font-medium ${getStatusColor(
+                    testCase.status
+                  )}`}
+                >
+                  {testCase.status.replace(/-/g, " ")}
+                </Badge>
+                <Badge
+                  className={`text-xs font-medium ${getPassFailColor(
+                    testCase.passFail
+                  )}`}
+                >
+                  {testCase.passFail}
+                </Badge>
+              </div>
+
+              <div className="space-y-2 pt-3">
+                {role !== "client" && (
+                  <>
+                    <div className="flex items-center justify-between text-xs">
+                      <span
+                        className={
+                          isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
+                        }
+                      >
+                        Created By:
+                      </span>
+                      <span
+                        className={`font-medium ${
+                          isDarkMode ? "text-[#e5e5e5]" : "text-gray-700"
+                        }`}
+                      >
+                        {testCase.createdBy}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span
+                        className={
+                          isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
+                        }
+                      >
+                        Updated By:
+                      </span>
+                      <span
+                        className={`font-medium ${
+                          isDarkMode ? "text-[#e5e5e5]" : "text-gray-700"
+                        }`}
+                      >
+                        {testCase.updatedBy}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 mt-4 pt-3">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleViewClick(testCase, category)}
+                  className={`h-8 w-8 ${
+                    isDarkMode
+                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  <Eye className="h-4 w-4" />
+                </Button>
+                {role !== "client" && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleEditClick(testCase, category)}
+                      className={`h-8 w-8 ${
+                        isDarkMode
+                          ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                          : "hover:bg-gray-100"
+                      }`}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className={`h-8 w-8 ${
+                            isDarkMode
+                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                              : "hover:bg-gray-100"
+                          }`}
+                        >
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className={
+                          isDarkMode
+                            ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                            : "bg-white"
+                        }
+                      >
+                        <DropdownMenuItem
+                          onClick={() =>
+                            handleManagementAction("assign", testCase, category)
+                          }
+                          className={
+                            isDarkMode
+                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                              : "hover:bg-neutral-100"
+                          }
+                        >
+                          <UserPlus className="mr-2 h-4 w-4" />
+                          Assign
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            handleManagementAction("transfer", testCase, category)
+                          }
+                          className={
+                            isDarkMode
+                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                              : "hover:bg-neutral-100"
+                          }
+                        >
+                          <ArrowRightLeft className="mr-2 h-4 w-4" />
+                          Transfer
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            handleManagementAction("reject", testCase, category)
+                          }
+                          className={
+                            isDarkMode
+                              ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                              : "text-red-500 hover:bg-neutral-100"
+                          }
+                        >
+                          <XCircle className="mr-2 h-4 w-4" />
+                          Reject
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            handleManagementAction("extend", testCase, category)
+                          }
+                          className={
+                            isDarkMode
+                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                              : "hover:bg-neutral-100"
+                          }
+                        >
+                          <Calendar className="mr-2 h-4 w-4" />
+                          Extend
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  };
+
   if (!isAuthenticated) {
     return (
       <DashboardLayout menuItems={menuItems}>
@@ -1854,6 +2103,37 @@ function ChecklistPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {/* View Mode Toggle */}
+            <div
+              className={`flex items-center border rounded-md ${
+                isDarkMode ? "border-[#262626]" : ""
+              }`}
+            >
+              <Button
+                variant={viewMode === "table" ? "dark" : "ghost"}
+                size="icon"
+                onClick={() => setViewMode("table")}
+                className={`rounded-r-none ${
+                  isDarkMode && viewMode !== "table"
+                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                    : ""
+                }`}
+              >
+                <Table2 className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={viewMode === "grid" ? "dark" : "ghost"}
+                size="icon"
+                onClick={() => setViewMode("grid")}
+                className={`rounded-l-none ${
+                  isDarkMode && viewMode !== "grid"
+                    ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                    : ""
+                }`}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </Button>
+            </div>
             {isAdmin && selectedItems.size > 0 && (
               <Button
                 variant="dark"
@@ -1935,14 +2215,17 @@ function ChecklistPage() {
 
           {/* OWASP Tab Content */}
           <TabsContent value="owasp" className="mt-0">
-            <div
-              className={`rounded-lg border ${
-                isDarkMode
-                  ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                  : "bg-white"
-              }`}
-            >
-              <Table>
+            {viewMode === "grid" ? (
+              renderGridView(owaspTestCases, "owasp")
+            ) : (
+              <div
+                className={`rounded-lg border ${
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                    : "bg-white"
+                }`}
+              >
+                <Table>
                 <TableHeader>
                   <TableRow
                     className={
@@ -2212,18 +2495,22 @@ function ChecklistPage() {
                 </TableBody>
               </Table>
             </div>
+            )}
           </TabsContent>
 
           {/* WASC Tab Content */}
           <TabsContent value="wasc" className="mt-0">
-            <div
-              className={`rounded-lg border ${
-                isDarkMode
-                  ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                  : "bg-white"
-              }`}
-            >
-              <Table>
+            {viewMode === "grid" ? (
+              renderGridView(wascTestCases, "wasc")
+            ) : (
+              <div
+                className={`rounded-lg border ${
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                    : "bg-white"
+                }`}
+              >
+                <Table>
                 <TableHeader>
                   <TableRow
                     className={
@@ -2401,17 +2688,21 @@ function ChecklistPage() {
                 </TableBody>
               </Table>
             </div>
+            )}
           </TabsContent>
         </Tabs>
       ) : projectType === "MAPT" ? (
-        <div
-          className={`rounded-lg border ${
-            isDarkMode
-              ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-              : "bg-white"
-          }`}
-        >
-          <Table>
+        viewMode === "grid" ? (
+          renderGridView(maptTestCases, "mapt")
+        ) : (
+          <div
+            className={`rounded-lg border ${
+              isDarkMode
+                ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                : "bg-white"
+            }`}
+          >
+            <Table>
             <TableHeader>
               <TableRow
                 className={
@@ -2579,15 +2870,19 @@ function ChecklistPage() {
             </TableBody>
           </Table>
         </div>
+        )
       ) : projectType === "SCR" ? (
-        <div
-          className={`rounded-lg border ${
-            isDarkMode
-              ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-              : "bg-white"
-          }`}
-        >
-          <Table>
+        viewMode === "grid" ? (
+          renderGridView(scrTestCases, "scr")
+        ) : (
+          <div
+            className={`rounded-lg border ${
+              isDarkMode
+                ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                : "bg-white"
+            }`}
+          >
+            <Table>
             <TableHeader>
               <TableRow
                 className={
@@ -2755,15 +3050,19 @@ function ChecklistPage() {
             </TableBody>
           </Table>
         </div>
+        )
       ) : projectType === "WSPT" ? (
-        <div
-          className={`rounded-lg border ${
-            isDarkMode
-              ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-              : "bg-white"
-          }`}
-        >
-          <Table>
+        viewMode === "grid" ? (
+          renderGridView(wsptTestCases, "wspt")
+        ) : (
+          <div
+            className={`rounded-lg border ${
+              isDarkMode
+                ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                : "bg-white"
+            }`}
+          >
+            <Table>
             <TableHeader>
               <TableRow
                 className={
@@ -2931,6 +3230,7 @@ function ChecklistPage() {
             </TableBody>
           </Table>
         </div>
+        )
       ) : projectType === "smart contract audit" ? (
         <Tabs
           defaultValue="static-analysis"
@@ -2966,14 +3266,17 @@ function ChecklistPage() {
 
           {/* Static Analysis Tab Content */}
           <TabsContent value="static-analysis" className="mt-0">
-            <div
-              className={`rounded-lg border ${
-                isDarkMode
-                  ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                  : "bg-white"
-              }`}
-            >
-              <Table>
+            {viewMode === "grid" ? (
+              renderGridView(staticAnalysisTestCases, "static-analysis")
+            ) : (
+              <div
+                className={`rounded-lg border ${
+                  isDarkMode
+                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                    : "bg-white"
+                }`}
+              >
+                <Table>
                 <TableHeader>
                   <TableRow
                     className={
@@ -3186,21 +3489,25 @@ function ChecklistPage() {
                       </TableRow>
                     ))
                   )}
-                </TableBody>
-              </Table>
-            </div>
-          </TabsContent>
+            </TableBody>
+          </Table>
+        </div>
+        )}
+      </TabsContent>
 
-          {/* Dynamic Analysis Tab Content */}
-          <TabsContent value="dynamic-analysis" className="mt-0">
-            <div
-              className={`rounded-lg border ${
-                isDarkMode
-                  ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                  : "bg-white"
-              }`}
-            >
-              <Table>
+      {/* Dynamic Analysis Tab Content */}
+      <TabsContent value="dynamic-analysis" className="mt-0">
+        {viewMode === "grid" ? (
+          renderGridView(dynamicAnalysisTestCases, "dynamic-analysis")
+        ) : (
+          <div
+            className={`rounded-lg border ${
+              isDarkMode
+                ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                : "bg-white"
+            }`}
+          >
+            <Table>
                 <TableHeader>
                   <TableRow
                     className={
@@ -3419,10 +3726,11 @@ function ChecklistPage() {
                       </TableRow>
                     ))
                   )}
-                </TableBody>
-              </Table>
-            </div>
-          </TabsContent>
+            </TableBody>
+          </Table>
+        </div>
+        )}
+      </TabsContent>
         </Tabs>
       ) : (
         <Card
