@@ -205,7 +205,7 @@ export function Sidebar({
                       : ""
                   }`}
                 />
-                <span className="font-medium">{item.label}</span>
+                  <span className="font-medium">{item.label}</span>
               </Link>
             );
           }
@@ -234,9 +234,9 @@ export function Sidebar({
                     ? "text-[#a3a3a3]"
                     : ""
                 }`}
-                />
+              />
                 <span className="font-medium">{item.label}</span>
-              </button>
+            </button>
           );
         })}
       </nav>
@@ -272,22 +272,22 @@ export function Sidebar({
                 {getInitials(userName)}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0">
-              <p
-                className={`font-semibold text-sm truncate ${
-                  isDarkMode ? "text-[#f5f5f5]" : ""
-                }`}
-              >
-                {userName}
-              </p>
-              <p
-                className={`text-xs truncate ${
-                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
-                }`}
-              >
-                {userRole}
-              </p>
-            </div>
+              <div className="flex-1 min-w-0">
+                <p
+                  className={`font-semibold text-sm truncate ${
+                    isDarkMode ? "text-[#f5f5f5]" : ""
+                  }`}
+                >
+                  {userName}
+                </p>
+                <p
+                  className={`text-xs truncate ${
+                    isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                  }`}
+                >
+                  {userRole}
+                </p>
+              </div>
           </div>
         </Link>
       </div>

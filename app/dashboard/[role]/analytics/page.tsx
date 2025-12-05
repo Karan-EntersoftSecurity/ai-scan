@@ -114,10 +114,7 @@ function AnalyticsPage() {
       return;
     }
 
-    if (
-      userRole !== "superadmin" &&
-      userRole !== "client"
-    ) {
+    if (userRole !== "superadmin" && userRole !== "client") {
       router.push("/login");
       return;
     }
@@ -911,10 +908,18 @@ function AnalyticsPage() {
       <DashboardLayout menuItems={menuItems}>
         <div className="flex items-center justify-center h-[calc(100vh-150px)]">
           <div className="flex flex-col items-center gap-4">
-            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
-              isDarkMode ? "border-[#f5f5f5]" : "border-black"
-            }`} />
-            <p className={isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"}>Loading...</p>
+            <div
+              className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
+                isDarkMode ? "border-[#f5f5f5]" : "border-black"
+              }`}
+            />
+            <p
+              className={
+                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              }
+            >
+              Loading...
+            </p>
           </div>
         </div>
       </DashboardLayout>
@@ -967,7 +972,11 @@ function AnalyticsPage() {
                 : "Comprehensive analytics and insights for your security testing platform"}
             </p>
           </div>
-          <Button variant="dark" onClick={() => setDownloadDialogOpen(true)} className="w-full sm:w-auto">
+          <Button
+            variant="dark"
+            onClick={() => setDownloadDialogOpen(true)}
+            className="w-full sm:w-auto"
+          >
             <Download className="mr-2 h-4 w-4" />
             Download Report
           </Button>
@@ -1061,34 +1070,34 @@ function AnalyticsPage() {
                     width={undefined}
                     height={undefined}
                   >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Area
-                    type="monotone"
-                    dataKey="open"
-                    stackId="1"
-                    stroke={COLORS.warning}
-                    fill={COLORS.warning}
-                    fillOpacity={0.6}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="fixed"
-                    stackId="1"
-                    stroke={COLORS.success}
-                    fill={COLORS.success}
-                    fillOpacity={0.6}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="closed"
-                    stackId="1"
-                    stroke={COLORS.secondary}
-                    fill={COLORS.secondary}
-                    fillOpacity={0.6}
-                  />
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Area
+                      type="monotone"
+                      dataKey="open"
+                      stackId="1"
+                      stroke={COLORS.warning}
+                      fill={COLORS.warning}
+                      fillOpacity={0.6}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="fixed"
+                      stackId="1"
+                      stroke={COLORS.success}
+                      fill={COLORS.success}
+                      fillOpacity={0.6}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="closed"
+                      stackId="1"
+                      stroke={COLORS.secondary}
+                      fill={COLORS.secondary}
+                      fillOpacity={0.6}
+                    />
                   </AreaChart>
                 </ChartContainer>
               </div>
@@ -1123,243 +1132,243 @@ function AnalyticsPage() {
                   className="h-[250px] sm:h-[300px] w-full min-w-0"
                 >
                   <PieChart width={undefined} height={undefined}>
-                  <Pie
-                    data={severityDistribution}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) =>
-                      `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`
-                    }
-                    outerRadius="80%"
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {severityDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <ChartLegend />
-                </PieChart>
-              </ChartContainer>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                    <Pie
+                      data={severityDistribution}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }) =>
+                        `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`
+                      }
+                      outerRadius="80%"
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {severityDistribution.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartLegend />
+                  </PieChart>
+                </ChartContainer>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-      {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {/* Status Distribution */}
-        <Card
-          className={`border-2 ${
-            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
-          }`}
-        >
-          <CardHeader>
-            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
-              Status Distribution
-            </CardTitle>
-            <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
-              Current status of all vulnerabilities
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="overflow-hidden">
-            <div className="w-full max-w-full overflow-x-auto">
-              <ChartContainer
-                config={statusDistribution.reduce(
-                  (acc, item) => ({
-                    ...acc,
-                    [item.name]: { label: item.name, color: item.color },
-                  }),
-                  {}
-                )}
-                className="h-[250px] sm:h-[300px] w-full min-w-0"
-              >
-                <BarChart
-                  data={statusDistribution}
-                  width={undefined}
-                  height={undefined}
+        {/* Charts Row 2 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {/* Status Distribution */}
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
+            <CardHeader>
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+                Status Distribution
+              </CardTitle>
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
+                Current status of all vulnerabilities
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-hidden">
+              <div className="w-full max-w-full overflow-x-auto">
+                <ChartContainer
+                  config={statusDistribution.reduce(
+                    (acc, item) => ({
+                      ...acc,
+                      [item.name]: { label: item.name, color: item.color },
+                    }),
+                    {}
+                  )}
+                  className="h-[250px] sm:h-[300px] w-full min-w-0"
                 >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="value" fill={COLORS.primary}>
-                    {statusDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ChartContainer>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Monthly Vulnerabilities */}
-      <Card
-        className={`border-2 ${
-          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
-        }`}
-      >
-        <CardHeader>
-          <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
-            Monthly Vulnerabilities
-          </CardTitle>
-          <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
-            Total vulnerabilities discovered per month
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="overflow-hidden">
-          <div className="w-full max-w-full overflow-x-auto">
-            <ChartContainer
-              ref={monthlyChartRef}
-              config={{
-                count: { label: "Vulnerabilities", color: COLORS.danger },
-              }}
-              className="h-[250px] sm:h-[300px] w-full min-w-0"
-            >
-              <LineChart
-                data={monthlyVulnerabilities}
-                width={undefined}
-                height={undefined}
-              >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Line
-                    type="monotone"
-                    dataKey="count"
-                    stroke={COLORS.danger}
-                    strokeWidth={3}
-                  dot={{ fill: COLORS.danger, r: 5 }}
-                />
-              </LineChart>
-            </ChartContainer>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-
-    {/* Charts Row 3 */}
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-      {/* Projects by Status */}
-      <Card
-        className={`border-2 ${
-          isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
-        }`}
-      >
-        <CardHeader>
-          <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
-            Projects by Status
-          </CardTitle>
-          <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
-            Distribution of projects by their current status
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="overflow-hidden">
-          <div className="w-full max-w-full overflow-x-auto">
-            <ChartContainer
-              config={projectsByStatus.reduce(
-                (acc, item) => ({
-                  ...acc,
-                  [item.status]: { label: item.status, color: item.color },
-                }),
-                {}
-              )}
-              className="h-[250px] sm:h-[300px] w-full min-w-0"
-            >
-                <BarChart
-                  data={projectsByStatus}
-                  width={undefined}
-                  height={undefined}
-                >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="status" />
-                  <YAxis />
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <Bar dataKey="count" fill={COLORS.primary}>
-                    {projectsByStatus.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ChartContainer>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Organisation Statistics - Only for superadmin */}
-      {role !== "client" && (
-        <Card
-          className={`border-2 ${
-            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
-          }`}
-        >
-          <CardHeader>
-            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
-              Organisation Statistics
-            </CardTitle>
-            <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
-              Projects and vulnerabilities per organisation
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="overflow-hidden">
-            <div className="w-full max-w-full overflow-x-auto">
-              <ChartContainer
-                ref={orgChartRef}
-                config={{
-                  projects: { label: "Projects", color: COLORS.info },
-                  vulnerabilities: {
-                    label: "Vulnerabilities",
-                    color: COLORS.danger,
-                  },
-                }}
-                className="h-[250px] sm:h-[300px] w-full min-w-0"
-              >
                   <BarChart
-                    data={organisationStats}
+                    data={statusDistribution}
                     width={undefined}
                     height={undefined}
                   >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis
-                      dataKey="name"
-                      angle={-45}
-                      textAnchor="end"
-                      height={100}
-                    />
+                    <XAxis dataKey="name" />
                     <YAxis />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <ChartLegend />
-                    <Bar dataKey="projects" fill={COLORS.info} />
-                  <Bar dataKey="vulnerabilities" fill={COLORS.danger} />
-                </BarChart>
-              </ChartContainer>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+                    <Bar dataKey="value" fill={COLORS.primary}>
+                      {statusDistribution.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ChartContainer>
+              </div>
+            </CardContent>
+          </Card>
 
-      {/* Client Project Overview - Only for clients */}
-      {role === "client" && (
-        <Card
-          className={`border-2 ${
-            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
-          }`}
-        >
-          <CardHeader>
-            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
-              Project Overview
-            </CardTitle>
-            <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
-              Overview of your projects and their status
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+          {/* Monthly Vulnerabilities */}
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
+            <CardHeader>
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+                Monthly Vulnerabilities
+              </CardTitle>
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
+                Total vulnerabilities discovered per month
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-hidden">
+              <div className="w-full max-w-full overflow-x-auto">
+                <ChartContainer
+                  ref={monthlyChartRef}
+                  config={{
+                    count: { label: "Vulnerabilities", color: COLORS.danger },
+                  }}
+                  className="h-[250px] sm:h-[300px] w-full min-w-0"
+                >
+                  <LineChart
+                    data={monthlyVulnerabilities}
+                    width={undefined}
+                    height={undefined}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Line
+                      type="monotone"
+                      dataKey="count"
+                      stroke={COLORS.danger}
+                      strokeWidth={3}
+                      dot={{ fill: COLORS.danger, r: 5 }}
+                    />
+                  </LineChart>
+                </ChartContainer>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Charts Row 3 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          {/* Projects by Status */}
+          <Card
+            className={`border-2 ${
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }`}
+          >
+            <CardHeader>
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+                Projects by Status
+              </CardTitle>
+              <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
+                Distribution of projects by their current status
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-hidden">
+              <div className="w-full max-w-full overflow-x-auto">
+                <ChartContainer
+                  config={projectsByStatus.reduce(
+                    (acc, item) => ({
+                      ...acc,
+                      [item.status]: { label: item.status, color: item.color },
+                    }),
+                    {}
+                  )}
+                  className="h-[250px] sm:h-[300px] w-full min-w-0"
+                >
+                  <BarChart
+                    data={projectsByStatus}
+                    width={undefined}
+                    height={undefined}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="status" />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar dataKey="count" fill={COLORS.primary}>
+                      {projectsByStatus.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ChartContainer>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Organisation Statistics - Only for superadmin */}
+          {role !== "client" && (
+            <Card
+              className={`border-2 ${
+                isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+              }`}
+            >
+              <CardHeader>
+                <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+                  Organisation Statistics
+                </CardTitle>
+                <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
+                  Projects and vulnerabilities per organisation
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="overflow-hidden">
+                <div className="w-full max-w-full overflow-x-auto">
+                  <ChartContainer
+                    ref={orgChartRef}
+                    config={{
+                      projects: { label: "Projects", color: COLORS.info },
+                      vulnerabilities: {
+                        label: "Vulnerabilities",
+                        color: COLORS.danger,
+                      },
+                    }}
+                    className="h-[250px] sm:h-[300px] w-full min-w-0"
+                  >
+                    <BarChart
+                      data={organisationStats}
+                      width={undefined}
+                      height={undefined}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="name"
+                        angle={-45}
+                        textAnchor="end"
+                        height={100}
+                      />
+                      <YAxis />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <ChartLegend />
+                      <Bar dataKey="projects" fill={COLORS.info} />
+                      <Bar dataKey="vulnerabilities" fill={COLORS.danger} />
+                    </BarChart>
+                  </ChartContainer>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Client Project Overview - Only for clients */}
+          {role === "client" && (
+            <Card
+              className={`border-2 ${
+                isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+              }`}
+            >
+              <CardHeader>
+                <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+                  Project Overview
+                </CardTitle>
+                <CardDescription className={isDarkMode ? "text-[#a3a3a3]" : ""}>
+                  Overview of your projects and their status
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
                     <div
                       className={`p-4 rounded-lg ${
                         isDarkMode ? "bg-[#262626]" : "bg-muted"
@@ -1432,24 +1441,24 @@ function AnalyticsPage() {
                           width={undefined}
                           height={undefined}
                         >
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="status" />
-                        <YAxis />
-                        <ChartTooltip content={<ChartTooltipContent />} />
-                        <Bar dataKey="count" fill={COLORS.primary}>
-                          {projectsByStatus.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ChartContainer>
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="status" />
+                          <YAxis />
+                          <ChartTooltip content={<ChartTooltipContent />} />
+                          <Bar dataKey="count" fill={COLORS.primary}>
+                            {projectsByStatus.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={entry.color} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ChartContainer>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-      </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
 
         {/* Top Users Table - Only for superadmin */}
         {role !== "client" && (
