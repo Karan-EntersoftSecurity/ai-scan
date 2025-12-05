@@ -160,13 +160,12 @@ export function Sidebar({
 
   const isProfilePage = pathname?.includes("/profile");
 
+  // Always show full width sidebar with labels on all screen sizes
   return (
     <aside
       className={`${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
-      } fixed top-[73px] left-0 bottom-0 z-40 ${
-        sidebarCollapsed ? "w-[72px]" : "w-64"
-      } border-r transition-all duration-300 ease-in-out lg:translate-x-0 flex flex-col ${
+      } fixed top-[73px] left-0 bottom-0 z-40 w-64 border-r transition-all duration-300 ease-in-out lg:translate-x-0 flex flex-col ${
         isDarkMode
           ? "bg-[#171717] border-[#262626]"
           : "bg-white border-gray-300"
@@ -174,9 +173,7 @@ export function Sidebar({
       style={{ height: "calc(100vh - 73px)" }}
     >
       <nav
-        className={`${
-          sidebarCollapsed ? "p-2" : "p-4"
-        } space-y-2 flex-1 overflow-y-auto overflow-x-hidden`}
+        className="p-4 space-y-2 flex-1 overflow-y-auto overflow-x-hidden"
       >
         {menuItems.map((item, index) => {
           const Icon = item.icon;
@@ -187,10 +184,7 @@ export function Sidebar({
               <Link
                 key={index}
                 href={item.href}
-                title={sidebarCollapsed ? item.label : undefined}
-                className={`w-full flex items-center ${
-                  sidebarCollapsed ? "justify-center px-2" : "space-x-3 px-4"
-                } py-3 rounded-lg transition-all duration-200 ${
+                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                   active
                     ? isDarkMode
                       ? "bg-[#262626] text-[#f5f5f5]"
@@ -211,9 +205,7 @@ export function Sidebar({
                       : ""
                   }`}
                 />
-                {!sidebarCollapsed && (
-                  <span className="font-medium">{item.label}</span>
-                )}
+                <span className="font-medium">{item.label}</span>
               </Link>
             );
           }
@@ -222,10 +214,7 @@ export function Sidebar({
             <button
               key={index}
               onClick={item.onClick}
-              title={sidebarCollapsed ? item.label : undefined}
-              className={`w-full flex items-center ${
-                sidebarCollapsed ? "justify-center px-2" : "space-x-3 px-4"
-              } py-3 rounded-lg transition-all duration-200 ${
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 active
                   ? isDarkMode
                     ? "bg-[#262626] text-[#f5f5f5]"
@@ -245,29 +234,24 @@ export function Sidebar({
                     ? "text-[#a3a3a3]"
                     : ""
                 }`}
-              />
-              {!sidebarCollapsed && (
+                />
                 <span className="font-medium">{item.label}</span>
-              )}
-            </button>
+              </button>
           );
         })}
       </nav>
 
       {/* Avatar at bottom */}
       <div
-        className={`${sidebarCollapsed ? "p-2" : "p-4"} border-t ${
+        className={`p-4 border-t ${
           isDarkMode ? "border-[#262626]" : "border-gray-300"
         }`}
       >
         <Link
           href={`/dashboard/${userRoleKey}/profile`}
-          title={sidebarCollapsed ? userName : undefined}
         >
           <div
-            className={`w-full flex items-center ${
-              sidebarCollapsed ? "justify-center px-2" : "space-x-3 px-4"
-            } py-3 rounded-lg transition-all duration-200 cursor-pointer ${
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer ${
               isProfilePage
                 ? isDarkMode
                   ? "bg-[#262626] text-[#f5f5f5]"
@@ -278,9 +262,7 @@ export function Sidebar({
             }`}
           >
             <Avatar
-              className={`${
-                sidebarCollapsed ? "h-9 w-9" : "h-10 w-10"
-              } shrink-0`}
+              className="h-10 w-10 shrink-0"
             >
               <AvatarFallback
                 className={`text-sm ${
@@ -290,24 +272,22 @@ export function Sidebar({
                 {getInitials(userName)}
               </AvatarFallback>
             </Avatar>
-            {!sidebarCollapsed && (
-              <div className="flex-1 min-w-0">
-                <p
-                  className={`font-semibold text-sm truncate ${
-                    isDarkMode ? "text-[#f5f5f5]" : ""
-                  }`}
-                >
-                  {userName}
-                </p>
-                <p
-                  className={`text-xs truncate ${
-                    isDarkMode ? "text-[#737373]" : "text-muted-foreground"
-                  }`}
-                >
-                  {userRole}
-                </p>
-              </div>
-            )}
+            <div className="flex-1 min-w-0">
+              <p
+                className={`font-semibold text-sm truncate ${
+                  isDarkMode ? "text-[#f5f5f5]" : ""
+                }`}
+              >
+                {userName}
+              </p>
+              <p
+                className={`text-xs truncate ${
+                  isDarkMode ? "text-[#737373]" : "text-muted-foreground"
+                }`}
+              >
+                {userRole}
+              </p>
+            </div>
           </div>
         </Link>
       </div>

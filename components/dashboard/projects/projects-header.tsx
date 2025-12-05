@@ -32,10 +32,10 @@ export function ProjectsHeader({
   const isDarkMode = useDarkMode();
   
   return (
-    <div className="mb-6">
+    <div className="mb-4 sm:mb-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3 mb-2">
+          <div className="flex items-center gap-2 sm:gap-3 mb-2">
             {organisationId && role && (
               <Link href={`/dashboard/${role}/organisation`}>
                 <Button
@@ -49,7 +49,7 @@ export function ProjectsHeader({
             )}
             <div className="min-w-0">
               <h2
-                className={`text-2xl font-bold ${
+                className={`text-xl sm:text-2xl font-bold ${
                   isDarkMode ? "text-[#f5f5f5]" : ""
                 }`}
               >
@@ -57,7 +57,7 @@ export function ProjectsHeader({
               </h2>
               {organisationId && organisationName && (
                 <p
-                  className={`mt-1 truncate ${
+                  className={`mt-1 truncate text-sm sm:text-base ${
                     isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"
                   }`}
                 >
@@ -68,7 +68,7 @@ export function ProjectsHeader({
           </div>
           {!organisationId && (
             <p
-              className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+              className={`text-sm sm:text-base ${isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}`}
             >
               Manage and view all projects in the system
             </p>

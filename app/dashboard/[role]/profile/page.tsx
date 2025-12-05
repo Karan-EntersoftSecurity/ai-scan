@@ -302,16 +302,16 @@ function ProfilePage() {
 
   return (
     <DashboardLayout menuItems={menuItems}>
-      <div className="mb-6">
-        <h2 className={`text-2xl font-bold mb-2 ${isDarkMode ? "text-[#f5f5f5]" : ""}`}>
+      <div className="mb-4 sm:mb-6">
+        <h2 className={`text-xl sm:text-2xl font-bold mb-2 ${isDarkMode ? "text-[#f5f5f5]" : ""}`}>
           User Profile
         </h2>
-        <p className={mutedTextClass}>
+        <p className={`text-sm sm:text-base ${mutedTextClass}`}>
           Manage your account information and preferences
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Profile Card */}
         <Card className={`lg:col-span-1 border ${isDarkMode ? "bg-[#171717] border-[#262626]" : "bg-white border-neutral-200"}`}>
           <CardContent className="pt-8 pb-6">
@@ -419,16 +419,16 @@ function ProfilePage() {
                 </CardDescription>
               </div>
               {!isEditing ? (
-                <Button onClick={handleEdit} variant="outline" className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}>
+                <Button onClick={handleEdit} variant="outline" className={`w-full sm:w-auto ${isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}`}>
                   <Edit className="mr-2 h-4 w-4" />
                   Edit Profile
                 </Button>
               ) : (
-                <div className="flex space-x-2">
-                  <Button onClick={handleCancel} variant="outline" className={isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}>
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                  <Button onClick={handleCancel} variant="outline" className={`w-full sm:w-auto ${isDarkMode ? "border-[#262626] text-[#e5e5e5] hover:bg-[#262626]" : ""}`}>
                     Cancel
                   </Button>
-                  <Button onClick={handleSave} className={isDarkMode ? "bg-[#262626] hover:bg-[#404040] text-[#f5f5f5]" : ""}>
+                  <Button onClick={handleSave} className={`w-full sm:w-auto ${isDarkMode ? "bg-[#262626] hover:bg-[#404040] text-[#f5f5f5]" : ""}`}>
                     <Save className="mr-2 h-4 w-4" />
                     Save Changes
                   </Button>
@@ -437,8 +437,8 @@ function ProfilePage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="name" className={labelClass}>Full Name</Label>
                   {isEditing ? (

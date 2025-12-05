@@ -270,15 +270,6 @@ export function Header({
               className="lg:hidden"
               aria-label="Toggle mobile menu"
             />
-
-            {/* Desktop Sidebar Toggle */}
-            <Hamburger
-              isOpen={!sidebarCollapsed}
-              isDarkMode={isDarkMode}
-              onClick={() => setSidebarCollapsed?.(!sidebarCollapsed)}
-              className="hidden lg:flex"
-              aria-label="Toggle sidebar"
-            />
             <h1
               className={`text-xl font-bold ${
                 isDarkMode ? "text-[#f5f5f5]" : "text-foreground"

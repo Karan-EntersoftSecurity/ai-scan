@@ -339,10 +339,18 @@ function DashboardPage() {
       <DashboardLayout menuItems={menuItems}>
         <div className="flex items-center justify-center h-[calc(100vh-150px)]">
           <div className="flex flex-col items-center gap-4">
-            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
-              isDarkMode ? "border-[#f5f5f5]" : "border-black"
-            }`} />
-            <p className={isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"}>Loading...</p>
+            <div
+              className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${
+                isDarkMode ? "border-[#f5f5f5]" : "border-black"
+              }`}
+            />
+            <p
+              className={
+                isDarkMode ? "text-[#a3a3a3]" : "text-muted-foreground"
+              }
+            >
+              Loading...
+            </p>
           </div>
         </div>
       </DashboardLayout>
@@ -351,21 +359,25 @@ function DashboardPage() {
 
   return (
     <DashboardLayout menuItems={menuItems}>
-      <div className="mb-6">
+      <div className="mb-4 sm:mb-6">
         <h2
-          className={`text-2xl font-bold mb-2 ${
+          className={`text-xl sm:text-2xl font-bold mb-2 ${
             isDarkMode ? "text-[#f5f5f5]" : ""
           }`}
         >
           {getDashboardTitle()}
         </h2>
-        <p className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}>
+        <p
+          className={`text-sm sm:text-base ${
+            isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"
+          }`}
+        >
           Welcome back! Here's what's happening with your system today.
         </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
@@ -433,72 +445,85 @@ function DashboardPage() {
 
       {/* Area Chart */}
       <Card
-        className={`mb-6 ${
+        className={`mb-4 sm:mb-6 ${
           isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
         }`}
       >
         <CardHeader>
-          <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+          <CardTitle
+            className={`text-lg sm:text-xl ${
+              isDarkMode ? "text-[#f5f5f5]" : ""
+            }`}
+          >
             Status Overview
           </CardTitle>
-          <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+          <CardDescription
+            className={`text-sm ${isDarkMode ? "text-[#e5e5e5]" : ""}`}
+          >
             Open, In Progress, and Closed trends over time
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <ChartContainer config={chartConfig} className="h-[300px] w-full">
-            <AreaChart
-              data={chartData}
-              margin={{
-                left: 12,
-                right: 12,
-                top: 12,
-                bottom: 12,
-              }}
+        <CardContent className="overflow-hidden">
+          <div className="w-full max-w-full overflow-x-auto">
+            <ChartContainer
+              config={chartConfig}
+              className="h-[250px] sm:h-[300px] w-full min-w-0"
             >
-              <XAxis
-                dataKey="month"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                tickFormatter={(value) => value.slice(0, 3)}
-              />
-              <YAxis tickLine={false} axisLine={false} tickMargin={8} />
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent indicator="dot" />}
-              />
-              <Area
-                dataKey="open"
-                type="natural"
-                fill="var(--color-open)"
-                fillOpacity={0.4}
-                stroke="var(--color-open)"
-                stackId="a"
-              />
-              <Area
-                dataKey="inProgress"
-                type="natural"
-                fill="var(--color-inProgress)"
-                fillOpacity={0.4}
-                stroke="var(--color-inProgress)"
-                stackId="a"
-              />
-              <Area
-                dataKey="closed"
-                type="natural"
-                fill="var(--color-closed)"
-                fillOpacity={0.4}
-                stroke="var(--color-closed)"
-                stackId="a"
-              />
-            </AreaChart>
-          </ChartContainer>
+              <AreaChart
+                data={chartData}
+                width={undefined}
+                height={undefined}
+                margin={{
+                  left: 12,
+                  right: 12,
+                  top: 12,
+                  bottom: 12,
+                }}
+              >
+                <XAxis
+                  dataKey="month"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  tickFormatter={(value) => value.slice(0, 3)}
+                />
+                <YAxis tickLine={false} axisLine={false} tickMargin={8} />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dot" />}
+                />
+                <Area
+                  dataKey="open"
+                  type="natural"
+                  fill="var(--color-open)"
+                  fillOpacity={0.4}
+                  stroke="var(--color-open)"
+                  stackId="a"
+                />
+                <Area
+                  dataKey="inProgress"
+                  type="natural"
+                  fill="var(--color-inProgress)"
+                  fillOpacity={0.4}
+                  stroke="var(--color-inProgress)"
+                  stackId="a"
+                />
+                <Area
+                  dataKey="closed"
+                  type="natural"
+                  fill="var(--color-closed)"
+                  fillOpacity={0.4}
+                  stroke="var(--color-closed)"
+                  stackId="a"
+                />
+              </AreaChart>
+            </ChartContainer>
+          </div>
         </CardContent>
       </Card>
 
       {/* Radial Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
         {/* Status Radial Chart */}
         <Card
           className={
@@ -513,29 +538,31 @@ function DashboardPage() {
               Current status breakdown
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <ChartContainer
-              config={statusChartConfig}
-              className="h-[400px] w-full"
-            >
-              <PieChart>
-                <Pie
-                  data={statusData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={120}
-                  label={({ name, value }) => `${name}: ${value}`}
-                >
-                  {statusData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.fill} />
-                  ))}
-                </Pie>
-                <ChartTooltip content={<ChartTooltipContent />} />
-              </PieChart>
-            </ChartContainer>
+          <CardContent className="overflow-hidden">
+            <div className="w-full max-w-full">
+              <ChartContainer
+                config={statusChartConfig}
+                className="h-[300px] sm:h-[400px] w-full min-w-0"
+              >
+                <PieChart width={undefined} height={undefined}>
+                  <Pie
+                    data={statusData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={120}
+                    label={({ name, value }) => `${name}: ${value}`}
+                  >
+                    {statusData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                </PieChart>
+              </ChartContainer>
+            </div>
           </CardContent>
         </Card>
 
@@ -553,35 +580,37 @@ function DashboardPage() {
               Priority level breakdown
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <ChartContainer
-              config={priorityChartConfig}
-              className="h-[400px] w-full"
-            >
-              <PieChart>
-                <Pie
-                  data={priorityData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={120}
-                  label={({ name, value }) => `${name}: ${value}%`}
-                >
-                  {priorityData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.fill} />
-                  ))}
-                </Pie>
-                <ChartTooltip content={<ChartTooltipContent />} />
-              </PieChart>
-            </ChartContainer>
+          <CardContent className="overflow-hidden">
+            <div className="w-full max-w-full">
+              <ChartContainer
+                config={priorityChartConfig}
+                className="h-[300px] sm:h-[400px] w-full min-w-0"
+              >
+                <PieChart width={undefined} height={undefined}>
+                  <Pie
+                    data={priorityData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={120}
+                    label={({ name, value }) => `${name}: ${value}%`}
+                  >
+                    {priorityData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                </PieChart>
+              </ChartContainer>
+            </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Additional Content Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <Card
           className={
             isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
@@ -656,7 +685,7 @@ function DashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <Button
                 variant="outline"
                 className="h-20 flex-col cursor-pointer"

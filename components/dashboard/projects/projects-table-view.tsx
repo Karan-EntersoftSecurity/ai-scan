@@ -84,7 +84,8 @@ export function ProjectsTableView({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
+        <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <Table className="min-w-[800px]">
           <TableHeader>
             <TableRow
               className={isDarkMode ? "border-[#262626] hover:bg-[#262626]" : ""}
@@ -276,6 +277,7 @@ export function ProjectsTableView({
             ))}
           </TableBody>
         </Table>
+        </div>
         {totalItems > itemsPerPage && (
           <Pagination
             currentPage={currentPage}

@@ -23,12 +23,12 @@ export function OrganisationFilters({
   
   return (
     <Card
-      className={`mb-6 ${
+      className={`mb-4 sm:mb-6 ${
         isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
       }`}
     >
-      <CardContent className="pt-6">
-        <div className="flex flex-col md:flex-row gap-4">
+      <CardContent className="pt-4 sm:pt-6">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <div className="relative flex-1">
             <Search
               className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 ${

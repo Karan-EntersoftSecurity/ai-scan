@@ -75,7 +75,8 @@ export function OrganisationsTableView({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
+        <div className="overflow-x-auto -mx-4 sm:mx-0">
+          <Table className="min-w-[600px]">
           <TableHeader>
             <TableRow
               className={isDarkMode ? "border-[#262626] hover:bg-[#262626]" : ""}
@@ -230,6 +231,7 @@ export function OrganisationsTableView({
             ))}
           </TableBody>
         </Table>
+        </div>
         {totalItems > itemsPerPage && (
           <Pagination
             currentPage={currentPage}

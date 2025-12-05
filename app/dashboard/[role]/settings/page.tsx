@@ -376,14 +376,14 @@ function SettingsPage() {
         {/* Header */}
         <div>
           <h2
-            className={`text-2xl font-bold mb-2 ${
+            className={`text-xl sm:text-2xl font-bold mb-2 ${
               isDarkMode ? "text-[#f5f5f5]" : ""
             }`}
           >
             Settings
           </h2>
           <p
-            className={isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}
+            className={`text-sm sm:text-base ${isDarkMode ? "text-[#e5e5e5]" : "text-muted-foreground"}`}
           >
             Manage your application settings and preferences
           </p>
@@ -392,7 +392,7 @@ function SettingsPage() {
         {/* Settings Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList
-            className={`grid w-full grid-cols-4 bg-neutral-200 ${
+            className={`grid w-full grid-cols-2 sm:grid-cols-4 bg-neutral-200 ${
               isDarkMode ? "bg-[#171717]" : ""
             }`}
           >

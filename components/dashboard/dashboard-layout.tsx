@@ -32,10 +32,15 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
         setIsDarkMode(true);
       }
 
-      // Load sidebar collapsed state
-      const savedCollapsed = localStorage.getItem("sidebarCollapsed");
-      if (savedCollapsed === "true") {
-        setSidebarCollapsed(true);
+      // Only load sidebar collapsed state on mobile (desktop should always be expanded)
+      if (window.innerWidth < 1024) {
+        const savedCollapsed = localStorage.getItem("sidebarCollapsed");
+        if (savedCollapsed === "true") {
+          setSidebarCollapsed(true);
+        }
+      } else {
+        // Desktop: always expanded
+        setSidebarCollapsed(false);
       }
 
       // Listen for storage changes and custom events
@@ -43,7 +48,8 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
         if (e.key === "darkMode") {
           setIsDarkMode(e.newValue === "true");
         }
-        if (e.key === "sidebarCollapsed") {
+        if (e.key === "sidebarCollapsed" && window.innerWidth < 1024) {
+          // Only allow collapse on mobile
           setSidebarCollapsed(e.newValue === "true");
         }
       };
@@ -63,20 +69,21 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
     }
   }, []);
 
-  // Save sidebar collapsed state to localStorage
+  // Save sidebar collapsed state to localStorage (only for mobile)
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
       localStorage.setItem("sidebarCollapsed", sidebarCollapsed.toString());
     }
   }, [sidebarCollapsed]);
 
-  // On desktop, sidebar should be open by default but can be collapsed
+  // On desktop, sidebar should be open by default and always expanded
   // On mobile, sidebar should be closed by default
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
-        // Desktop: open sidebar by default
+        // Desktop: open sidebar by default and always expanded (no collapse)
         setSidebarOpen(true);
+        setSidebarCollapsed(false);
       } else {
         // Mobile: close sidebar by default
         setSidebarOpen(false);
@@ -87,6 +94,13 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  // Prevent sidebar collapse on desktop - always keep it expanded
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setSidebarCollapsed(false);
+    }
+  }, [sidebarCollapsed]);
 
   return (
     <div
@@ -107,15 +121,15 @@ export function DashboardLayout({ children, menuItems }: DashboardLayoutProps) {
           sidebarCollapsed={sidebarCollapsed}
         />
         <main 
-          className={`flex-1 p-4 lg:p-6 transition-all duration-300 ${
-            sidebarCollapsed 
-              ? "lg:ml-20" 
-              : sidebarOpen 
-                ? "lg:ml-64" 
-                : "lg:ml-0"
+          className={`flex-1 p-4 lg:p-6 transition-all duration-300 max-w-full overflow-x-hidden ${
+            sidebarOpen 
+              ? "lg:ml-64" 
+              : "lg:ml-0"
           }`}
         >
-          {children}
+          <div className="w-full max-w-full overflow-x-hidden">
+            {children}
+          </div>
         </main>
       </div>
     </div>

@@ -122,8 +122,8 @@ export default function LoginPage() {
               <LogIn className="h-6 w-6 text-background" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
-          <CardDescription className="text-base">
+          <CardTitle className="text-2xl sm:text-3xl font-bold">Welcome Back</CardTitle>
+          <CardDescription className="text-sm sm:text-base">
             Sign in to your account to continue
           </CardDescription>
         </CardHeader>
@@ -281,9 +281,9 @@ export default function LoginPage() {
               Sign up
             </Link>
           </div>
-          <div className="w-full p-4 bg-muted rounded-md">
+          <div className="w-full p-3 sm:p-4 bg-muted rounded-md">
             <p className="text-xs font-semibold mb-2">Demo Credentials:</p>
-            <div className="text-xs space-y-2">
+            <div className="text-xs space-y-2 overflow-x-auto">
               <div>
                 <p className="font-semibold mb-1">Super Admin:</p>
                 <p>

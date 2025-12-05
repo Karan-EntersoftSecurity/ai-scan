@@ -66,8 +66,8 @@ export default function SignupPage() {
               <UserPlus className="h-6 w-6 text-background" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold">Create Account</CardTitle>
-          <CardDescription className="text-base">
+          <CardTitle className="text-2xl sm:text-3xl font-bold">Create Account</CardTitle>
+          <CardDescription className="text-sm sm:text-base">
             Sign up to get started with your account
           </CardDescription>
         </CardHeader>
