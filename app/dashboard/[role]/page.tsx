@@ -703,6 +703,15 @@ function DashboardPage() {
                   <FileText className="h-6 w-6 mb-2" />
                   View Tests
                 </Button>
+              ) : role === "client" ? (
+                <Button
+                  variant="outline"
+                  className="h-20 flex-col cursor-pointer"
+                  onClick={() => router.push(`/dashboard/${role}/projects`)}
+                >
+                  <FolderOpen className="h-6 w-6 mb-2" />
+                  My Projects
+                </Button>
               ) : (
                 <Button
                   variant="outline"
