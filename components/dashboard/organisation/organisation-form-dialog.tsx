@@ -172,7 +172,7 @@ export function OrganisationFormDialog({
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="flex flex-col flex-1 min-h-0">
-          <div className="grid gap-4 py-4 overflow-y-auto flex-1">
+          <div className="grid gap-4 py-4 overflow-y-auto flex-1 px-2">
             <div className="grid gap-2">
               <Label htmlFor="name" className={labelClass}>
                 Organisation Name *

@@ -377,7 +377,7 @@ export function ProjectSummaryDialog({
                           })
                         }
                         initialFocus
-                        className={isDarkMode ? "bg-[#171717]" : ""}
+                        className={isDarkMode ? "text-[#e5e5e5]" : ""}
                       />
                     </PopoverContent>
                   </Popover>
@@ -560,7 +560,7 @@ export function ProjectSummaryDialog({
                           })
                         }
                         initialFocus
-                        className={isDarkMode ? "bg-[#171717]" : ""}
+                        className={isDarkMode ? "text-[#e5e5e5]" : ""}
                       />
                     </PopoverContent>
                   </Popover>
@@ -692,7 +692,7 @@ export function ProjectSummaryDialog({
                           })
                         }
                         initialFocus
-                        className={isDarkMode ? "bg-[#171717]" : ""}
+                        className={isDarkMode ? "text-[#e5e5e5]" : ""}
                       />
                     </PopoverContent>
                   </Popover>

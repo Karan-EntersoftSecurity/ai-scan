@@ -4731,7 +4731,7 @@ function ChecklistPage() {
                   </Button>
                 </div>
               </DialogHeader>
-              <div className="flex-1 overflow-y-auto pr-2 pb-4 space-y-4 max-h-[70vh]">
+              <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-4 max-h-[70vh]">
                 {/* Test Case Overview Card */}
                 <div
                   className={`rounded-lg border p-4 ${
@@ -5061,7 +5061,7 @@ function ChecklistPage() {
                 className="flex flex-col"
                 noValidate
               >
-                <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-2 pb-6">
+                <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto px-2 pb-6">
                   {editingCategory === "static-analysis" ? (
                     <>
                       {/* Static Analysis Form Fields */}

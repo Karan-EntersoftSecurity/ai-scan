@@ -304,29 +304,31 @@ export function ProjectCard({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <User
-              className={`h-4 w-4 shrink-0 ${
-                isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
-              }`}
-            />
-            <div className="flex-1 min-w-0">
-              <span
-                className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
-                  isDarkMode ? "text-[#737373]" : "text-gray-500"
+          {role !== "tester" && (
+            <div className="flex items-center gap-3">
+              <User
+                className={`h-4 w-4 shrink-0 ${
+                  isDarkMode ? "text-[#a3a3a3]" : "text-gray-500"
                 }`}
-              >
-                Tester
-              </span>
-              <p
-                className={`text-sm font-medium truncate ${
-                  isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
-                }`}
-              >
-                {project.assignTester?.replace("@", "") || "N/A"}
-              </p>
+              />
+              <div className="flex-1 min-w-0">
+                <span
+                  className={`text-xs font-semibold uppercase tracking-wide block mb-0.5 ${
+                    isDarkMode ? "text-[#737373]" : "text-gray-500"
+                  }`}
+                >
+                  Tester
+                </span>
+                <p
+                  className={`text-sm font-medium truncate ${
+                    isDarkMode ? "text-[#e5e5e5]" : "text-gray-900"
+                  }`}
+                >
+                  {project.assignTester?.replace("@", "") || "N/A"}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
           <div className="flex items-center gap-3">
             <User
               className={`h-4 w-4 shrink-0 ${

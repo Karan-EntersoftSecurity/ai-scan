@@ -79,7 +79,7 @@ export function ProjectFormDialog({
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="flex flex-col flex-1 min-h-0">
-          <div className="grid gap-4 py-4 overflow-y-auto flex-1 pr-2">
+          <div className="grid gap-4 py-4 overflow-y-auto flex-1 px-2">
             <div className="grid gap-2">
               <Label htmlFor="name" className={labelClass}>
                 Project Name *
@@ -475,11 +475,7 @@ export function ProjectFormDialog({
                         }
                       }}
                       initialFocus
-                      className={
-                        isDarkMode
-                          ? "bg-[#171717] rounded-md"
-                          : "bg-white rounded-md"
-                      }
+                      className={isDarkMode ? "text-[#e5e5e5]" : ""}
                     />
                   </PopoverContent>
                 </Popover>
@@ -531,11 +527,7 @@ export function ProjectFormDialog({
                         }
                       }}
                       initialFocus
-                      className={
-                        isDarkMode
-                          ? "bg-[#171717] rounded-md"
-                          : "bg-white rounded-md"
-                      }
+                      className={isDarkMode ? "text-[#e5e5e5]" : ""}
                     />
                   </PopoverContent>
                 </Popover>

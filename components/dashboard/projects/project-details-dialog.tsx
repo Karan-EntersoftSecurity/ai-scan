@@ -68,7 +68,7 @@ export function ProjectDetailsDialog({
             Complete information about the project
           </DialogDescription>
         </DialogHeader>
-        <div className="overflow-y-auto flex-1 pr-2">
+        <div className="overflow-y-auto flex-1 px-2">
           <div className="grid gap-6">
             {/* Project Header Card */}
             <Card className={`${cardClass} border-2`}>
