@@ -133,6 +133,38 @@ function DashboardPage() {
           icon: AlertTriangle,
         },
       ];
+    } else if (role === "developer") {
+      // Developer stats
+      return [
+        {
+          title: "Assigned Vulnerabilities",
+          value: "24",
+          change: "+4%",
+          changeType: "increase" as const,
+          icon: AlertTriangle,
+        },
+        {
+          title: "In Progress",
+          value: "12",
+          change: "+2%",
+          changeType: "increase" as const,
+          icon: Clock,
+        },
+        {
+          title: "Fixed",
+          value: "18",
+          change: "+6%",
+          changeType: "increase" as const,
+          icon: CheckCircle,
+        },
+        {
+          title: "Pending Review",
+          value: "8",
+          change: "-1%",
+          changeType: "decrease" as const,
+          icon: Shield,
+        },
+      ];
     } else {
       // Superadmin stats
       return [
@@ -179,6 +211,21 @@ function DashboardPage() {
         href: `/dashboard/${role}`,
       },
     ];
+
+    // Developer role has restricted access - only Dashboard, Projects, and Settings
+    if (role === "developer") {
+      baseMenuItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+      baseMenuItems.push({
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      });
+      return baseMenuItems;
+    }
 
     // Add Users menu item only if not tester
     if (role !== "tester") {
@@ -699,10 +746,10 @@ function DashboardPage() {
                   <Button
                     variant="outline"
                     className="h-20 flex-col cursor-pointer"
-                    onClick={() => router.push(`/dashboard/${role}/tests`)}
+                    onClick={() => router.push(`/dashboard/${role}/projects`)}
                   >
                     <FileText className="h-6 w-6 mb-2" />
-                    View Tests
+                    View Projects
                   </Button>
                 ) : role === "client" ? (
                   <Button

@@ -84,28 +84,51 @@ function ProfilePage() {
     const userRole = localStorage.getItem("userRole");
     const userEmail = localStorage.getItem("userEmail");
 
-    if (auth !== "true" || !userRole || (userRole !== "superadmin" && userRole !== "client")) {
+    if (
+      auth !== "true" ||
+      !userRole ||
+      (userRole !== "superadmin" &&
+        userRole !== "client" &&
+        userRole !== "tester" &&
+        userRole !== "developer")
+    ) {
       router.push("/login");
     } else if (userRole !== role) {
       router.push(`/dashboard/${userRole}`);
     } else {
       setIsAuthenticated(true);
       // Load saved profile data
-      const savedProfile = localStorage.getItem(
-        userRole === "client" ? "clientProfile" : "superadminProfile"
-      );
+      const profileKey =
+        userRole === "client"
+          ? "clientProfile"
+          : userRole === "tester"
+          ? "testerProfile"
+          : userRole === "developer"
+          ? "developerProfile"
+          : "superadminProfile";
+      const savedProfile = localStorage.getItem(profileKey);
       
       if (savedProfile) {
         const parsedProfile = JSON.parse(savedProfile);
         setProfileData(parsedProfile);
       } else {
         // Update profile data based on role
+        const userName = localStorage.getItem("userName") || "User";
+        const roleMapping: { [key: string]: string } = {
+          superadmin: "Super Admin",
+          admin: "Admin",
+          client: "Client",
+          tester: "Tester",
+          developer: "Developer",
+        };
+        const formattedRole = roleMapping[userRole] || userRole;
+
         if (userRole === "client") {
           setProfileData({
-            name: "Client User",
+            name: userName,
             email: userEmail || "client@client.com",
             phone: "+1 234-567-8900",
-            role: "Client",
+            role: formattedRole,
             status: "active" as "active" | "inactive",
             joinedDate: "2024-01-15",
             avatar: "",
@@ -115,10 +138,10 @@ function ProfilePage() {
           });
         } else {
           setProfileData({
-            name: "John Doe",
-            email: userEmail || "superadmin@superadmin.com",
+            name: userName,
+            email: userEmail || `${userRole}@${userRole}.com`,
             phone: "+1 234-567-8900",
-            role: "Super Admin",
+            role: formattedRole,
             status: "active" as "active" | "inactive",
             joinedDate: "2024-01-15",
             avatar: "",
@@ -136,6 +159,21 @@ function ProfilePage() {
         href: `/dashboard/${role}`,
       },
     ];
+
+    // Developer role has restricted access - only Dashboard, Projects, and Settings
+    if (role === "developer") {
+      baseItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+      baseItems.push({
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      });
+      return baseItems;
+    }
 
     // Add Users menu item only if not tester
     if (role !== "tester") {
@@ -155,8 +193,8 @@ function ProfilePage() {
     } else if (role === "tester") {
       baseItems.push({
         icon: FileText,
-        label: "Tests",
-        href: `/dashboard/${role}/tests`,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
       });
     } else {
       baseItems.push({
@@ -215,8 +253,21 @@ function ProfilePage() {
     setProfileData(updatedProfile);
     
     // Save to localStorage
-    const profileKey = role === "client" ? "clientProfile" : "superadminProfile";
+    const profileKey =
+      role === "client"
+        ? "clientProfile"
+        : role === "tester"
+        ? "testerProfile"
+        : role === "developer"
+        ? "developerProfile"
+        : "superadminProfile";
     localStorage.setItem(profileKey, JSON.stringify(updatedProfile));
+    
+    // Also update userName in localStorage if name changed
+    if (formData.name) {
+      localStorage.setItem("userName", formData.name);
+      window.dispatchEvent(new Event("userInfoChange"));
+    }
     
     setIsEditing(false);
     toast.success("Profile updated successfully");

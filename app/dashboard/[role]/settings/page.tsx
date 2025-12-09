@@ -90,7 +90,7 @@ function SettingsPage() {
     return "";
   };
 
-  // General Settings - Different for client vs superadmin vs tester
+  // General Settings - Different for client vs superadmin vs tester vs developer
   const [generalSettings, setGeneralSettings] = useState<any>(
     role === "client"
       ? {
@@ -101,9 +101,9 @@ function SettingsPage() {
           address: "",
           timezone: "UTC",
         }
-      : role === "tester"
+      : role === "tester" || role === "developer"
       ? {
-          // Tester-specific settings
+          // Tester/Developer-specific settings
           contactEmail: getCurrentUserEmail(),
           contactPhone: "",
           timezone: "UTC",
@@ -152,7 +152,8 @@ function SettingsPage() {
       !userRole ||
       (userRole !== "superadmin" &&
         userRole !== "client" &&
-        userRole !== "tester")
+        userRole !== "tester" &&
+        userRole !== "developer")
     ) {
       router.push("/login");
     } else if (userRole !== role) {
@@ -169,12 +170,37 @@ function SettingsPage() {
     }
   }, [isAuthenticated]);
 
+  // Listen for system theme changes when "system" theme is selected
+  useEffect(() => {
+    if (appearanceSettings.theme === "system") {
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      
+      const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+        localStorage.setItem("darkMode", e.matches.toString());
+        window.dispatchEvent(new Event("darkModeChange"));
+      };
+      
+      // Set initial value
+      localStorage.setItem("darkMode", mediaQuery.matches.toString());
+      window.dispatchEvent(new Event("darkModeChange"));
+      
+      // Listen for changes
+      mediaQuery.addEventListener("change", handleSystemThemeChange);
+      
+      return () => {
+        mediaQuery.removeEventListener("change", handleSystemThemeChange);
+      };
+    }
+  }, [appearanceSettings.theme]);
+
   const loadSettings = () => {
     const savedGeneral = localStorage.getItem(
       role === "client"
         ? "clientGeneralSettings"
         : role === "tester"
         ? "testerGeneralSettings"
+        : role === "developer"
+        ? "developerGeneralSettings"
         : "generalSettings"
     );
     const savedNotifications = localStorage.getItem("notificationSettings");
@@ -197,12 +223,27 @@ function SettingsPage() {
     if (savedAppearance) {
       const savedAppearanceSettings = JSON.parse(savedAppearance);
       // Preserve theme if it exists, otherwise default to "light"
+      const theme = savedAppearanceSettings.theme || "light";
       setAppearanceSettings({
-        theme: savedAppearanceSettings.theme || "light",
+        theme: theme,
         language: savedAppearanceSettings.language || "en",
         dateFormat: savedAppearanceSettings.dateFormat || "MM/DD/YYYY",
         timeFormat: savedAppearanceSettings.timeFormat || "12h",
       });
+      
+      // Sync theme to darkMode localStorage key
+      if (theme === "dark") {
+        localStorage.setItem("darkMode", "true");
+      } else if (theme === "light") {
+        localStorage.setItem("darkMode", "false");
+      } else if (theme === "system") {
+        // Check system preference
+        const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        localStorage.setItem("darkMode", systemPrefersDark.toString());
+      }
+      
+      // Dispatch event to update all components
+      window.dispatchEvent(new Event("darkModeChange"));
     }
   };
 
@@ -214,6 +255,21 @@ function SettingsPage() {
         href: `/dashboard/${role}`,
       },
     ];
+
+    // Developer role has restricted access - only Dashboard, Projects, and Settings
+    if (role === "developer") {
+      baseItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+      baseItems.push({
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      });
+      return baseItems;
+    }
 
     // Add Users menu item only if not tester
     if (role !== "tester") {
@@ -270,6 +326,8 @@ function SettingsPage() {
         ? "clientGeneralSettings"
         : role === "tester"
         ? "testerGeneralSettings"
+        : role === "developer"
+        ? "developerGeneralSettings"
         : "generalSettings";
     localStorage.setItem(settingsKey, JSON.stringify(generalSettings));
     toast.success("General settings saved successfully!");
@@ -321,6 +379,21 @@ function SettingsPage() {
       "appearanceSettings",
       JSON.stringify(appearanceSettings)
     );
+    
+    // Sync theme to darkMode localStorage key for immediate application
+    if (appearanceSettings.theme === "dark") {
+      localStorage.setItem("darkMode", "true");
+    } else if (appearanceSettings.theme === "light") {
+      localStorage.setItem("darkMode", "false");
+    } else if (appearanceSettings.theme === "system") {
+      // Check system preference
+      const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      localStorage.setItem("darkMode", systemPrefersDark.toString());
+    }
+    
+    // Dispatch event to update all components immediately
+    window.dispatchEvent(new Event("darkModeChange"));
+    
     toast.success("Appearance settings saved successfully!");
   };
 
@@ -396,17 +469,17 @@ function SettingsPage() {
               isDarkMode ? "bg-[#171717]" : ""
             }`}
           >
-            <TabsTrigger
-              value="general"
-              className={
-                isDarkMode
-                  ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
-                  : ""
-              }
-            >
-              <Globe className="h-4 w-4 mr-2" />
-              {role === "client" ? "Organisational" : "General"}
-            </TabsTrigger>
+              <TabsTrigger
+                value="general"
+                className={
+                  isDarkMode
+                    ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
+                    : ""
+                }
+              >
+                <Globe className="h-4 w-4 mr-2" />
+                {role === "client" ? "Organisational" : role === "tester" || role === "developer" ? "Profile" : "General"}
+              </TabsTrigger>
             <TabsTrigger
               value="security"
               className={
@@ -567,8 +640,8 @@ function SettingsPage() {
                   </Button>
                 </CardContent>
               </Card>
-            ) : role === "tester" ? (
-              // Tester Settings
+            ) : role === "tester" || role === "developer" ? (
+              // Tester/Developer Settings
               <Card className={`border-2 ${cardClass}`}>
                 <CardHeader>
                   <CardTitle className={cardTitleClass}>
@@ -1013,12 +1086,26 @@ function SettingsPage() {
                   </Label>
                   <Select
                     value={appearanceSettings.theme}
-                    onValueChange={(value) =>
+                    onValueChange={(value) => {
                       setAppearanceSettings({
                         ...appearanceSettings,
                         theme: value,
-                      })
-                    }
+                      });
+                      
+                      // Apply theme immediately when changed
+                      if (value === "dark") {
+                        localStorage.setItem("darkMode", "true");
+                      } else if (value === "light") {
+                        localStorage.setItem("darkMode", "false");
+                      } else if (value === "system") {
+                        // Check system preference
+                        const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                        localStorage.setItem("darkMode", systemPrefersDark.toString());
+                      }
+                      
+                      // Dispatch event to update all components immediately
+                      window.dispatchEvent(new Event("darkModeChange"));
+                    }}
                   >
                     <SelectTrigger id="theme" className={selectTriggerClass}>
                       <SelectValue />

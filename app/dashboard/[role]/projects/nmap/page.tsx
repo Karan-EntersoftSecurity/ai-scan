@@ -164,8 +164,8 @@ function NmapPage() {
     } else if (role === "tester") {
       baseItems.push({
         icon: FileText,
-        label: "Tests",
-        href: `/dashboard/${role}/tests`,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
       });
     } else {
       baseItems.push({

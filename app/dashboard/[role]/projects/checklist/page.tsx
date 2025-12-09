@@ -887,8 +887,8 @@ function ChecklistPage() {
     passFail: "not vulnerable",
   });
 
-  // Check if user is admin (not client)
-  const isAdmin = role !== "client";
+  // Check if user is admin (not client or developer)
+  const isAdmin = role !== "client" && role !== "developer";
 
   // State for management actions
   const [managementDialogOpen, setManagementDialogOpen] = useState(false);
@@ -924,7 +924,8 @@ function ChecklistPage() {
       !userRole ||
       (userRole !== "superadmin" &&
         userRole !== "client" &&
-        userRole !== "tester")
+        userRole !== "tester" &&
+        userRole !== "developer")
     ) {
       router.push("/login");
     } else if (userRole !== role) {
@@ -942,6 +943,21 @@ function ChecklistPage() {
         href: `/dashboard/${role}`,
       },
     ];
+
+    // Developer role has restricted access - only Dashboard, Projects, and Settings
+    if (role === "developer") {
+      baseItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+      baseItems.push({
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      });
+      return baseItems;
+    }
 
     // Add Users menu item only if not tester
     if (role !== "tester") {
@@ -961,8 +977,8 @@ function ChecklistPage() {
     } else if (role === "tester") {
       baseItems.push({
         icon: FileText,
-        label: "Tests",
-        href: `/dashboard/${role}/tests`,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
       });
     } else {
       baseItems.push({
@@ -1975,7 +1991,7 @@ function ChecklistPage() {
                 >
                   <Eye className="h-4 w-4" />
                 </Button>
-                {role !== "client" && (
+                {role !== "client" && role !== "developer" && (
                   <>
                     <Button
                       variant="ghost"
@@ -2292,7 +2308,7 @@ function ChecklistPage() {
               projectType === "SCR" ||
               projectType === "WSPT" ||
               projectType === "smart contract audit") &&
-              role !== "client" && (
+              role !== "client" && role !== "developer" && (
                 <Button
                   variant="dark"
                   onClick={() => {
@@ -2555,35 +2571,37 @@ function ChecklistPage() {
                                 >
                                   <Eye className="h-4 w-4" />
                                 </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() =>
-                                    handleEditClick(testCase, "owasp")
-                                  }
-                                  className={
-                                    isDarkMode
-                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                      : ""
-                                  }
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Button>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
+                                {role !== "developer" && (
+                                  <>
                                     <Button
                                       variant="ghost"
                                       size="icon"
+                                      onClick={() =>
+                                        handleEditClick(testCase, "owasp")
+                                      }
                                       className={
                                         isDarkMode
                                           ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
                                           : ""
                                       }
                                     >
-                                      <MoreVertical className="h-4 w-4" />
+                                      <Edit className="h-4 w-4" />
                                     </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          size="icon"
+                                          className={
+                                            isDarkMode
+                                              ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                              : ""
+                                          }
+                                        >
+                                          <MoreVertical className="h-4 w-4" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent
                                     align="end"
                                     className={
                                       isDarkMode
@@ -2682,6 +2700,8 @@ function ChecklistPage() {
                                     )}
                                   </DropdownMenuContent>
                                 </DropdownMenu>
+                                  </>
+                                )}
                               </div>
                             </TableCell>
                           </>
@@ -2892,20 +2912,22 @@ function ChecklistPage() {
                                 >
                                   <Eye className="h-4 w-4" />
                                 </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={() =>
-                                    handleEditClick(testCase, "wasc")
-                                  }
-                                  className={
-                                    isDarkMode
-                                      ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                      : ""
-                                  }
-                                >
-                                  <Edit className="h-4 w-4" />
-                                </Button>
+                                {role !== "developer" && (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() =>
+                                      handleEditClick(testCase, "wasc")
+                                    }
+                                    className={
+                                      isDarkMode
+                                        ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                        : ""
+                                    }
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                )}
                               </div>
                             </TableCell>
                           </>
@@ -3101,80 +3123,46 @@ function ChecklistPage() {
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleEditClick(testCase, "mapt")}
-                              className={
-                                isDarkMode
-                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                  : "hover:bg-gray-100"
-                              }
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
+                            {role !== "developer" && (
+                              <>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className={`h-8 w-8 ${
+                                  onClick={() => handleEditClick(testCase, "mapt")}
+                                  className={
                                     isDarkMode
                                       ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
                                       : "hover:bg-gray-100"
-                                  }`}
+                                  }
                                 >
-                                  <MoreVertical className="h-4 w-4" />
+                                  <Edit className="h-4 w-4" />
                                 </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className={
-                                  isDarkMode
-                                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                                    : "bg-white"
-                                }
-                              >
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    handleManagementAction(
-                                      "assign",
-                                      testCase,
-                                      "mapt"
-                                    )
-                                  }
-                                  className={
-                                    isDarkMode
-                                      ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                      : "hover:bg-neutral-100"
-                                  }
-                                >
-                                  <UserPlus className="mr-2 h-4 w-4" />
-                                  Assign
-                                </DropdownMenuItem>
-                                {role === "tester" && (
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleMarkAsTested(testCase, "mapt")
-                                    }
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className={`h-8 w-8 ${
+                                        isDarkMode
+                                          ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                          : "hover:bg-gray-100"
+                                      }`}
+                                    >
+                                      <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
                                     className={
                                       isDarkMode
-                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                        : "hover:bg-neutral-100"
+                                        ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                        : "bg-white"
                                     }
                                   >
-                                    <CheckCircle className="mr-2 h-4 w-4" />
-                                    {testCase.status === "not tested"
-                                      ? "Mark as Tested"
-                                      : "Mark as Not Tested"}
-                                  </DropdownMenuItem>
-                                )}
-                                {role !== "tester" && (
-                                  <>
                                     <DropdownMenuItem
                                       onClick={() =>
                                         handleManagementAction(
-                                          "transfer",
+                                          "assign",
                                           testCase,
                                           "mapt"
                                         )
@@ -3185,47 +3173,85 @@ function ChecklistPage() {
                                           : "hover:bg-neutral-100"
                                       }
                                     >
-                                      <ArrowRightLeft className="mr-2 h-4 w-4" />
-                                      Transfer
+                                      <UserPlus className="mr-2 h-4 w-4" />
+                                      Assign
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        handleManagementAction(
-                                          "reject",
-                                          testCase,
-                                          "mapt"
-                                        )
-                                      }
-                                      className={
-                                        isDarkMode
-                                          ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
-                                          : "text-red-500 hover:bg-neutral-100"
-                                      }
-                                    >
-                                      <XCircle className="mr-2 h-4 w-4" />
-                                      Reject
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        handleManagementAction(
-                                          "extend",
-                                          testCase,
-                                          "mapt"
-                                        )
-                                      }
-                                      className={
-                                        isDarkMode
-                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                          : "hover:bg-neutral-100"
-                                      }
-                                    >
-                                      <Calendar className="mr-2 h-4 w-4" />
-                                      Extend
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                    {role === "tester" && (
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleMarkAsTested(testCase, "mapt")
+                                        }
+                                        className={
+                                          isDarkMode
+                                            ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                            : "hover:bg-neutral-100"
+                                        }
+                                      >
+                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        {testCase.status === "not tested"
+                                          ? "Mark as Tested"
+                                          : "Mark as Not Tested"}
+                                      </DropdownMenuItem>
+                                    )}
+                                    {role !== "tester" && (
+                                      <>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "transfer",
+                                              testCase,
+                                              "mapt"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                          Transfer
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "reject",
+                                              testCase,
+                                              "mapt"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                              : "text-red-500 hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <XCircle className="mr-2 h-4 w-4" />
+                                          Reject
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "extend",
+                                              testCase,
+                                              "mapt"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <Calendar className="mr-2 h-4 w-4" />
+                                          Extend
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </>
+                            )}
                           </div>
                         </TableCell>
                       </>
@@ -3419,80 +3445,46 @@ function ChecklistPage() {
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleEditClick(testCase, "scr")}
-                              className={
-                                isDarkMode
-                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                  : "hover:bg-gray-100"
-                              }
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
+                            {role !== "developer" && (
+                              <>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className={`h-8 w-8 ${
+                                  onClick={() => handleEditClick(testCase, "scr")}
+                                  className={
                                     isDarkMode
                                       ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
                                       : "hover:bg-gray-100"
-                                  }`}
+                                  }
                                 >
-                                  <MoreVertical className="h-4 w-4" />
+                                  <Edit className="h-4 w-4" />
                                 </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className={
-                                  isDarkMode
-                                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                                    : "bg-white"
-                                }
-                              >
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    handleManagementAction(
-                                      "assign",
-                                      testCase,
-                                      "scr"
-                                    )
-                                  }
-                                  className={
-                                    isDarkMode
-                                      ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                      : "hover:bg-neutral-100"
-                                  }
-                                >
-                                  <UserPlus className="mr-2 h-4 w-4" />
-                                  Assign
-                                </DropdownMenuItem>
-                                {role === "tester" && (
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleMarkAsTested(testCase, "scr")
-                                    }
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className={`h-8 w-8 ${
+                                        isDarkMode
+                                          ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                          : "hover:bg-gray-100"
+                                      }`}
+                                    >
+                                      <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
                                     className={
                                       isDarkMode
-                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                        : "hover:bg-neutral-100"
+                                        ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                        : "bg-white"
                                     }
                                   >
-                                    <CheckCircle className="mr-2 h-4 w-4" />
-                                    {testCase.status === "not tested"
-                                      ? "Mark as Tested"
-                                      : "Mark as Not Tested"}
-                                  </DropdownMenuItem>
-                                )}
-                                {role !== "tester" && (
-                                  <>
                                     <DropdownMenuItem
                                       onClick={() =>
                                         handleManagementAction(
-                                          "transfer",
+                                          "assign",
                                           testCase,
                                           "scr"
                                         )
@@ -3503,47 +3495,85 @@ function ChecklistPage() {
                                           : "hover:bg-neutral-100"
                                       }
                                     >
-                                      <ArrowRightLeft className="mr-2 h-4 w-4" />
-                                      Transfer
+                                      <UserPlus className="mr-2 h-4 w-4" />
+                                      Assign
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        handleManagementAction(
-                                          "reject",
-                                          testCase,
-                                          "scr"
-                                        )
-                                      }
-                                      className={
-                                        isDarkMode
-                                          ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
-                                          : "text-red-500 hover:bg-neutral-100"
-                                      }
-                                    >
-                                      <XCircle className="mr-2 h-4 w-4" />
-                                      Reject
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        handleManagementAction(
-                                          "extend",
-                                          testCase,
-                                          "scr"
-                                        )
-                                      }
-                                      className={
-                                        isDarkMode
-                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                          : "hover:bg-neutral-100"
-                                      }
-                                    >
-                                      <Calendar className="mr-2 h-4 w-4" />
-                                      Extend
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                    {role === "tester" && (
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleMarkAsTested(testCase, "scr")
+                                        }
+                                        className={
+                                          isDarkMode
+                                            ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                            : "hover:bg-neutral-100"
+                                        }
+                                      >
+                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        {testCase.status === "not tested"
+                                          ? "Mark as Tested"
+                                          : "Mark as Not Tested"}
+                                      </DropdownMenuItem>
+                                    )}
+                                    {role !== "tester" && (
+                                      <>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "transfer",
+                                              testCase,
+                                              "scr"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                          Transfer
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "reject",
+                                              testCase,
+                                              "scr"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                              : "text-red-500 hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <XCircle className="mr-2 h-4 w-4" />
+                                          Reject
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "extend",
+                                              testCase,
+                                              "scr"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <Calendar className="mr-2 h-4 w-4" />
+                                          Extend
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </>
+                            )}
                           </div>
                         </TableCell>
                       </>
@@ -3737,80 +3767,46 @@ function ChecklistPage() {
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleEditClick(testCase, "wspt")}
-                              className={
-                                isDarkMode
-                                  ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
-                                  : "hover:bg-gray-100"
-                              }
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
+                            {role !== "developer" && (
+                              <>
                                 <Button
                                   variant="ghost"
                                   size="icon"
-                                  className={`h-8 w-8 ${
+                                  onClick={() => handleEditClick(testCase, "wspt")}
+                                  className={
                                     isDarkMode
                                       ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
                                       : "hover:bg-gray-100"
-                                  }`}
+                                  }
                                 >
-                                  <MoreVertical className="h-4 w-4" />
+                                  <Edit className="h-4 w-4" />
                                 </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent
-                                align="end"
-                                className={
-                                  isDarkMode
-                                    ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
-                                    : "bg-white"
-                                }
-                              >
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    handleManagementAction(
-                                      "assign",
-                                      testCase,
-                                      "wspt"
-                                    )
-                                  }
-                                  className={
-                                    isDarkMode
-                                      ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                      : "hover:bg-neutral-100"
-                                  }
-                                >
-                                  <UserPlus className="mr-2 h-4 w-4" />
-                                  Assign
-                                </DropdownMenuItem>
-                                {role === "tester" && (
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      handleMarkAsTested(testCase, "wspt")
-                                    }
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className={`h-8 w-8 ${
+                                        isDarkMode
+                                          ? "text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                                          : "hover:bg-gray-100"
+                                      }`}
+                                    >
+                                      <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent
+                                    align="end"
                                     className={
                                       isDarkMode
-                                        ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                        : "hover:bg-neutral-100"
+                                        ? "bg-[#171717] border-[#262626] text-[#e5e5e5]"
+                                        : "bg-white"
                                     }
                                   >
-                                    <CheckCircle className="mr-2 h-4 w-4" />
-                                    {testCase.status === "not tested"
-                                      ? "Mark as Tested"
-                                      : "Mark as Not Tested"}
-                                  </DropdownMenuItem>
-                                )}
-                                {role !== "tester" && (
-                                  <>
                                     <DropdownMenuItem
                                       onClick={() =>
                                         handleManagementAction(
-                                          "transfer",
+                                          "assign",
                                           testCase,
                                           "wspt"
                                         )
@@ -3821,47 +3817,85 @@ function ChecklistPage() {
                                           : "hover:bg-neutral-100"
                                       }
                                     >
-                                      <ArrowRightLeft className="mr-2 h-4 w-4" />
-                                      Transfer
+                                      <UserPlus className="mr-2 h-4 w-4" />
+                                      Assign
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        handleManagementAction(
-                                          "reject",
-                                          testCase,
-                                          "wspt"
-                                        )
-                                      }
-                                      className={
-                                        isDarkMode
-                                          ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
-                                          : "text-red-500 hover:bg-neutral-100"
-                                      }
-                                    >
-                                      <XCircle className="mr-2 h-4 w-4" />
-                                      Reject
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        handleManagementAction(
-                                          "extend",
-                                          testCase,
-                                          "wspt"
-                                        )
-                                      }
-                                      className={
-                                        isDarkMode
-                                          ? "hover:bg-[#262626] focus:bg-[#262626]"
-                                          : "hover:bg-neutral-100"
-                                      }
-                                    >
-                                      <Calendar className="mr-2 h-4 w-4" />
-                                      Extend
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                    {role === "tester" && (
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleMarkAsTested(testCase, "wspt")
+                                        }
+                                        className={
+                                          isDarkMode
+                                            ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                            : "hover:bg-neutral-100"
+                                        }
+                                      >
+                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        {testCase.status === "not tested"
+                                          ? "Mark as Tested"
+                                          : "Mark as Not Tested"}
+                                      </DropdownMenuItem>
+                                    )}
+                                    {role !== "tester" && (
+                                      <>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "transfer",
+                                              testCase,
+                                              "wspt"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <ArrowRightLeft className="mr-2 h-4 w-4" />
+                                          Transfer
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "reject",
+                                              testCase,
+                                              "wspt"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626] text-red-500"
+                                              : "text-red-500 hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <XCircle className="mr-2 h-4 w-4" />
+                                          Reject
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                          onClick={() =>
+                                            handleManagementAction(
+                                              "extend",
+                                              testCase,
+                                              "wspt"
+                                            )
+                                          }
+                                          className={
+                                            isDarkMode
+                                              ? "hover:bg-[#262626] focus:bg-[#262626]"
+                                              : "hover:bg-neutral-100"
+                                          }
+                                        >
+                                          <Calendar className="mr-2 h-4 w-4" />
+                                          Extend
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </>
+                            )}
                           </div>
                         </TableCell>
                       </>

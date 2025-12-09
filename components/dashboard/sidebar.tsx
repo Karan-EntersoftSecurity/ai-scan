@@ -73,40 +73,84 @@ export function Sidebar({
 
   // Get user info from localStorage
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedRole = localStorage.getItem("userRole");
-      const storedName = localStorage.getItem("userName");
+    const loadUserInfo = () => {
+      if (typeof window !== "undefined") {
+        const storedRole = localStorage.getItem("userRole");
+        const storedName = localStorage.getItem("userName");
 
-      startTransition(() => {
-        if (storedName) {
-          setUserName(storedName);
-        }
+        startTransition(() => {
+          if (storedName) {
+            setUserName(storedName);
+          } else if (storedRole) {
+            // Set default name based on role if userName is not set
+            const roleMapping: { [key: string]: string } = {
+              superadmin: "Super Admin",
+              admin: "Admin",
+              client: "Client",
+              tester: "Tester",
+              developer: "Developer",
+            };
+            const lowerRole = storedRole.toLowerCase();
+            const defaultName = roleMapping[lowerRole] || "User";
+            setUserName(defaultName);
+            localStorage.setItem("userName", defaultName);
+          }
 
-        if (storedRole) {
-          setUserRoleKey(storedRole); // Store the role key for routing
-          const roleMapping: { [key: string]: string } = {
-            superadmin: "Super Admin",
-            admin: "Admin",
-            client: "Client",
-            tester: "Tester",
-            developer: "Developer",
-          };
+          if (storedRole) {
+            setUserRoleKey(storedRole); // Store the role key for routing
+            const roleMapping: { [key: string]: string } = {
+              superadmin: "Super Admin",
+              admin: "Admin",
+              client: "Client",
+              tester: "Tester",
+              developer: "Developer",
+            };
 
-          const lowerRole = storedRole.toLowerCase();
-          const formattedRole =
-            roleMapping[lowerRole] ||
-            storedRole
-              .replace(/([a-z])([A-Z])/g, "$1 $2")
-              .split(/[\s_-]+/)
-              .map(
-                (word) =>
-                  word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-              )
-              .join(" ");
-          setUserRole(formattedRole);
-        }
-      });
-    }
+            const lowerRole = storedRole.toLowerCase();
+            const formattedRole =
+              roleMapping[lowerRole] ||
+              storedRole
+                .replace(/([a-z])([A-Z])/g, "$1 $2")
+                .split(/[\s_-]+/)
+                .map(
+                  (word) =>
+                    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+                )
+                .join(" ");
+            setUserRole(formattedRole);
+          }
+        });
+      }
+    };
+
+    // Load user info on mount
+    loadUserInfo();
+
+    // Listen for storage changes (when userName is updated)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "userName" && e.newValue) {
+        const newUserName = e.newValue;
+        startTransition(() => {
+          setUserName(newUserName);
+        });
+      }
+      if (e.key === "userRole" && e.newValue) {
+        loadUserInfo();
+      }
+    };
+
+    // Listen for custom event (for same-window updates)
+    const handleUserInfoChange = () => {
+      loadUserInfo();
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("userInfoChange", handleUserInfoChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("userInfoChange", handleUserInfoChange);
+    };
   }, []);
 
   const getInitials = (name: string) => {

@@ -53,6 +53,9 @@ export default function LoginPage() {
     } else if (email === "tester@tester.com" && password === "Tester@1234") {
       userRole = "tester";
       redirectPath = "/dashboard/tester";
+    } else if (email === "developer@developer.com" && password === "Developer@1234") {
+      userRole = "developer";
+      redirectPath = "/dashboard/developer";
     } else {
       setError("Invalid email or password");
       setIsLoading(false);
@@ -101,12 +104,21 @@ export default function LoginPage() {
     } else if (email === "tester@tester.com" && password === "Tester@1234") {
       userRole = "tester";
       redirectPath = "/dashboard/tester";
+    } else if (email === "developer@developer.com" && password === "Developer@1234") {
+      userRole = "developer";
+      redirectPath = "/dashboard/developer";
     }
 
     // Store login state (in a real app, you'd use proper auth)
     localStorage.setItem("userRole", userRole);
     localStorage.setItem("userEmail", email);
     localStorage.setItem("isAuthenticated", "true");
+    // Store developer name for filtering vulnerabilities
+    if (userRole === "developer") {
+      localStorage.setItem("userName", "Developer");
+    }
+    // Dispatch event to update header and sidebar immediately
+    window.dispatchEvent(new Event("userInfoChange"));
     router.push(redirectPath);
   };
 
@@ -310,6 +322,15 @@ export default function LoginPage() {
                 </p>
                 <p>
                   <span className="font-medium">Password:</span> Tester@1234
+                </p>
+              </div>
+              <div className="pt-2 border-t border-border">
+                <p className="font-semibold mb-1">Developer:</p>
+                <p>
+                  <span className="font-medium">Email:</span> developer@developer.com
+                </p>
+                <p>
+                  <span className="font-medium">Password:</span> Developer@1234
                 </p>
               </div>
             </div>

@@ -101,8 +101,17 @@ function ProjectsPage() {
     const storedRole = localStorage.getItem("userRole");
     const userEmail = localStorage.getItem("userEmail") || "";
 
-    if (auth !== "true" || storedRole !== role) {
+    if (
+      auth !== "true" ||
+      !storedRole ||
+      (storedRole !== "superadmin" &&
+        storedRole !== "client" &&
+        storedRole !== "tester" &&
+        storedRole !== "developer")
+    ) {
       router.push("/login");
+    } else if (storedRole !== role) {
+      router.push(`/dashboard/${storedRole}`);
     } else {
       setIsAuthenticated(true);
       if (!localStorage.getItem("userEmail") && userEmail) {
@@ -418,6 +427,21 @@ function ProjectsPage() {
       },
     ];
 
+    // Developer role has restricted access - only Dashboard, Projects, and Settings
+    if (role === "developer") {
+      baseMenuItems.push({
+        icon: FileText,
+        label: "Projects",
+        href: `/dashboard/${role}/projects`,
+      });
+      baseMenuItems.push({
+        icon: Settings,
+        label: "Settings",
+        href: `/dashboard/${role}/settings`,
+      });
+      return baseMenuItems;
+    }
+
     // Add Users menu item only if not tester
     if (role !== "tester") {
       baseMenuItems.push({
@@ -480,7 +504,46 @@ function ProjectsPage() {
         )
       : filteredByOrganisation;
 
-  const filteredProjects = clientFilteredProjects.filter((project) => {
+  // For developers, only show projects with vulnerabilities assigned to them
+  const developerFilteredProjects =
+    role === "developer"
+      ? (() => {
+          const developerName = localStorage.getItem("userName") || "Developer";
+          // Sample vulnerabilities data - in real app, this would come from API
+          // These are the vulnerabilities that are assigned to "Developer"
+          const sampleAssignedVulnerabilities = [
+            { projectId: "1", assignedTo: "Developer" },
+            { projectId: "2", assignedTo: "Developer" },
+            { projectId: "3", assignedTo: "Developer" },
+          ];
+          
+          // Get project IDs that have vulnerabilities assigned to this developer
+          const assignedProjectIds = new Set(
+            sampleAssignedVulnerabilities
+              .filter((v) => v.assignedTo === developerName)
+              .map((v) => v.projectId)
+          );
+          
+          // Also check localStorage for any saved vulnerabilities
+          try {
+            const savedVulns = localStorage.getItem("vulnerabilities");
+            if (savedVulns) {
+              const parsed = JSON.parse(savedVulns);
+              parsed
+                .filter((v: any) => v.assignedTo === developerName)
+                .forEach((v: any) => assignedProjectIds.add(v.projectId));
+            }
+          } catch (e) {
+            // Ignore parsing errors
+          }
+          
+          return clientFilteredProjects.filter((project) =>
+            assignedProjectIds.has(project.id)
+          );
+        })()
+      : clientFilteredProjects;
+
+  const filteredProjects = developerFilteredProjects.filter((project) => {
     const matchesSearch =
       project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -953,11 +1016,11 @@ function ProjectsPage() {
       <ProjectsHeader
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        onAddProject={role !== "client" && role !== "tester" ? handleAddProject : undefined}
+        onAddProject={role !== "client" && role !== "tester" && role !== "developer" ? handleAddProject : undefined}
         onAddClient={
           organisationId && role !== "client" && role !== "tester" ? handleAddClient : undefined
         }
-        onAddDeveloper={role === "client" ? handleAddDeveloper : undefined}
+        onAddDeveloper={undefined}
         organisationId={organisationId}
         organisationName={getOrganisationName() || undefined}
         role={role}
@@ -983,8 +1046,8 @@ function ProjectsPage() {
           organisationId={organisationId}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
-          onEdit={role !== "client" && role !== "tester" ? handleEdit : undefined}
-          onDelete={role !== "client" && role !== "tester" ? handleDeleteClick : undefined}
+          onEdit={role !== "client" && role !== "tester" && role !== "developer" ? handleEdit : undefined}
+          onDelete={role !== "client" && role !== "tester" && role !== "developer" ? handleDeleteClick : undefined}
           onView={handleViewDetails}
           role={role}
         />
@@ -998,8 +1061,8 @@ function ProjectsPage() {
           organisationId={organisationId}
           onPageChange={setCurrentPage}
           onItemsPerPageChange={setItemsPerPage}
-          onEdit={role !== "client" && role !== "tester" ? handleEdit : undefined}
-          onDelete={role !== "client" && role !== "tester" ? handleDeleteClick : undefined}
+          onEdit={role !== "client" && role !== "tester" && role !== "developer" ? handleEdit : undefined}
+          onDelete={role !== "client" && role !== "tester" && role !== "developer" ? handleDeleteClick : undefined}
           onView={handleViewDetails}
           role={role}
         />
