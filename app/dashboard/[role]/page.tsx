@@ -610,138 +610,140 @@ function DashboardPage() {
       </div>
 
       {/* Additional Content Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        <Card
-          className={
-            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
-          }
-        >
-          <CardHeader>
-            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
-              Recent Activity
-            </CardTitle>
-            <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
-              Latest actions in your system
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {recentActivities.map((activity, idx) => (
-                <div key={activity.id}>
-                  <div className="flex items-center space-x-4">
-                    <Avatar>
-                      <AvatarFallback
-                        className={
-                          isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : ""
-                        }
-                      >
-                        {activity.user
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <p
-                        className={`text-sm font-medium ${
-                          isDarkMode ? "text-[#e5e5e5]" : ""
-                        }`}
-                      >
-                        {activity.action}
-                      </p>
-                      <p
-                        className={`text-xs ${
-                          isDarkMode
-                            ? "text-[#737373]"
-                            : "text-muted-foreground"
-                        }`}
-                      >
-                        {activity.user} • {activity.time}
-                      </p>
+      {role !== "tester" && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <Card
+            className={
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }
+          >
+            <CardHeader>
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+                Recent Activity
+              </CardTitle>
+              <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+                Latest actions in your system
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {recentActivities.map((activity, idx) => (
+                  <div key={activity.id}>
+                    <div className="flex items-center space-x-4">
+                      <Avatar>
+                        <AvatarFallback
+                          className={
+                            isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : ""
+                          }
+                        >
+                          {activity.user
+                            .split(" ")
+                            .map((n) => n[0])
+                            .join("")}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <p
+                          className={`text-sm font-medium ${
+                            isDarkMode ? "text-[#e5e5e5]" : ""
+                          }`}
+                        >
+                          {activity.action}
+                        </p>
+                        <p
+                          className={`text-xs ${
+                            isDarkMode
+                              ? "text-[#737373]"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          {activity.user} • {activity.time}
+                        </p>
+                      </div>
                     </div>
+                    {idx !== recentActivities.length - 1 && (
+                      <Separator
+                        className={`mt-4 ${isDarkMode ? "bg-[#262626]" : ""}`}
+                      />
+                    )}
                   </div>
-                  {idx !== recentActivities.length - 1 && (
-                    <Separator
-                      className={`mt-4 ${isDarkMode ? "bg-[#262626]" : ""}`}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card
-          className={
-            isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
-          }
-        >
-          <CardHeader>
-            <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
-              Quick Actions
-            </CardTitle>
-            <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
-              Common tasks and shortcuts
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <Button
-                variant="outline"
-                className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push(`/dashboard/${role}/users`)}
-              >
-                <Users className="h-6 w-6 mb-2" />
-                Manage Users
-              </Button>
-              {role === "tester" ? (
+          <Card
+            className={
+              isDarkMode ? "bg-[#171717] border-[#262626] text-[#e5e5e5]" : ""
+            }
+          >
+            <CardHeader>
+              <CardTitle className={isDarkMode ? "text-[#f5f5f5]" : ""}>
+                Quick Actions
+              </CardTitle>
+              <CardDescription className={isDarkMode ? "text-[#e5e5e5]" : ""}>
+                Common tasks and shortcuts
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <Button
                   variant="outline"
                   className="h-20 flex-col cursor-pointer"
-                  onClick={() => router.push(`/dashboard/${role}/tests`)}
+                  onClick={() => router.push(`/dashboard/${role}/users`)}
                 >
-                  <FileText className="h-6 w-6 mb-2" />
-                  View Tests
+                  <Users className="h-6 w-6 mb-2" />
+                  Manage Users
                 </Button>
-              ) : role === "client" ? (
+                {role === "tester" ? (
+                  <Button
+                    variant="outline"
+                    className="h-20 flex-col cursor-pointer"
+                    onClick={() => router.push(`/dashboard/${role}/tests`)}
+                  >
+                    <FileText className="h-6 w-6 mb-2" />
+                    View Tests
+                  </Button>
+                ) : role === "client" ? (
+                  <Button
+                    variant="outline"
+                    className="h-20 flex-col cursor-pointer"
+                    onClick={() => router.push(`/dashboard/${role}/projects`)}
+                  >
+                    <FolderOpen className="h-6 w-6 mb-2" />
+                    My Projects
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    className="h-20 flex-col cursor-pointer"
+                    onClick={() => router.push(`/dashboard/${role}/organisation`)}
+                  >
+                    <Building2 className="h-6 w-6 mb-2" />
+                    Create Organisation
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   className="h-20 flex-col cursor-pointer"
-                  onClick={() => router.push(`/dashboard/${role}/projects`)}
+                  onClick={() => router.push(`/dashboard/${role}/analytics`)}
                 >
-                  <FolderOpen className="h-6 w-6 mb-2" />
-                  My Projects
+                  <BarChart3 className="h-6 w-6 mb-2" />
+                  View Reports
                 </Button>
-              ) : (
                 <Button
                   variant="outline"
                   className="h-20 flex-col cursor-pointer"
-                  onClick={() => router.push(`/dashboard/${role}/organisation`)}
+                  onClick={() => router.push(`/dashboard/${role}/settings`)}
                 >
-                  <Building2 className="h-6 w-6 mb-2" />
-                  Create Organisation
+                  <Settings className="h-6 w-6 mb-2" />
+                  Settings
                 </Button>
-              )}
-              <Button
-                variant="outline"
-                className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push(`/dashboard/${role}/analytics`)}
-              >
-                <BarChart3 className="h-6 w-6 mb-2" />
-                View Reports
-              </Button>
-              <Button
-                variant="outline"
-                className="h-20 flex-col cursor-pointer"
-                onClick={() => router.push(`/dashboard/${role}/settings`)}
-              >
-                <Settings className="h-6 w-6 mb-2" />
-                Settings
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </DashboardLayout>
   );
 }
