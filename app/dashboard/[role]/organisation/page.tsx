@@ -80,7 +80,9 @@ function OrganisationPage() {
     } else if (userRole !== role) {
       router.push(`/dashboard/${userRole}`);
     } else {
-      setIsAuthenticated(true);
+      setTimeout(() => {
+        setIsAuthenticated(true);
+      }, 0);
     }
   }, [router, role]);
 
@@ -210,7 +212,9 @@ function OrganisationPage() {
 
   // Reset to page 1 when filters change
   useEffect(() => {
-    setCurrentPage(1);
+    setTimeout(() => {
+      setCurrentPage(1);
+    }, 0);
   }, [searchQuery, selectedStatus]);
 
   const handleEdit = (org: Organisation) => {

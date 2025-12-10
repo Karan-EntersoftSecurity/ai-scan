@@ -135,7 +135,7 @@ function UsersPage() {
         },
         {
           id: "2",
-          name: "Jane Smith",
+          name: "Jane Smith Client",
           email: "jane.smith@example.com",
           phone: "+1 234-567-8901",
           role: "Client",
@@ -144,7 +144,7 @@ function UsersPage() {
         },
         {
           id: "3",
-          name: "Mike Johnson",
+          name: "Mike Johnson Tester",
           email: "mike.johnson@example.com",
           phone: "+1 234-567-8902",
           role: "Tester",
@@ -153,7 +153,7 @@ function UsersPage() {
         },
         {
           id: "4",
-          name: "Sarah Williams",
+          name: "Sarah Williams Client",
           email: "sarah.williams@example.com",
           phone: "+1 234-567-8903",
           role: "Client",
@@ -162,7 +162,7 @@ function UsersPage() {
         },
         {
           id: "5",
-          name: "David Brown",
+          name: "David Brown Admin",
           email: "david.brown@example.com",
           phone: "+1 234-567-8904",
           role: "Admin",
@@ -171,7 +171,7 @@ function UsersPage() {
         },
         {
           id: "6",
-          name: "Emily Davis",
+          name: "Emily Davis Tester",
           email: "emily.davis@example.com",
           phone: "+1 234-567-8905",
           role: "Tester",
@@ -273,7 +273,9 @@ function UsersPage() {
 
   // Reset to page 1 when filters change
   useEffect(() => {
-    setCurrentPage(1);
+    setTimeout(() => {
+      setCurrentPage(1);
+    }, 0);
   }, [searchQuery, selectedRole]);
 
   const handleEdit = (user: User) => {

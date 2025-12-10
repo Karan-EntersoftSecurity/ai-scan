@@ -322,7 +322,9 @@ export function Sidebar({
                     isDarkMode ? "text-[#f5f5f5]" : ""
                   }`}
                 >
-                  {userName}
+                  {userName.toLowerCase().startsWith("mr.") || userName.toLowerCase().startsWith("mr ") 
+                    ? userName 
+                    : `Mr. ${userName}`}
                 </p>
                 <p
                   className={`text-xs truncate ${
