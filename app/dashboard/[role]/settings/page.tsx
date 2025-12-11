@@ -471,52 +471,54 @@ function SettingsPage() {
           >
               <TabsTrigger
                 value="general"
-                className={
+                className={`flex items-center justify-center text-xs sm:text-sm ${
                   isDarkMode
                     ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
                     : ""
-                }
+                }`}
               >
-                <Globe className="h-4 w-4 mr-2" />
-                {role === "client" ? "Organisational" : role === "tester" || role === "developer" ? "Profile" : "General"}
+                <Globe className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2 shrink-0" />
+                <span className="hidden sm:inline truncate">
+                  {role === "client" ? "Organisational" : role === "tester" || role === "developer" ? "Profile" : "General"}
+                </span>
               </TabsTrigger>
             <TabsTrigger
               value="security"
-              className={
+              className={`flex items-center justify-center text-xs sm:text-sm ${
                 isDarkMode
                   ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
                   : ""
-              }
+              }`}
             >
-              <Shield className="h-4 w-4 mr-2" />
-              Security
+              <Shield className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2 shrink-0" />
+              <span className="hidden sm:inline">Security</span>
             </TabsTrigger>
             <TabsTrigger
               value="notifications"
-              className={
+              className={`flex items-center justify-center text-xs sm:text-sm ${
                 isDarkMode
                   ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
                   : ""
-              }
+              }`}
             >
-              <Bell className="h-4 w-4 mr-2" />
-              Notifications
+              <Bell className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2 shrink-0" />
+              <span className="hidden sm:inline">Notifications</span>
             </TabsTrigger>
             <TabsTrigger
               value="appearance"
-              className={
+              className={`flex items-center justify-center text-xs sm:text-sm ${
                 isDarkMode
                   ? "data-[state=active]:bg-[#262626] data-[state=active]:text-[#f5f5f5] text-[#e5e5e5]"
                   : ""
-              }
+              }`}
             >
-              <Palette className="h-4 w-4 mr-2" />
-              Appearance
+              <Palette className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2 shrink-0" />
+              <span className="hidden sm:inline">Appearance</span>
             </TabsTrigger>
           </TabsList>
 
           {/* General Settings */}
-          <TabsContent value="general" className="space-y-6">
+          <TabsContent value="general" className="mt-4 sm:mt-6 space-y-6">
             {role === "client" ? (
               // Client Organisational Settings
               <Card className={`border-2 ${cardClass}`}>
@@ -634,9 +636,10 @@ function SettingsPage() {
                     </Select>
                   </div>
                   <Separator />
-                  <Button variant="dark" onClick={handleSaveGeneral}>
+                  <Button variant="dark" onClick={handleSaveGeneral} className="w-full sm:w-auto">
                     <Save className="mr-2 h-4 w-4" />
-                    Save Organisational Settings
+                    <span className="hidden sm:inline">Save Organisational Settings</span>
+                    <span className="sm:hidden">Save</span>
                   </Button>
                 </CardContent>
               </Card>
@@ -723,9 +726,10 @@ function SettingsPage() {
                     </Select>
                   </div>
                   <Separator />
-                  <Button variant="dark" onClick={handleSaveGeneral}>
+                  <Button variant="dark" onClick={handleSaveGeneral} className="w-full sm:w-auto">
                     <Save className="mr-2 h-4 w-4" />
-                    Save Profile Settings
+                    <span className="hidden sm:inline">Save Profile Settings</span>
+                    <span className="sm:hidden">Save</span>
                   </Button>
                 </CardContent>
               </Card>
@@ -870,9 +874,10 @@ function SettingsPage() {
                     </Select>
                   </div>
                   <Separator />
-                  <Button variant="dark" onClick={handleSaveGeneral}>
+                  <Button variant="dark" onClick={handleSaveGeneral} className="w-full sm:w-auto">
                     <Save className="mr-2 h-4 w-4" />
-                    Save General Settings
+                    <span className="hidden sm:inline">Save General Settings</span>
+                    <span className="sm:hidden">Save</span>
                   </Button>
                 </CardContent>
               </Card>
@@ -880,7 +885,7 @@ function SettingsPage() {
           </TabsContent>
 
           {/* Security Settings */}
-          <TabsContent value="security" className="space-y-6">
+          <TabsContent value="security" className="mt-4 sm:mt-6 space-y-6">
             <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
                 <CardTitle className={cardTitleClass}>
@@ -952,7 +957,7 @@ function SettingsPage() {
                   />
                 </div>
                 <Separator />
-                <Button variant="dark" onClick={handleChangePassword}>
+                <Button variant="dark" onClick={handleChangePassword} className="w-full sm:w-auto">
                   <Lock className="mr-2 h-4 w-4" />
                   Change Password
                 </Button>
@@ -961,7 +966,7 @@ function SettingsPage() {
           </TabsContent>
 
           {/* Notification Settings */}
-          <TabsContent value="notifications" className="space-y-6">
+          <TabsContent value="notifications" className="mt-4 sm:mt-6 space-y-6">
             <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
                 <CardTitle className={cardTitleClass}>
@@ -972,8 +977,8 @@ function SettingsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                  <div className="space-y-0.5 flex-1 min-w-0">
                     <Label className={labelClass}>Email Notifications</Label>
                     <p className={`text-sm ${mutedTextClass}`}>
                       Enable email notifications
@@ -987,10 +992,11 @@ function SettingsPage() {
                         emailNotifications: checked,
                       })
                     }
+                    className="shrink-0"
                   />
                 </div>
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                  <div className="space-y-0.5 flex-1 min-w-0">
                     <Label className={labelClass}>Vulnerability Alerts</Label>
                     <p className={`text-sm ${mutedTextClass}`}>
                       Receive alerts for new vulnerabilities
@@ -1004,10 +1010,11 @@ function SettingsPage() {
                         vulnerabilityAlerts: checked,
                       })
                     }
+                    className="shrink-0"
                   />
                 </div>
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                  <div className="space-y-0.5 flex-1 min-w-0">
                     <Label className={labelClass}>Project Updates</Label>
                     <p className={`text-sm ${mutedTextClass}`}>
                       Receive updates about project changes
@@ -1021,11 +1028,12 @@ function SettingsPage() {
                         projectUpdates: checked,
                       })
                     }
+                    className="shrink-0"
                   />
                 </div>
                 {role !== "client" && (
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                    <div className="space-y-0.5 flex-1 min-w-0">
                       <Label className={labelClass}>User Activity</Label>
                       <p className={`text-sm ${mutedTextClass}`}>
                         Receive notifications for user activities
@@ -1039,11 +1047,12 @@ function SettingsPage() {
                           userActivity: checked,
                         })
                       }
+                      className="shrink-0"
                     />
                   </div>
                 )}
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                  <div className="space-y-0.5 flex-1 min-w-0">
                     <Label className={labelClass}>Weekly Reports</Label>
                     <p className={`text-sm ${mutedTextClass}`}>
                       Receive weekly summary reports
@@ -1057,19 +1066,21 @@ function SettingsPage() {
                         weeklyReports: checked,
                       })
                     }
+                    className="shrink-0"
                   />
                 </div>
                 <Separator />
-                <Button variant="dark" onClick={handleSaveNotifications}>
+                <Button variant="dark" onClick={handleSaveNotifications} className="w-full sm:w-auto">
                   <Save className="mr-2 h-4 w-4" />
-                  Save Notification Settings
+                  <span className="hidden sm:inline">Save Notification Settings</span>
+                  <span className="sm:hidden">Save</span>
                 </Button>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Appearance Settings */}
-          <TabsContent value="appearance" className="space-y-6">
+          <TabsContent value="appearance" className="mt-4 sm:mt-6 space-y-6">
             <Card className={`border-2 ${cardClass}`}>
               <CardHeader>
                 <CardTitle className={cardTitleClass}>
@@ -1193,9 +1204,10 @@ function SettingsPage() {
                   </Select>
                 </div>
                 <Separator />
-                <Button variant="dark" onClick={handleSaveAppearance}>
+                <Button variant="dark" onClick={handleSaveAppearance} className="w-full sm:w-auto">
                   <Save className="mr-2 h-4 w-4" />
-                  Save Appearance Settings
+                  <span className="hidden sm:inline">Save Appearance Settings</span>
+                  <span className="sm:hidden">Save</span>
                 </Button>
               </CardContent>
             </Card>
