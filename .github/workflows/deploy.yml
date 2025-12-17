@@ -1,0 +1,83 @@
+name: Deploy to Staging Server
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy to Remote Server
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VM_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.VM_IP }} >> ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        env:
+          VM_IP: ${{ secrets.VM_IP }}
+          VM_USER: ${{ secrets.VM_USER }}
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          # Encode ENV_FILE to base64 for safe transmission
+          ENV_FILE_B64=$(echo -n "$ENV_FILE" | base64 -w 0)
+
+          # SSH into server and deploy
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no ${{ secrets.VM_USER }}@${{ secrets.VM_IP }} "export ENV_FILE_B64='$ENV_FILE_B64'; bash -s" << 'ENDSSH'
+            # Source nvm to use node paths
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            
+            # Navigate to project directory
+            PROJECT_DIR="/home/ubuntu/Enprobe_Frontend"
+            cd "$PROJECT_DIR" || exit 1
+            
+            # Set git environment to staging
+            git config --local environment staging
+            
+            # Fetch latest changes
+            git fetch origin
+            
+            # Checkout main branch
+            git checkout main
+            
+            # Pull latest changes
+            git pull origin main
+            
+            # Create .env file from ENV_FILE secret (decode from base64)
+            echo "$ENV_FILE_B64" | base64 -d > .env
+            
+            # Use nvm to set node version (adjust version as needed)
+            nvm use node || nvm use --lts || nvm use 18 || nvm use 20
+            
+            # Verify node and npm are available
+            node --version
+            npm --version
+            
+            # Install dependencies
+            npm ci
+            
+            # Build the application
+            npm run build
+            
+            # Restart PM2 process
+            pm2 restart all || pm2 restart entersoft_frontend || pm2 restart next || pm2 start npm --name "entersoft_frontend" -- start || pm2 start "npm start" --name "entersoft_frontend"
+            
+            # Show PM2 status
+            pm2 status
+          ENDSSH
+
+      - name: Cleanup SSH key
+        if: always()
+        run: |
+          rm -f ~/.ssh/deploy_key
