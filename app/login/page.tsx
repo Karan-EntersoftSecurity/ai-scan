@@ -53,7 +53,10 @@ export default function LoginPage() {
     } else if (email === "tester@tester.com" && password === "Tester@1234") {
       userRole = "tester";
       redirectPath = "/dashboard/tester";
-    } else if (email === "developer@developer.com" && password === "Developer@1234") {
+    } else if (
+      email === "developer@developer.com" &&
+      password === "Developer@1234"
+    ) {
       userRole = "developer";
       redirectPath = "/dashboard/developer";
     } else {
@@ -104,7 +107,10 @@ export default function LoginPage() {
     } else if (email === "tester@tester.com" && password === "Tester@1234") {
       userRole = "tester";
       redirectPath = "/dashboard/tester";
-    } else if (email === "developer@developer.com" && password === "Developer@1234") {
+    } else if (
+      email === "developer@developer.com" &&
+      password === "Developer@1234"
+    ) {
       userRole = "developer";
       redirectPath = "/dashboard/developer";
     }
@@ -134,9 +140,11 @@ export default function LoginPage() {
               <LogIn className="h-6 w-6 text-background" />
             </div>
           </div>
-          <CardTitle className="text-2xl sm:text-3xl font-bold">Welcome Back</CardTitle>
+          <CardTitle className="text-2xl sm:text-3xl font-bold">
+            Welcome Back
+          </CardTitle>
           <CardDescription className="text-sm sm:text-base">
-            Sign in to your account to continue
+            Sign in to your enprobe account to continue
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -327,7 +335,8 @@ export default function LoginPage() {
               <div className="pt-2 border-t border-border">
                 <p className="font-semibold mb-1">Developer:</p>
                 <p>
-                  <span className="font-medium">Email:</span> developer@developer.com
+                  <span className="font-medium">Email:</span>{" "}
+                  developer@developer.com
                 </p>
                 <p>
                   <span className="font-medium">Password:</span> Developer@1234
