@@ -216,9 +216,7 @@ export function Sidebar({
       }`}
       style={{ height: "calc(100vh - 73px)" }}
     >
-      <nav
-        className="p-4 space-y-2 flex-1 overflow-y-auto overflow-x-hidden"
-      >
+      <nav className="p-4 space-y-2 flex-1 overflow-y-auto overflow-x-hidden">
         {menuItems.map((item, index) => {
           const Icon = item.icon;
           const active = isItemActive(item);
@@ -249,7 +247,7 @@ export function Sidebar({
                       : ""
                   }`}
                 />
-                  <span className="font-medium">{item.label}</span>
+                <span className="font-medium">{item.label}</span>
               </Link>
             );
           }
@@ -279,64 +277,11 @@ export function Sidebar({
                     : ""
                 }`}
               />
-                <span className="font-medium">{item.label}</span>
+              <span className="font-medium">{item.label}</span>
             </button>
           );
         })}
       </nav>
-
-      {/* Avatar at bottom */}
-      <div
-        className={`p-4 border-t ${
-          isDarkMode ? "border-[#262626]" : "border-gray-300"
-        }`}
-      >
-        <Link
-          href={`/dashboard/${userRoleKey}/profile`}
-        >
-          <div
-            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 cursor-pointer ${
-              isProfilePage
-                ? isDarkMode
-                  ? "bg-[#262626] text-[#f5f5f5]"
-                  : "bg-neutral-200 text-foreground"
-                : isDarkMode
-                ? "text-[#e5e5e5] hover:bg-[#262626]"
-                : "text-foreground hover:bg-neutral-100"
-            }`}
-          >
-            <Avatar
-              className="h-10 w-10 shrink-0"
-            >
-              <AvatarFallback
-                className={`text-sm ${
-                  isDarkMode ? "bg-[#262626] text-[#f5f5f5]" : "bg-neutral-100"
-                }`}
-              >
-                {getInitials(userName)}
-              </AvatarFallback>
-            </Avatar>
-              <div className="flex-1 min-w-0">
-                <p
-                  className={`font-semibold text-sm truncate ${
-                    isDarkMode ? "text-[#f5f5f5]" : ""
-                  }`}
-                >
-                  {userName.toLowerCase().startsWith("mr.") || userName.toLowerCase().startsWith("mr ") 
-                    ? userName 
-                    : `Mr. ${userName}`}
-                </p>
-                <p
-                  className={`text-xs truncate ${
-                    isDarkMode ? "text-[#737373]" : "text-muted-foreground"
-                  }`}
-                >
-                  {userRole}
-                </p>
-              </div>
-          </div>
-        </Link>
-      </div>
     </aside>
   );
 }

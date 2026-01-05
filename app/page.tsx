@@ -8,7 +8,7 @@ export default function Home() {
 
   useEffect(() => {
     // Redirect to login page
-    router.push("/login");
+    router.push("/dashboard/ai-scan");
   }, [router]);
 
   return (
